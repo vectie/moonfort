@@ -1,0 +1,3 @@
+PASS: SQL worksheet saves exact editor SQL, parameter order/types/raw text including latent NULL text, row-bound text, immutable database/bundle/manifest/artifact identity; no session authority or results.
+PASS: fresh Workbench/session reopen restores editable controls with no API query; explicit Run returns actual read-only Int64/BLOB/NULL/Unicode values; edit, add/remove, save again and authorizer refusal remain functional.
+PASS: 25 malformed/foreign identity cases, invalid JSON/UTF-8, size bounds, unreadable files and cancelled input preserve editor/results. Late file selections/edits/Run and older HTTP query cannot overwrite newer intent. Different database and same-database/different-source sessions refuse. Minimal DOM, not graphical browser qualification.

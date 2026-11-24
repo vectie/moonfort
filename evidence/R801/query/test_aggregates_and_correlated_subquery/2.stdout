@@ -1,0 +1,53 @@
+{
+  "schema": "moonfort.sqlite-query.v1",
+  "source": {
+    "bundle_sha256": "804f5bfc9ad4a4b99a01f7d208c21e21c5b066321d629a493c99166d4163658d",
+    "manifest_sha256": "811d5efd60359c5be49e50c8ffa7b943bd5c3c4c9ff61e103e2572aa552ad075",
+    "binding": {
+      "protocol_version": 1,
+      "retention_id": "synthetic-query",
+      "workspace_id": "synthetic",
+      "approval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "command_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "expires_at_ms": "1",
+    "source_file": {
+      "relative_path": "results/samples.sqlite",
+      "kind": "RegularFile",
+      "size_bytes": "36864",
+      "fingerprint": "9a9d0ff03d348636572fc1b7e1572e909bd513e34d9f00e5afe44f2e2b41e594"
+    },
+    "consistency": "all bundled artifact bytes verified; not authenticated"
+  },
+  "operation": "query",
+  "sqlite_version": "3.53.1",
+  "database_sha256": "9a9d0ff03d348636572fc1b7e1572e909bd513e34d9f00e5afe44f2e2b41e594",
+  "sql_sha256": "dc948184783290e9d3cffaf5f9818e27eea8cf104cd9ba95bbedd2583e60e687",
+  "sql_size_bytes": 96,
+  "sql": "SELECT id FROM owners o WHERE EXISTS (SELECT 1 FROM samples s WHERE s.owner_id=o.id) ORDER BY id",
+  "parameters_sha256": "fd47207cad0cbc9c84558e0e69b63549e84f44c2288bc7aff92ae482af7667d3",
+  "parameters_size_bytes": 105,
+  "parameters": [],
+  "columns": [
+    "id"
+  ],
+  "row_count": 2,
+  "max_rows": 1000,
+  "complete": true,
+  "ordering": "Only the supplied SQL ORDER BY defines ordering; no implicit stable order.",
+  "meaning": "Complete result of supplied SQL on one retained in-memory copy. SQL LIMIT belongs to the query and may deliberately restrict its result. Derived rows have no inferred source locator. No authenticity, live state, execution, acceptance or promotion.",
+  "rows": [
+    [
+      {
+        "type": "integer",
+        "value": "1"
+      }
+    ],
+    [
+      {
+        "type": "integer",
+        "value": "2"
+      }
+    ]
+  ]
+}

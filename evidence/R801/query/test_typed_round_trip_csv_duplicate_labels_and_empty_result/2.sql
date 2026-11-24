@@ -1,0 +1,1 @@
+SELECT raw AS x, score AS x, note AS "" FROM samples ORDER BY id

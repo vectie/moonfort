@@ -198,4 +198,61 @@ class WorkbenchTest(unittest.TestCase):
         self.assertEqual(self.archive.read_bytes(),before)
         with self.assertRaises(Exception): Workbench(str(copy),'review.sqlite')
 
+class CsvWorkbenchTest(unittest.TestCase):
+    call = WorkbenchTest.call
+
+    def test_csv_shape_and_header_only(self):
+        from sqlite_review import csv_records, database
+        self.assertEqual(csv_records(b'a,a,\n'), (['a','a',''], []))
+        with database(b'a,a,\n','csv') as conn:
+            self.assertEqual(conn.execute('SELECT c1,c2,c3 FROM csv_data').fetchall(), [])
+        with self.assertRaisesRegex(ValueError, 'width'):
+            csv_records(b'a,b\n1\n')
+        with self.assertRaisesRegex(ValueError, 'header'):
+            csv_records(b'')
+
+    def test_csv_sql_journey(self):
+        data = ('\ufeffgroup,amount,amount,\r\n'
+                'A,001,2,"雪,one\r\ntwo"\r\n'
+                'A,003,4,"quote ""yes"""\r\n'
+                'B,000,5,\r\n').encode('utf-8')
+        digest = hashlib.sha256(data).hexdigest()
+        manifest = {'format_version':1,'purpose':'Review copy only; not approval or promotion',
+            'binding':{'protocol_version':1,'retention_id':'csv-fixture','workspace_id':'fixture',
+                'approval_digest':'a'*64,'command_digest':'b'*64},'expires_at_ms':'1',
+            'total_bytes':str(len(data)), 'files':[{'relative_path':'review.csv','kind':'RegularFile',
+                'size_bytes':str(len(data)), 'fingerprint':digest}]}
+        archive = EVIDENCE/'csv-fixture.zip'
+        with zipfile.ZipFile(archive,'w') as z:
+            z.writestr('manifest.json',json.dumps(manifest)); z.writestr('artifacts/review.csv',data)
+        before = archive.read_bytes()
+        self.work = Workbench(str(archive),'review.csv','csv')
+        self.http = server(self.work)
+        thread = threading.Thread(target=self.http.serve_forever,daemon=True); thread.start()
+        self.base = {'session':self.work.session,'database_sha256':digest}; self.records=[]
+        try:
+            status, schema = self.call({'operation':'schema'})
+            self.assertEqual(status,200)
+            self.assertEqual(schema['source']['csv_import']['columns'],[
+                {'column':'c1','header':'group'},{'column':'c2','header':'amount'},
+                {'column':'c3','header':'amount'},{'column':'c4','header':''}])
+            _, rows = self.call({'operation':'query','sql':'SELECT * FROM csv_data ORDER BY rowid'})
+            self.assertEqual(rows['rows'][0],[{'type':'text','value':v} for v in ['A','001','2','雪,one\r\ntwo']])
+            self.assertEqual(rows['rows'][1][3]['value'],'quote "yes"')
+            self.assertEqual(rows['rows'][2][3],{'type':'text','value':''})
+            sql = "SELECT c1, SUM(CAST(c2 AS INTEGER)), SUM(CAST(c3 AS INTEGER)), SUM(CASE WHEN c2 = '001' THEN 1 ELSE 0 END) FROM csv_data GROUP BY c1 ORDER BY c1"
+            status, result = self.call({'operation':'query','sql':sql})
+            self.assertEqual(status,200)
+            self.assertEqual([[v['value'] for v in row] for row in result['rows']], [['A','4','6','1'],['B','0','5','0']])
+            self.assertEqual(self.call({'operation':'query','sql':'DELETE FROM csv_data'})[0],400)
+            completed = subprocess.run(['node',str(ROOT/'scripts/test-sqlite-workbench-ui.cjs'),
+                self.http.address,self.work.token,'csv'],capture_output=True,text=True,timeout=30)
+            (EVIDENCE/'csv-ui.log').write_text(completed.stdout+completed.stderr)
+            self.assertEqual(completed.returncode,0,completed.stdout+completed.stderr)
+            self.assertEqual(self.work.data,data)
+            self.assertEqual(archive.read_bytes(),before)
+        finally:
+            self.http.shutdown(); thread.join(); self.http.server_close()
+            (EVIDENCE/'csv-http-results.json').write_text(json.dumps(self.records,indent=2,ensure_ascii=False))
+
 if __name__=='__main__': unittest.main()

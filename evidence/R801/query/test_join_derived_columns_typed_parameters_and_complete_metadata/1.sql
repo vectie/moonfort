@@ -1,0 +1,1 @@
+SELECT o.name, s.id, s.score * ? AS weighted, CASE WHEN s.note IS NULL THEN ? ELSE s.note END AS note FROM samples s JOIN owners o ON o.id=s.owner_id WHERE o.name=? ORDER BY s.id

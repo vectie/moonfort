@@ -1,0 +1,4 @@
+"column:1:x","column:2:x","column:3:"
+"{""type"": ""blob"", ""value"": ""AP8=""}","{""type"": ""integer"", ""value"": ""2""}","{""type"": ""text"", ""value"": ""one\ntwo""}"
+"{""type"": ""null"", ""value"": null}","{""type"": ""real"", ""value"": ""3.5""}","{""type"": ""null"", ""value"": null}"
+"{""type"": ""blob"", ""value"": """"}","{""type"": ""integer"", ""value"": ""9223372036854775807""}","{""type"": ""text"", ""value"": ""quote,\""""}"

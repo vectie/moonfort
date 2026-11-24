@@ -1,0 +1,1 @@
+INSERT INTO owners VALUES(3,"other") RETURNING id

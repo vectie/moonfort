@@ -7,7 +7,7 @@ class Element {
  replaceChildren(...items){this.children=[];this._value='';this.append(...items);}
  setAttribute(){} remove(){this.parent.children=this.parent.children.filter(x=>x!==this);}
 }
-const ids={};for(const id of ['source','table','limit','filters','addFilter','order','direction','browse','back','previous','next','status','results','sql','parameters','addParameter','maxRows','query','rowAxis','columnAxis','crosstab','numericColumn','boundaries','addBoundary','histogram','downloadCsv','downloadJson','downloadScope','saveWorksheet','openWorksheet','worksheetStatus']) ids[id]=new Element(['table','order','direction','rowAxis','columnAxis','numericColumn'].includes(id)?'select':'div');
+const ids={};for(const id of ['csvImport','csvMapping','source','table','limit','filters','addFilter','order','direction','browse','back','previous','next','status','results','sql','parameters','addParameter','maxRows','query','rowAxis','columnAxis','crosstab','numericColumn','boundaries','addBoundary','histogram','downloadCsv','downloadJson','downloadScope','saveWorksheet','openWorksheet','worksheetStatus']) ids[id]=new Element(['table','order','direction','rowAxis','columnAxis','numericColumn'].includes(id)?'select':'div');
 ids.limit.value='1'; ids.maxRows.value='1000';ids.direction.value='desc';
 const address=process.argv[2], token=process.argv[3], origin='http://'+address;
 let pause=false, pending=[], stale=false;
@@ -22,6 +22,21 @@ vm.createContext(context);
  const js=await (await fetch(origin+'/app.js')).text();assert(!js.includes('innerHTML'));
  vm.runInContext(js,context);await vm.runInContext('ready',context);
  const download=async(format)=>{ids[format==='csv'?'downloadCsv':'downloadJson'].onclick();const item=downloads.at(-1);assert.equal(item.name,'moonfort-displayed-records.'+format);assert.equal(context.document.body.children.length,0);return await item.blob.text();};
+ if(process.argv[4]==='csv') {
+   assert.equal(ids.csvImport.hidden,false);assert(ids.csvMapping.textContent.includes('"header": "amount"'));
+   assert.equal(ids.sql.value,'SELECT * FROM csv_data ORDER BY rowid');
+   await ids.query.onclick();
+   const exact=JSON.parse(await download('json'));
+   assert.equal(exact.rows[0][1].value,'001');assert.equal(exact.rows[0][3].value,'雪,one\r\ntwo');
+   assert((await download('csv')).includes('"A","001","2","雪,one\r\ntwo"'));
+   ids.sql.value="SELECT c1 AS category, SUM(CAST(c2 AS INTEGER)) AS amount, SUM(CAST(c3 AS INTEGER)) AS other, SUM(CASE WHEN c2 = '001' THEN 1 ELSE 0 END) AS matches FROM csv_data GROUP BY c1 ORDER BY c1";
+   await ids.query.onclick();
+   assert.equal(await download('csv'),'"category","amount","other","matches"\r\n"A","4","6","1"\r\n"B","0","5","0"\r\n');
+   const aggregate=JSON.parse(await download('json'));assert.equal(aggregate.source.csv_import.table,'csv_data');
+   assert.equal(aggregate.rows[0][1].type,'integer');
+   console.log('PASS: retained CSV mapping, default SQL, exact multiline Unicode/leading zeros, CASE multi-column aggregate, displayed CSV and typed JSON exports over production UI and real HTTP. Minimal DOM only.');
+   return;
+ }
  ids.downloadCsv.onclick();assert.equal(downloads.length,0);
  ids.table.value='samples';ids.table.onchange();ids.addFilter.onclick();
  const filter=ids.filters.children[0];filter.children[0].value='status';filter.children[1].value='eq';filter.children[2].children[0].value='text';filter.children[2].children[1].value='failed';

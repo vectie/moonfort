@@ -279,6 +279,11 @@ const ready=(async()=>{
     $('saveWorksheet').disabled=false; $('openWorksheet').disabled=false;
     for(const table of tables.filter(t=>t.row_selection_supported)) option($('table'),table.name);
     $('source').textContent=JSON.stringify(schema.source,null,2); tableChanged();
+    if(schema.source.csv_import) {
+      $('csvImport').hidden=false;
+      $('csvMapping').textContent=JSON.stringify(schema.source.csv_import,null,2);
+      $('sql').value='SELECT * FROM csv_data ORDER BY rowid';
+    }
     addBoundary(); $('boundaries').children[0].children[0].children[1].value='0';
     $('status').textContent='Pinned copy ready. Choose a table.';
   } catch(error) {$('status').textContent='Review refused: '+error.message;}

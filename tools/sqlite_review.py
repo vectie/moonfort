@@ -33,6 +33,9 @@ def read_authorizer(tables=None):
             if not table['without_rowid']:
                 occupied = {folded(column['name']) for column in table['columns']}
                 names.update(name for name in ('rowid', '_rowid_', 'oid') if name not in occupied)
+                # SQLite reports an unshadowed hidden rowid as uppercase ROWID.
+                if 'rowid' not in occupied:
+                    names.add('ROWID')
             # SQLite authorizes COUNT(*) as a read with the empty column name.
             allowed[table['name']] = names | {''}
 
@@ -96,15 +99,39 @@ def parameter(value):
     raise ValueError('unsupported filter storage type')
 
 
+def csv_records(data):
+    """One UTF-8, comma-delimited retained CSV with a header; no type guessing."""
+    require(len(data) <= MAX_REPORT, 'CSV exceeds retained report bound')
+    reader = csv.reader(io.StringIO(data.decode('utf-8-sig'), newline=''), strict=True)
+    try:
+        header = next(reader, None)
+        require(header is not None and 1 <= len(header) <= 128, 'CSV requires a header with 1..128 columns')
+        records = []
+        for record in reader:
+            require(len(record) == len(header), 'CSV record width does not match header at line ' + str(reader.line_num))
+            records.append(record)
+    except csv.Error as error:
+        raise ValueError('Cannot read CSV: ' + str(error)) from error
+    return header, records
+
+
 @contextmanager
-def database(data):
+def database(data, source_format='sqlite'):
     require(sys.version_info >= (3, 11) and sqlite3.sqlite_version_info >= (3, 37, 0) and
             hasattr(sqlite3.Connection, 'deserialize'), 'requires Python 3.11+ and SQLite 3.37+ with deserialize support')
-    require(len(data) <= MAX_REPORT and data.startswith(b'SQLite format 3\x00') and len(data) >= 100, 'selected artifact is not a bounded SQLite 3 database')
-    require(data[18:20] == b'\x01\x01', 'requires a standalone rollback-journal database; WAL-mode files are unsupported')
+    require(source_format in ('sqlite', 'csv'), 'unsupported source format')
+    if source_format == 'sqlite':
+        require(len(data) <= MAX_REPORT and data.startswith(b'SQLite format 3\x00') and len(data) >= 100, 'selected artifact is not a bounded SQLite 3 database')
+        require(data[18:20] == b'\x01\x01', 'requires a standalone rollback-journal database; WAL-mode files are unsupported')
     conn = sqlite3.connect(':memory:')
     try:
-        conn.deserialize(data)
+        if source_format == 'csv':
+            header, records = csv_records(data)
+            conn.execute('CREATE TABLE csv_data (' + ','.join('c' + str(i + 1) + ' TEXT' for i in range(len(header))) + ')')
+            conn.executemany('INSERT INTO csv_data VALUES (' + ','.join('?' for _ in header) + ')', records)
+            conn.commit()
+        else:
+            conn.deserialize(data)
         # No artifact path is opened, no sidecar is discovered and no extraction occurs.
         conn.execute('PRAGMA query_only=ON')
         conn.execute('PRAGMA trusted_schema=OFF')
@@ -399,7 +426,7 @@ def csv_output(columns, rows):
     return stream.getvalue()
 
 
-def query_output(args, data, source, *, sql_bytes=None, parameter_bytes=None):
+def query_output(args, data, source, *, sql_bytes=None, parameter_bytes=None, source_format='sqlite'):
     """One complete bounded result set, or an error before stdout is written."""
     sql_raw = read_file(args.sql, MAX_SELECTION) if sql_bytes is None else sql_bytes
     require(isinstance(sql_raw, bytes) and len(sql_raw) <= MAX_SELECTION, "SQL exceeds 64 KiB")
@@ -416,7 +443,7 @@ def query_output(args, data, source, *, sql_bytes=None, parameter_bytes=None):
     parameters = [parameter(value) for value in request['parameters']]
     require(type(args.max_rows) is int and 1 <= args.max_rows <= 10000, 'max-rows must be 1..10000')
     result, size = [], 0
-    with database(data) as conn:
+    with database(data, source_format) as conn:
         tables = inventory(conn)
         conn.set_authorizer(read_authorizer(tables))
         cursor = conn.execute(sql, parameters)

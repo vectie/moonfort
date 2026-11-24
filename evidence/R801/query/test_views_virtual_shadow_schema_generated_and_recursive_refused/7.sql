@@ -1,0 +1,1 @@
+SELECT value * 2 FROM generated

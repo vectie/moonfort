@@ -1,0 +1,57 @@
+{
+  "schema": "moonfort.sqlite-query.v1",
+  "source": {
+    "bundle_sha256": "804f5bfc9ad4a4b99a01f7d208c21e21c5b066321d629a493c99166d4163658d",
+    "manifest_sha256": "811d5efd60359c5be49e50c8ffa7b943bd5c3c4c9ff61e103e2572aa552ad075",
+    "binding": {
+      "protocol_version": 1,
+      "retention_id": "synthetic-query",
+      "workspace_id": "synthetic",
+      "approval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "command_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "expires_at_ms": "1",
+    "source_file": {
+      "relative_path": "results/samples.sqlite",
+      "kind": "RegularFile",
+      "size_bytes": "36864",
+      "fingerprint": "9a9d0ff03d348636572fc1b7e1572e909bd513e34d9f00e5afe44f2e2b41e594"
+    },
+    "consistency": "all bundled artifact bytes verified; not authenticated"
+  },
+  "operation": "query",
+  "sqlite_version": "3.53.1",
+  "database_sha256": "9a9d0ff03d348636572fc1b7e1572e909bd513e34d9f00e5afe44f2e2b41e594",
+  "sql_sha256": "f61a1c520b0324a8b5e716cc91ce3eeb2dc8d4f34ad65b2c236c50ee3a122acf",
+  "sql_size_bytes": 178,
+  "sql": "SELECT o.name, s.id, s.score * ? AS weighted, CASE WHEN s.note IS NULL THEN ? ELSE s.note END AS note FROM samples s JOIN owners o ON o.id=s.owner_id WHERE o.name=? ORDER BY s.id",
+  "parameters_sha256": "fe32429fd72bbca8dd3c449153e16766b91680524b63f88aebafba0ed4b259fe",
+  "parameters_size_bytes": 212,
+  "parameters": [
+    {
+      "type": "real",
+      "value": "2.0"
+    },
+    {
+      "type": "text",
+      "value": "missing"
+    },
+    {
+      "type": "text",
+      "value": "月"
+    }
+  ],
+  "columns": [
+    "name",
+    "id",
+    "weighted",
+    "note"
+  ],
+  "row_count": 2,
+  "max_rows": 1000,
+  "complete": true,
+  "ordering": "Only the supplied SQL ORDER BY defines ordering; no implicit stable order.",
+  "meaning": "Complete result of supplied SQL on one retained in-memory copy. SQL LIMIT belongs to the query and may deliberately restrict its result. Derived rows have no inferred source locator. No authenticity, live state, execution, acceptance or promotion.",
+  "candidate_sha256": "aa391203e2bb034510d889df60246c057863840539a3b8784287089941a2348f",
+  "candidate_size_bytes": 2686
+}

@@ -1,0 +1,212 @@
+[
+  {
+    "operation": "crosstab",
+    "status": 200,
+    "response": "{\"session\": \"fDMeY75l1v4A2jpfgbLKpkXBwp7cog2TktOZGD_7tvk\", \"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"source\": {\"bundle_sha256\": \"336ba5e2ccf510a2e5392e9cc4b4d47792978fa6dcaa82e0a437fa2b5bd5382c\", \"manifest_sha256\": \"9cadf3d49f469361b48a988ebc0bd86ee760d4ac39f7cfd8392151a6bfa3add4\", \"binding\": {\"protocol_version\": 1, \"retention_id\": \"ui-fixture\", \"workspace_id\": \"fixture\", \"approval_digest\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"command_digest\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"expires_at_ms\": \"1\", \"source_file\": {\"relative_path\": \"review.sqlite\", \"kind\": \"RegularFile\", \"size_bytes\": \"24576\", \"fingerprint\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\"}, \"consistency\": \"all bundled artifact bytes verified; not authenticated\"}, \"operation\": \"crosstab\", \"meaning\": \"Retained copy review only; not authenticity, execution, acceptance or promotion.\", \"selection\": {\"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"table\": \"categories\", \"row_column\": \"category\", \"column_column\": \"channel\", \"where\": [{\"column\": \"included\", \"value\": {\"type\": \"integer\", \"value\": \"1\"}}]}, \"row_keys\": [{\"type\": \"integer\", \"value\": \"7\"}, {\"type\": \"null\", \"value\": null}, {\"type\": \"text\", \"value\": \"7\"}, {\"type\": \"text\", \"value\": \"NULL\"}], \"column_keys\": [{\"type\": \"text\", \"value\": \"A\"}, {\"type\": \"text\", \"value\": \"B\"}], \"counts\": [[1, 1], [2, 0], [1, 0], [1, 0]], \"row_totals\": [2, 2, 1, 1], \"column_totals\": [5, 1], \"selected_row_count\": 6, \"columns\": [\"id\", \"category\", \"channel\", \"included\"], \"locator\": {\"kind\": \"rowid\", \"columns\": [\"_rowid_\"]}, \"cells\": [{\"row_index\": 0, \"column_index\": 0, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"3\"}], \"values\": [{\"type\": \"integer\", \"value\": \"3\"}, {\"type\": \"integer\", \"value\": \"7\"}, {\"type\": \"text\", \"value\": \"A\"}, {\"type\": \"integer\", \"value\": \"1\"}]}]}, {\"row_index\": 0, \"column_index\": 1, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"5\"}], \"values\": [{\"type\": \"integer\", \"value\": \"5\"}, {\"type\": \"integer\", \"value\": \"7\"}, {\"type\": \"text\", \"value\": \"B\"}, {\"type\": \"integer\", \"value\": \"1\"}]}]}, {\"row_index\": 1, \"column_index\": 0, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"1\"}], \"values\": [{\"type\": \"integer\", \"value\": \"1\"}, {\"type\": \"null\", \"value\": null}, {\"type\": \"text\", \"value\": \"A\"}, {\"type\": \"integer\", \"value\": \"1\"}]}, {\"locator\": [{\"type\": \"integer\", \"value\": \"7\"}], \"values\": [{\"type\": \"integer\", \"value\": \"7\"}, {\"type\": \"null\", \"value\": null}, {\"type\": \"text\", \"value\": \"A\"}, {\"type\": \"integer\", \"value\": \"1\"}]}]}, {\"row_index\": 2, \"column_index\": 0, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"4\"}], \"values\": [{\"type\": \"integer\", \"value\": \"4\"}, {\"type\": \"text\", \"value\": \"7\"}, {\"type\": \"text\", \"value\": \"A\"}, {\"type\": \"integer\", \"value\": \"1\"}]}]}, {\"row_index\": 3, \"column_index\": 0, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"2\"}], \"values\": ["
+  },
+  {
+    "operation": "crosstab",
+    "status": 400,
+    "response": "{\"error\": \"choose two distinct stored columns\"}"
+  },
+  {
+    "operation": "crosstab",
+    "status": 400,
+    "response": "{\"error\": \"database fingerprint differs\"}"
+  },
+  {
+    "operation": "histogram",
+    "status": 200,
+    "response": "{\"session\": \"fDMeY75l1v4A2jpfgbLKpkXBwp7cog2TktOZGD_7tvk\", \"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"source\": {\"bundle_sha256\": \"336ba5e2ccf510a2e5392e9cc4b4d47792978fa6dcaa82e0a437fa2b5bd5382c\", \"manifest_sha256\": \"9cadf3d49f469361b48a988ebc0bd86ee760d4ac39f7cfd8392151a6bfa3add4\", \"binding\": {\"protocol_version\": 1, \"retention_id\": \"ui-fixture\", \"workspace_id\": \"fixture\", \"approval_digest\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"command_digest\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"expires_at_ms\": \"1\", \"source_file\": {\"relative_path\": \"review.sqlite\", \"kind\": \"RegularFile\", \"size_bytes\": \"24576\", \"fingerprint\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\"}, \"consistency\": \"all bundled artifact bytes verified; not authenticated\"}, \"operation\": \"histogram\", \"meaning\": \"Retained copy review only; not authenticity, execution, acceptance or promotion.\", \"selection\": {\"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"table\": \"measurements\", \"column\": \"latency\", \"boundaries\": [{\"type\": \"integer\", \"value\": \"0\"}, {\"type\": \"real\", \"value\": \"1.5\"}, {\"type\": \"integer\", \"value\": \"10\"}, {\"type\": \"integer\", \"value\": \"9007199254740992\"}, {\"type\": \"integer\", \"value\": \"9007199254740993\"}], \"where\": [{\"column\": \"included\", \"value\": {\"type\": \"integer\", \"value\": \"1\"}}]}, \"columns\": [\"id\", \"latency\", \"included\", \"note\"], \"locator\": {\"kind\": \"rowid\", \"columns\": [\"_rowid_\"]}, \"selected_row_count\": 11, \"bands\": [{\"index\": 0, \"lower_inclusive\": null, \"upper_exclusive\": {\"type\": \"integer\", \"value\": \"0\"}, \"count\": 1, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"1\"}], \"value\": {\"type\": \"integer\", \"value\": \"-1\"}, \"values\": [{\"type\": \"integer\", \"value\": \"1\"}, {\"type\": \"integer\", \"value\": \"-1\"}, {\"type\": \"integer\", \"value\": \"1\"}, {\"type\": \"text\", \"value\": \"negative\"}]}]}, {\"index\": 1, \"lower_inclusive\": {\"type\": \"integer\", \"value\": \"0\"}, \"upper_exclusive\": {\"type\": \"real\", \"value\": \"1.5\"}, \"count\": 1, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"2\"}], \"value\": {\"type\": \"integer\", \"value\": \"0\"}, \"values\": [{\"type\": \"integer\", \"value\": \"2\"}, {\"type\": \"integer\", \"value\": \"0\"}, {\"type\": \"integer\", \"value\": \"1\"}, {\"type\": \"text\", \"value\": \"zero\"}]}]}, {\"index\": 2, \"lower_inclusive\": {\"type\": \"real\", \"value\": \"1.5\"}, \"upper_exclusive\": {\"type\": \"integer\", \"value\": \"10\"}, \"count\": 1, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"3\"}], \"value\": {\"type\": \"real\", \"value\": \"1.5\"}, \"values\": [{\"type\": \"integer\", \"value\": \"3\"}, {\"type\": \"real\", \"value\": \"1.5\"}, {\"type\": \"integer\", \"value\": \"1\"}, {\"type\": \"text\", \"value\": \"fraction\"}]}]}, {\"index\": 3, \"lower_inclusive\": {\"type\": \"integer\", \"value\": \"10\"}, \"upper_exclusive\": {\"type\": \"integer\", \"value\": \"9007199254740992\"}, \"count\": 3, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"4\"}], \"value\": {\"type\": \"integer\", \"value\": \"10\"}, \"values\": [{\"type\": "
+  },
+  {
+    "operation": "histogram",
+    "status": 200,
+    "response": "{\"session\": \"fDMeY75l1v4A2jpfgbLKpkXBwp7cog2TktOZGD_7tvk\", \"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"source\": {\"bundle_sha256\": \"336ba5e2ccf510a2e5392e9cc4b4d47792978fa6dcaa82e0a437fa2b5bd5382c\", \"manifest_sha256\": \"9cadf3d49f469361b48a988ebc0bd86ee760d4ac39f7cfd8392151a6bfa3add4\", \"binding\": {\"protocol_version\": 1, \"retention_id\": \"ui-fixture\", \"workspace_id\": \"fixture\", \"approval_digest\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"command_digest\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"expires_at_ms\": \"1\", \"source_file\": {\"relative_path\": \"review.sqlite\", \"kind\": \"RegularFile\", \"size_bytes\": \"24576\", \"fingerprint\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\"}, \"consistency\": \"all bundled artifact bytes verified; not authenticated\"}, \"operation\": \"histogram\", \"meaning\": \"Retained copy review only; not authenticity, execution, acceptance or promotion.\", \"selection\": {\"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"table\": \"measurements\", \"column\": \"latency\", \"boundaries\": [{\"type\": \"integer\", \"value\": \"0\"}, {\"type\": \"real\", \"value\": \"1.5\"}, {\"type\": \"integer\", \"value\": \"10\"}, {\"type\": \"integer\", \"value\": \"9007199254740992\"}, {\"type\": \"integer\", \"value\": \"9007199254740993\"}], \"where\": [{\"column\": \"id\", \"value\": {\"type\": \"integer\", \"value\": \"999\"}}]}, \"columns\": [\"id\", \"latency\", \"included\", \"note\"], \"locator\": {\"kind\": \"rowid\", \"columns\": [\"_rowid_\"]}, \"selected_row_count\": 0, \"bands\": [{\"index\": 0, \"lower_inclusive\": null, \"upper_exclusive\": {\"type\": \"integer\", \"value\": \"0\"}, \"count\": 0, \"rows\": []}, {\"index\": 1, \"lower_inclusive\": {\"type\": \"integer\", \"value\": \"0\"}, \"upper_exclusive\": {\"type\": \"real\", \"value\": \"1.5\"}, \"count\": 0, \"rows\": []}, {\"index\": 2, \"lower_inclusive\": {\"type\": \"real\", \"value\": \"1.5\"}, \"upper_exclusive\": {\"type\": \"integer\", \"value\": \"10\"}, \"count\": 0, \"rows\": []}, {\"index\": 3, \"lower_inclusive\": {\"type\": \"integer\", \"value\": \"10\"}, \"upper_exclusive\": {\"type\": \"integer\", \"value\": \"9007199254740992\"}, \"count\": 0, \"rows\": []}, {\"index\": 4, \"lower_inclusive\": {\"type\": \"integer\", \"value\": \"9007199254740992\"}, \"upper_exclusive\": {\"type\": \"integer\", \"value\": \"9007199254740993\"}, \"count\": 0, \"rows\": []}, {\"index\": 5, \"lower_inclusive\": {\"type\": \"integer\", \"value\": \"9007199254740993\"}, \"upper_exclusive\": null, \"count\": 0, \"rows\": []}], \"excluded\": {\"null\": {\"count\": 0, \"rows\": []}, \"text\": {\"count\": 0, \"rows\": []}, \"blob\": {\"count\": 0, \"rows\": []}}, \"complete_selection_scanned\": true}"
+  },
+  {
+    "operation": "histogram",
+    "status": 400,
+    "response": "{\"error\": \"supply 1..32 numeric boundaries\"}"
+  },
+  {
+    "operation": "histogram",
+    "status": 400,
+    "response": "{\"error\": \"supply 1..32 numeric boundaries\"}"
+  },
+  {
+    "operation": "histogram",
+    "status": 400,
+    "response": "{\"error\": \"boundaries must be strictly increasing\"}"
+  },
+  {
+    "operation": "histogram",
+    "status": 400,
+    "response": "{\"error\": \"boundaries must be strictly increasing\"}"
+  },
+  {
+    "operation": "histogram",
+    "status": 400,
+    "response": "{\"error\": \"invalid real filter\"}"
+  },
+  {
+    "operation": "histogram",
+    "status": 400,
+    "response": "{\"error\": \"boundaries must be typed numbers\"}"
+  },
+  {
+    "operation": "histogram",
+    "status": 400,
+    "response": "{\"error\": \"integer filter outside signed 64-bit range\"}"
+  },
+  {
+    "operation": "histogram",
+    "status": 400,
+    "response": "{\"error\": \"columns must name stored columns in the selected table\"}"
+  },
+  {
+    "operation": "histogram",
+    "status": 400,
+    "response": "{\"error\": \"database fingerprint differs\"}"
+  },
+  {
+    "operation": "histogram",
+    "status": 400,
+    "response": "{\"error\": \"unexpected request field\"}"
+  },
+  {
+    "operation": "histogram",
+    "status": 400,
+    "response": "{\"error\": \"stale session or database fingerprint\"}"
+  },
+  {
+    "operation": "schema",
+    "status": 200,
+    "response": "{\"session\": \"fDMeY75l1v4A2jpfgbLKpkXBwp7cog2TktOZGD_7tvk\", \"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"source\": {\"bundle_sha256\": \"336ba5e2ccf510a2e5392e9cc4b4d47792978fa6dcaa82e0a437fa2b5bd5382c\", \"manifest_sha256\": \"9cadf3d49f469361b48a988ebc0bd86ee760d4ac39f7cfd8392151a6bfa3add4\", \"binding\": {\"protocol_version\": 1, \"retention_id\": \"ui-fixture\", \"workspace_id\": \"fixture\", \"approval_digest\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"command_digest\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"expires_at_ms\": \"1\", \"source_file\": {\"relative_path\": \"review.sqlite\", \"kind\": \"RegularFile\", \"size_bytes\": \"24576\", \"fingerprint\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\"}, \"consistency\": \"all bundled artifact bytes verified; not authenticated\"}, \"operation\": \"schema\", \"meaning\": \"Retained copy review only; not authenticity, execution, acceptance or promotion.\", \"objects\": [{\"name\": \"<img onerror=alert(1)>\", \"kind\": \"table\", \"row_selection_supported\": true, \"without_rowid\": false, \"strict\": false, \"columns\": [{\"name\": \"x''; DROP TABLE samples;--\", \"declared_type\": \"TEXT\", \"not_null\": false, \"primary_key_position\": 0, \"generated\": false, \"generated_kind\": \"stored-column\", \"default_sql\": null}], \"foreign_keys\": [], \"incoming_foreign_keys\": []}, {\"name\": \"categories\", \"kind\": \"table\", \"row_selection_supported\": true, \"without_rowid\": false, \"strict\": false, \"columns\": [{\"name\": \"id\", \"declared_type\": \"INTEGER\", \"not_null\": false, \"primary_key_position\": 1, \"generated\": false, \"generated_kind\": \"stored-column\", \"default_sql\": null}, {\"name\": \"category\", \"declared_type\": \"\", \"not_null\": false, \"primary_key_position\": 0, \"generated\": false, \"generated_kind\": \"stored-column\", \"default_sql\": null}, {\"name\": \"channel\", \"declared_type\": \"TEXT\", \"not_null\": false, \"primary_key_position\": 0, \"generated\": false, \"generated_kind\": \"stored-column\", \"default_sql\": null}, {\"name\": \"included\", \"declared_type\": \"INTEGER\", \"not_null\": false, \"primary_key_position\": 0, \"generated\": false, \"generated_kind\": \"stored-column\", \"default_sql\": null}], \"foreign_keys\": [], \"incoming_foreign_keys\": []}, {\"name\": \"measurements\", \"kind\": \"table\", \"row_selection_supported\": true, \"without_rowid\": false, \"strict\": false, \"columns\": [{\"name\": \"id\", \"declared_type\": \"INTEGER\", \"not_null\": false, \"primary_key_position\": 1, \"generated\": false, \"generated_kind\": \"stored-column\", \"default_sql\": null}, {\"name\": \"latency\", \"declared_type\": \"\", \"not_null\": false, \"primary_key_position\": 0, \"generated\": false, \"generated_kind\": \"stored-column\", \"default_sql\": null}, {\"name\": \"included\", \"declared_type\": \"INTEGER\", \"not_null\": false, \"primary_key_position\": 0, \"generated\": false, \"generated_kind\": \"stored-column\", \"default_sql\": null}, {\"name\": \"note\", \"declared_type\": \"TEXT\", \"not_null\": false, \"primary_key_position\": 0, \"generated\": false, \"generated_kind\": \"stored-column\", \"d"
+  },
+  {
+    "operation": "rows",
+    "status": 200,
+    "response": "{\"session\": \"fDMeY75l1v4A2jpfgbLKpkXBwp7cog2TktOZGD_7tvk\", \"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"source\": {\"bundle_sha256\": \"336ba5e2ccf510a2e5392e9cc4b4d47792978fa6dcaa82e0a437fa2b5bd5382c\", \"manifest_sha256\": \"9cadf3d49f469361b48a988ebc0bd86ee760d4ac39f7cfd8392151a6bfa3add4\", \"binding\": {\"protocol_version\": 1, \"retention_id\": \"ui-fixture\", \"workspace_id\": \"fixture\", \"approval_digest\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"command_digest\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"expires_at_ms\": \"1\", \"source_file\": {\"relative_path\": \"review.sqlite\", \"kind\": \"RegularFile\", \"size_bytes\": \"24576\", \"fingerprint\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\"}, \"consistency\": \"all bundled artifact bytes verified; not authenticated\"}, \"operation\": \"rows\", \"meaning\": \"Retained copy review only; not authenticity, execution, acceptance or promotion.\", \"selection\": {\"table\": \"samples\", \"columns\": [\"id\", \"parent\", \"status\"], \"where\": [{\"column\": \"status\", \"value\": {\"type\": \"text\", \"value\": \"failed\"}}], \"order_by\": [{\"column\": \"id\", \"direction\": \"desc\"}]}, \"locator\": {\"kind\": \"rowid\", \"columns\": [\"_rowid_\"]}, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"2\"}], \"values\": [{\"type\": \"integer\", \"value\": \"2\"}, {\"type\": \"integer\", \"value\": \"9007199254740993\"}, {\"type\": \"text\", \"value\": \"failed\"}]}], \"offset\": 0, \"limit\": 1, \"has_more\": true, \"next_offset\": 1}"
+  },
+  {
+    "operation": "rows",
+    "status": 200,
+    "response": "{\"session\": \"fDMeY75l1v4A2jpfgbLKpkXBwp7cog2TktOZGD_7tvk\", \"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"source\": {\"bundle_sha256\": \"336ba5e2ccf510a2e5392e9cc4b4d47792978fa6dcaa82e0a437fa2b5bd5382c\", \"manifest_sha256\": \"9cadf3d49f469361b48a988ebc0bd86ee760d4ac39f7cfd8392151a6bfa3add4\", \"binding\": {\"protocol_version\": 1, \"retention_id\": \"ui-fixture\", \"workspace_id\": \"fixture\", \"approval_digest\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"command_digest\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"expires_at_ms\": \"1\", \"source_file\": {\"relative_path\": \"review.sqlite\", \"kind\": \"RegularFile\", \"size_bytes\": \"24576\", \"fingerprint\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\"}, \"consistency\": \"all bundled artifact bytes verified; not authenticated\"}, \"operation\": \"rows\", \"meaning\": \"Retained copy review only; not authenticity, execution, acceptance or promotion.\", \"selection\": {\"table\": \"samples\", \"columns\": [\"id\", \"parent\", \"status\"], \"where\": [{\"column\": \"status\", \"value\": {\"type\": \"text\", \"value\": \"failed\"}}], \"order_by\": [{\"column\": \"id\", \"direction\": \"desc\"}]}, \"locator\": {\"kind\": \"rowid\", \"columns\": [\"_rowid_\"]}, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"1\"}], \"values\": [{\"type\": \"integer\", \"value\": \"1\"}, {\"type\": \"integer\", \"value\": \"9007199254740993\"}, {\"type\": \"text\", \"value\": \"failed\"}]}], \"offset\": 1, \"limit\": 1, \"has_more\": false, \"next_offset\": null}"
+  },
+  {
+    "operation": "related",
+    "status": 200,
+    "response": "{\"session\": \"fDMeY75l1v4A2jpfgbLKpkXBwp7cog2TktOZGD_7tvk\", \"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"source\": {\"bundle_sha256\": \"336ba5e2ccf510a2e5392e9cc4b4d47792978fa6dcaa82e0a437fa2b5bd5382c\", \"manifest_sha256\": \"9cadf3d49f469361b48a988ebc0bd86ee760d4ac39f7cfd8392151a6bfa3add4\", \"binding\": {\"protocol_version\": 1, \"retention_id\": \"ui-fixture\", \"workspace_id\": \"fixture\", \"approval_digest\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"command_digest\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"expires_at_ms\": \"1\", \"source_file\": {\"relative_path\": \"review.sqlite\", \"kind\": \"RegularFile\", \"size_bytes\": \"24576\", \"fingerprint\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\"}, \"consistency\": \"all bundled artifact bytes verified; not authenticated\"}, \"operation\": \"related\", \"meaning\": \"Retained copy review only; not authenticity, execution, acceptance or promotion.\", \"source_row\": {\"table\": \"samples\", \"locator\": {\"kind\": \"rowid\", \"columns\": [\"_rowid_\"], \"values\": [{\"type\": \"integer\", \"value\": \"1\"}]}, \"reference_columns\": [\"parent\"], \"reference_values\": [{\"type\": \"integer\", \"value\": \"9007199254740993\"}]}, \"relationship\": {\"id\": 0, \"referenced_table\": \"parents\", \"columns\": [\"parent\"], \"referenced_columns\": [\"id\"], \"on_update\": \"NO ACTION\", \"on_delete\": \"NO ACTION\", \"match\": \"NONE\", \"resolved_table\": \"parents\", \"resolved_columns\": [\"id\"]}, \"reference_status\": \"matching-parent-rows\", \"matching\": \"Parent column affinity and declared collation; all matching parent rows are retained. Declaration validity and uniqueness are not certified.\", \"selection\": {\"table\": \"parents\", \"columns\": [\"id\", \"payload\", \"missing\"], \"where\": [], \"order_by\": []}, \"locator\": {\"kind\": \"rowid\", \"columns\": [\"_rowid_\"]}, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"9007199254740993\"}], \"values\": [{\"type\": \"integer\", \"value\": \"9007199254740993\"}, {\"type\": \"blob\", \"value\": \"AP8=\"}, {\"type\": \"null\", \"value\": null}]}], \"offset\": 0, \"limit\": 100, \"has_more\": false, \"next_offset\": null}"
+  },
+  {
+    "operation": "referencing",
+    "status": 200,
+    "response": "{\"session\": \"fDMeY75l1v4A2jpfgbLKpkXBwp7cog2TktOZGD_7tvk\", \"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"source\": {\"bundle_sha256\": \"336ba5e2ccf510a2e5392e9cc4b4d47792978fa6dcaa82e0a437fa2b5bd5382c\", \"manifest_sha256\": \"9cadf3d49f469361b48a988ebc0bd86ee760d4ac39f7cfd8392151a6bfa3add4\", \"binding\": {\"protocol_version\": 1, \"retention_id\": \"ui-fixture\", \"workspace_id\": \"fixture\", \"approval_digest\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"command_digest\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"expires_at_ms\": \"1\", \"source_file\": {\"relative_path\": \"review.sqlite\", \"kind\": \"RegularFile\", \"size_bytes\": \"24576\", \"fingerprint\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\"}, \"consistency\": \"all bundled artifact bytes verified; not authenticated\"}, \"operation\": \"referencing\", \"meaning\": \"Retained copy review only; not authenticity, execution, acceptance or promotion.\", \"source_row\": {\"table\": \"parents\", \"locator\": {\"kind\": \"rowid\", \"columns\": [\"_rowid_\"], \"values\": [{\"type\": \"integer\", \"value\": \"9007199254740993\"}]}, \"reference_columns\": [\"id\"], \"reference_values\": [{\"type\": \"integer\", \"value\": \"9007199254740993\"}]}, \"relationship\": {\"id\": 0, \"referenced_table\": \"parents\", \"columns\": [\"parent\"], \"referenced_columns\": [\"id\"], \"on_update\": \"NO ACTION\", \"on_delete\": \"NO ACTION\", \"match\": \"NONE\", \"child_table\": \"samples\", \"resolved_child_columns\": [\"parent\"], \"resolved_table\": \"parents\", \"resolved_columns\": [\"id\"]}, \"reference_status\": \"matching-child-rows\", \"matching\": \"Incoming rows use parent affinity and collation, followed by exact child filters. A declaration does not certify integrity, unique ownership or causal impact.\", \"selection\": {\"table\": \"samples\", \"columns\": [\"id\", \"parent\", \"status\"], \"where\": [], \"order_by\": []}, \"locator\": {\"kind\": \"rowid\", \"columns\": [\"_rowid_\"]}, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"1\"}], \"values\": [{\"type\": \"integer\", \"value\": \"1\"}, {\"type\": \"integer\", \"value\": \"9007199254740993\"}, {\"type\": \"text\", \"value\": \"failed\"}]}, {\"locator\": [{\"type\": \"integer\", \"value\": \"2\"}], \"values\": [{\"type\": \"integer\", \"value\": \"2\"}, {\"type\": \"integer\", \"value\": \"9007199254740993\"}, {\"type\": \"text\", \"value\": \"failed\"}]}], \"offset\": 0, \"limit\": 100, \"has_more\": false, \"next_offset\": null}"
+  },
+  {
+    "operation": "query",
+    "status": 200,
+    "response": "{\"schema\": \"moonfort.sqlite-query.v1\", \"source\": {\"bundle_sha256\": \"336ba5e2ccf510a2e5392e9cc4b4d47792978fa6dcaa82e0a437fa2b5bd5382c\", \"manifest_sha256\": \"9cadf3d49f469361b48a988ebc0bd86ee760d4ac39f7cfd8392151a6bfa3add4\", \"binding\": {\"protocol_version\": 1, \"retention_id\": \"ui-fixture\", \"workspace_id\": \"fixture\", \"approval_digest\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"command_digest\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"expires_at_ms\": \"1\", \"source_file\": {\"relative_path\": \"review.sqlite\", \"kind\": \"RegularFile\", \"size_bytes\": \"24576\", \"fingerprint\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\"}, \"consistency\": \"all bundled artifact bytes verified; not authenticated\"}, \"operation\": \"query\", \"sqlite_version\": \"3.53.1\", \"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"sql_sha256\": \"afd67ea9d7f5505a5c4304235ef32fe4c9321d408429252670bbce9b927efdc5\", \"sql_size_bytes\": 49, \"sql\": \"SELECT id,payload,missing FROM parents WHERE id=?\", \"parameters_sha256\": \"45f383fd68ef8a9707ae51d7c5b3295f3825b698fa2d021d8c7497dd31019ff8\", \"parameters_size_bytes\": 153, \"parameters\": [{\"type\": \"integer\", \"value\": \"9007199254740993\"}], \"columns\": [\"id\", \"payload\", \"missing\"], \"row_count\": 1, \"max_rows\": 1000, \"complete\": true, \"ordering\": \"Only the supplied SQL ORDER BY defines ordering; no implicit stable order.\", \"meaning\": \"Complete result of supplied SQL on one retained in-memory copy. SQL LIMIT belongs to the query and may deliberately restrict its result. Derived rows have no inferred source locator. No authenticity, live state, execution, acceptance or promotion.\", \"rows\": [[{\"type\": \"integer\", \"value\": \"9007199254740993\"}, {\"type\": \"blob\", \"value\": \"AP8=\"}, {\"type\": \"null\", \"value\": null}]], \"session\": \"fDMeY75l1v4A2jpfgbLKpkXBwp7cog2TktOZGD_7tvk\"}"
+  },
+  {
+    "operation": "query",
+    "status": 400,
+    "response": "{\"error\": \"not authorized\"}"
+  },
+  {
+    "operation": "query",
+    "status": 400,
+    "response": "{\"error\": \"not authorized\"}"
+  },
+  {
+    "operation": "query",
+    "status": 400,
+    "response": "{\"error\": \"not authorized to use function: load_extension\"}"
+  },
+  {
+    "operation": "query",
+    "status": 400,
+    "response": "{\"error\": \"not authorized to use function: random\"}"
+  },
+  {
+    "operation": "query",
+    "status": 400,
+    "response": "{\"error\": \"not authorized\"}"
+  },
+  {
+    "operation": "query",
+    "status": 400,
+    "response": "{\"error\": \"access to sqlite_master.type is prohibited\"}"
+  },
+  {
+    "operation": "query",
+    "status": 400,
+    "response": "{\"error\": \"You can only execute one statement at a time.\"}"
+  },
+  {
+    "operation": "rows",
+    "status": 400,
+    "response": "{\"error\": \"offset must be 0..1000000 and limit 1..1000\"}"
+  },
+  {
+    "operation": "rows",
+    "status": 400,
+    "response": "{\"error\": \"offset must be 0..1000000 and limit 1..1000\"}"
+  },
+  {
+    "operation": "rows",
+    "status": 400,
+    "response": "{\"error\": \"stale session or database fingerprint\"}"
+  },
+  {
+    "operation": "rows",
+    "status": 400,
+    "response": "{\"error\": \"stale session or database fingerprint\"}"
+  },
+  {
+    "operation": "rows",
+    "status": 400,
+    "response": "{\"error\": \"unexpected request field\"}"
+  },
+  {
+    "operation": "query",
+    "status": 400,
+    "response": "{\"error\": \"query exceeds max-rows; narrow the SQL or raise the bound; no partial result\"}"
+  },
+  {
+    "operation": "query",
+    "status": 400,
+    "response": "{\"error\": \"SQL exceeds 64 KiB\"}"
+  },
+  {
+    "operation": "schema",
+    "status": 403,
+    "response": "{\"error\":\"local session authorization required\"}"
+  },
+  {
+    "operation": "schema",
+    "status": 403,
+    "response": "{\"error\":\"local session authorization required\"}"
+  },
+  {
+    "operation": "schema",
+    "status": 403,
+    "response": "{\"error\":\"local session authorization required\"}"
+  },
+  {
+    "operation": "schema",
+    "status": 400,
+    "response": "{\"error\": \"request exceeds bound\"}"
+  },
+  {
+    "operation": null,
+    "status": 404,
+    "response": "{\"error\":\"not found\"}"
+  },
+  {
+    "operation": "rows",
+    "status": 200,
+    "response": "{\"session\": \"fDMeY75l1v4A2jpfgbLKpkXBwp7cog2TktOZGD_7tvk\", \"database_sha256\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\", \"source\": {\"bundle_sha256\": \"336ba5e2ccf510a2e5392e9cc4b4d47792978fa6dcaa82e0a437fa2b5bd5382c\", \"manifest_sha256\": \"9cadf3d49f469361b48a988ebc0bd86ee760d4ac39f7cfd8392151a6bfa3add4\", \"binding\": {\"protocol_version\": 1, \"retention_id\": \"ui-fixture\", \"workspace_id\": \"fixture\", \"approval_digest\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"command_digest\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"expires_at_ms\": \"1\", \"source_file\": {\"relative_path\": \"review.sqlite\", \"kind\": \"RegularFile\", \"size_bytes\": \"24576\", \"fingerprint\": \"0b8381f42d794876cdb340a246db6e86620590e66f79566946c317cb7344e31e\"}, \"consistency\": \"all bundled artifact bytes verified; not authenticated\"}, \"operation\": \"rows\", \"meaning\": \"Retained copy review only; not authenticity, execution, acceptance or promotion.\", \"selection\": {\"table\": \"<img onerror=alert(1)>\", \"columns\": [\"x''; DROP TABLE samples;--\"], \"where\": [], \"order_by\": []}, \"locator\": {\"kind\": \"rowid\", \"columns\": [\"_rowid_\"]}, \"rows\": [{\"locator\": [{\"type\": \"integer\", \"value\": \"1\"}], \"values\": [{\"type\": \"text\", \"value\": \"<script>alert(1)</script>\"}]}], \"offset\": 0, \"limit\": 100, \"has_more\": false, \"next_offset\": null}"
+  }
+]

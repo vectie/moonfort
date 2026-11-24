@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Loopback-only review of one pinned retained SQLite ZIP; no execution authority."""
+"""Loopback-only SQL review of one retained SQLite or CSV artifact; no execution authority."""
 import argparse
 import json
 from pathlib import Path
@@ -8,7 +8,7 @@ import sqlite3
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from types import SimpleNamespace
 from sqlite_review import (bundle, database, inventory, selection_recipe, selected_rows,
-    relation_rows, referencing_rows, query_output, require, sha, MAX_SELECTION, MAX_OUTPUT)
+    relation_rows, referencing_rows, query_output, csv_records, require, sha, MAX_SELECTION, MAX_OUTPUT)
 
 from sqlite_crosstab import crosstab
 from sqlite_histogram import distribution
@@ -21,13 +21,20 @@ def encoded(value):
 
 
 class Workbench:
-    def __init__(self, archive, artifact):
+    def __init__(self, archive, artifact, source_format='sqlite'):
         # The archive is verified once, then only these immutable bytes are used.
-        self.data, self.source = bundle(archive, artifact, report_label='SQLite database')
+        self.data, self.source = bundle(archive, artifact, report_label='CSV' if source_format == 'csv' else 'SQLite database')
+        self.source_format = source_format
+        if source_format == 'csv':
+            headers, records = csv_records(self.data)
+            self.source = self.source | {'csv_import': {'table': 'csv_data', 'row_count': len(records),
+                'columns': [{'column': 'c' + str(i + 1), 'header': header} for i, header in enumerate(headers)],
+                'storage': 'All fields are TEXT. Empty fields stay empty strings. Use explicit CAST for numeric calculations.',
+                'format': 'UTF-8 (optional BOM), comma delimiter, first record is header; every record must match header width.'}}
         self.digest = sha(self.data)
         self.session = secrets.token_urlsafe(32)
         self.token = secrets.token_urlsafe(32)
-        with database(self.data) as conn:
+        with database(self.data, self.source_format) as conn:
             self.tables = inventory(conn)
 
     def dispatch(self, request):
@@ -49,12 +56,13 @@ class Workbench:
             require(isinstance(request.get('sql'), str), 'SQL must be text')
             _, output = query_output(SimpleNamespace(max_rows=request.get('max_rows', 1000), format='json'),
                 self.data, self.source, sql_bytes=request['sql'].encode('utf-8'),
-                parameter_bytes=encoded({'database_sha256': self.digest, 'parameters': request.get('parameters', [])}))
+                parameter_bytes=encoded({'database_sha256': self.digest, 'parameters': request.get('parameters', [])}),
+                source_format=self.source_format)
             return json.loads(output) | {'session': self.session}
         if operation in ('crosstab', 'histogram'):
             raw = encoded(request.get('selection'))
             require(len(raw) <= MAX_SELECTION, 'selection exceeds 64 KiB')
-            with database(self.data) as conn:
+            with database(self.data, self.source_format) as conn:
                 explore = crosstab if operation == 'crosstab' else distribution
                 return context | explore(conn, raw, self.digest)
         offset, limit = request.get('offset', 0), request.get('limit', 100)
@@ -62,7 +70,7 @@ class Workbench:
                 'offset must be 0..1000000 and limit 1..1000')
         raw = encoded(request.get('selection'))
         require(len(raw) <= MAX_SELECTION, 'selection exceeds 64 KiB')
-        with database(self.data) as conn:
+        with database(self.data, self.source_format) as conn:
             tables = inventory(conn)
             if operation == 'rows':
                 recipe, locator, kind = selection_recipe(raw, tables)
@@ -140,10 +148,12 @@ def server(workbench, port=0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('bundle')
-    parser.add_argument('--database', required=True)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument('--database', help='exact retained SQLite artifact path')
+    selection.add_argument('--csv', help='exact retained UTF-8 CSV artifact path; opens all-TEXT csv_data table')
     parser.add_argument('--port', type=int, default=0)
     args = parser.parse_args()
-    workbench = Workbench(args.bundle, args.database)
+    workbench = Workbench(args.bundle, args.csv or args.database, 'csv' if args.csv else 'sqlite')
     with server(workbench, args.port) as http:
         print('Open http://' + http.address + '/#' + workbench.token, flush=True)
         print('Pinned database ' + workbench.digest + '; Ctrl-C closes the review session.', flush=True)

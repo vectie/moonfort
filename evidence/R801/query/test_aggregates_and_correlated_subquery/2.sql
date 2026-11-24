@@ -1,0 +1,1 @@
+SELECT id FROM owners o WHERE EXISTS (SELECT 1 FROM samples s WHERE s.owner_id=o.id) ORDER BY id

@@ -1,0 +1,1 @@
+SELECT o.name, count(s.id), sum(s.score), avg(s.score), min(s.score), max(s.score), coalesce(NULL, ?) FROM owners o JOIN samples s ON s.owner_id=o.id WHERE o.id=1 GROUP BY o.id

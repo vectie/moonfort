@@ -1,0 +1,16 @@
+usage: sqlite_workbench.py [-h] (--database DATABASE | --csv CSV)
+                           [--port PORT]
+                           bundle
+
+Loopback-only SQL review of one retained SQLite or CSV artifact; no execution
+authority.
+
+positional arguments:
+  bundle
+
+options:
+  -h, --help           show this help message and exit
+  --database DATABASE  exact retained SQLite artifact path
+  --csv CSV            exact retained UTF-8 CSV artifact path; opens all-TEXT
+                       csv_data table
+  --port PORT

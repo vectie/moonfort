@@ -1,0 +1,1 @@
+PASS: retained CSV mapping, default SQL, exact multiline Unicode/leading zeros, CASE multi-column aggregate, displayed CSV and typed JSON exports over production UI and real HTTP. Minimal DOM only.

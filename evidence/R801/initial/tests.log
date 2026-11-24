@@ -1,0 +1,15 @@
+Evidence: /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R801/moonfort/evidence/R801
+E......
+======================================================================
+ERROR: test_csv_sql_journey (__main__.CsvWorkbenchTest.test_csv_sql_journey)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R801/moonfort/scripts/test-sqlite-workbench.py", line 230, in test_csv_sql_journey
+    self.assertEqual(rows['rows'][0],[{'type':'text','value':v} for v in ['A','001','2','雪,one\r\ntwo']])
+                     ~~~~^^^^^^^^
+KeyError: 'rows'
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.104s
+
+FAILED (errors=1)

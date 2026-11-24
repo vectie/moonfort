@@ -1,0 +1,85 @@
+{
+  "schema": "moonfort.sqlite-query.v1",
+  "source": {
+    "bundle_sha256": "66e3feeda5863bfa1a155515ceb25305064ca11b77ef102af6231c1c5a0c4463",
+    "manifest_sha256": "811d5efd60359c5be49e50c8ffa7b943bd5c3c4c9ff61e103e2572aa552ad075",
+    "binding": {
+      "protocol_version": 1,
+      "retention_id": "synthetic-query",
+      "workspace_id": "synthetic",
+      "approval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "command_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "expires_at_ms": "1",
+    "source_file": {
+      "relative_path": "results/samples.sqlite",
+      "kind": "RegularFile",
+      "size_bytes": "36864",
+      "fingerprint": "9a9d0ff03d348636572fc1b7e1572e909bd513e34d9f00e5afe44f2e2b41e594"
+    },
+    "consistency": "all bundled artifact bytes verified; not authenticated"
+  },
+  "operation": "query",
+  "sqlite_version": "3.53.1",
+  "database_sha256": "9a9d0ff03d348636572fc1b7e1572e909bd513e34d9f00e5afe44f2e2b41e594",
+  "sql_sha256": "3f9986a4ce9cb887f11d9e87696acaa2e6fa5784cdd232dc3cc939672d4d479e",
+  "sql_size_bytes": 64,
+  "sql": "SELECT raw AS x, score AS x, note AS \"\" FROM samples ORDER BY id",
+  "parameters_sha256": "fd47207cad0cbc9c84558e0e69b63549e84f44c2288bc7aff92ae482af7667d3",
+  "parameters_size_bytes": 105,
+  "parameters": [],
+  "columns": [
+    "x",
+    "x",
+    ""
+  ],
+  "row_count": 3,
+  "max_rows": 1000,
+  "complete": true,
+  "ordering": "Only the supplied SQL ORDER BY defines ordering; no implicit stable order.",
+  "meaning": "Complete result of supplied SQL on one retained in-memory copy. SQL LIMIT belongs to the query and may deliberately restrict its result. Derived rows have no inferred source locator. No authenticity, live state, execution, acceptance or promotion.",
+  "rows": [
+    [
+      {
+        "type": "blob",
+        "value": "AP8="
+      },
+      {
+        "type": "integer",
+        "value": "2"
+      },
+      {
+        "type": "text",
+        "value": "one\ntwo"
+      }
+    ],
+    [
+      {
+        "type": "null",
+        "value": null
+      },
+      {
+        "type": "real",
+        "value": "3.5"
+      },
+      {
+        "type": "null",
+        "value": null
+      }
+    ],
+    [
+      {
+        "type": "blob",
+        "value": ""
+      },
+      {
+        "type": "integer",
+        "value": "9223372036854775807"
+      },
+      {
+        "type": "text",
+        "value": "quote,\""
+      }
+    ]
+  ]
+}

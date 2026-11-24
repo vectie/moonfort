@@ -1,0 +1,1 @@
+SELECT count(*) FROM samples a,samples b,samples c,samples d,samples e,samples f,samples g,samples h,samples i,samples j,samples k,samples l,samples m,samples n,samples o
