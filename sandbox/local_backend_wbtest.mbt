@@ -74,7 +74,10 @@ async test "Moon SDK invocation locates its registry without changing private HO
   defer ignore(@fs.rmdir(sdk, recursive=true) catch { _ => () })
   @fs.mkdir(sdk + "/bin")
   @fs.write_file(sdk + "/bin/moon", "", create_mode=CreateNew)
-  let profile = local_profile("sdk", "/workspace/book", "/scratch/sdk").allow_degraded()
+  let profile = {
+    ..local_profile("sdk", "/workspace/book", "/scratch/sdk").allow_degraded(),
+    read_only_roots: ["/workspace/book", "/Library/Developer/CommandLineTools"],
+  }
   let prepared = prepare_sandbox_command(
       profile,
       Exec(tool="moon", args=[]),
@@ -89,6 +92,23 @@ async test "Moon SDK invocation locates its registry without changing private HO
   )
   assert_eq(invocation.environment.get("MOON_HOME"), Some(sdk))
   assert_eq(invocation.environment.get("HOME"), Some("/scratch/sdk"))
+  assert_eq(
+    invocation.environment.get("DEVELOPER_DIR"),
+    Some("/Library/Developer/CommandLineTools"),
+  )
+  let unselected = prepare_sandbox_command(
+      { ..profile, read_only_roots: ["/workspace/book"], },
+      Exec(tool="moon", args=[]),
+      BackendDegraded("fixture"),
+    )
+    .prepared()
+    .unwrap()
+  let unselected_invocation = local_invocation(
+    unselected,
+    [{ capability_label: "moon", executable_path: sdk + "/bin/moon", }],
+    "/scratch/sdk",
+  )
+  assert_eq(unselected_invocation.environment.get("DEVELOPER_DIR"), None)
 }
 
 ///|

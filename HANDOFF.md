@@ -1,5 +1,27 @@
 # MoonFort handoff notes
 
+## Registered CLT selection on the cluster Mac — 2026-11-24
+
+- User explicitly approved LocalOs / AllowDegraded for MoonDesk's ACP Coding
+  Demo Book and asked for practical run/build/test defaults. The selected Xcode
+  read root was rejected because /Applications is admin-writable. Register the
+  already installed /Library/Developer/CommandLineTools instead; do not change
+  system xcode-select or loosen generic executable ownership checks.
+- Local macOS invocation now sets DEVELOPER_DIR to that exact CLT root only
+  when it is explicitly in the operator-owned read-root list. Private HOME,
+  network denial and approvals remain. No inherited environment or new config
+  API; other deployments keep their existing toolchain selection. The existing
+  SDK environment regression covers registered and absent CLT roots.
+- Clean native sandbox suite: 52/52; release executor rebuilt for macOS 15.0,
+  deployed on the cluster Mac. Existing info/fmt completed; unrelated automatic
+  Int/optional-argument migrations were restored in the touched production file.
+  Keep the user's unrelated SQLite workbench work out of any future commit.
+- Actual MoonDesk ACP file editing, ordinary execution, and native execution
+  returned 42 / exit 0. Final UI command 9d8e519d9a835ce6 used plain native
+  moon_cmd with no environment overrides, proving automatic CLT selection.
+  Its expanded UI receipt displays Degraded / cleanup verified. MoonGate's
+  HANDOFF tracks the installed runtime, proof screenshot and rollback paths.
+
 ## Default macOS toolchain 2026-11-07
 
 - Default Native/Git failures reproduce with the original authorized developer

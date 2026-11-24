@@ -118,6 +118,11 @@ ordinary JSON numbers.
 
 The executor applies independent hard maxima even to trusted configuration.
 Local runs accept only deny-network profiles and always report `Degraded`.
+On macOS, registering `/Library/Developer/CommandLineTools` as a trusted read
+root also selects it through the child's `DEVELOPER_DIR`. This avoids requiring
+an environment prefix on each build when the system-selected Xcode is outside
+the registered roots. It does not modify the system's `xcode-select` setting;
+without that explicit CLT read root, the existing selection is unchanged.
 Production untrusted work should authorize only `MicroVm` and
 `RequireEnforced`.
 

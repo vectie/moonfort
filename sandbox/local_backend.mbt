@@ -410,6 +410,9 @@ async fn local_invocation(
       if executable.has_suffix("/bin/moon") {
         environment["MOON_HOME"] = executable[:executable.length() - 9].to_owned()
       }
+      if profile.read_only_roots.contains("/Library/Developer/CommandLineTools") {
+        environment["DEVELOPER_DIR"] = "/Library/Developer/CommandLineTools"
+      }
       {
         argv: [SandboxExecPath, "-p", policy, executable, ..command_args],
         environment,
