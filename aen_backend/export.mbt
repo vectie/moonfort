@@ -1,8 +1,8 @@
 ///|
-const GuestExportFileBytes : Int = 8_388_608
+const GuestExportFileBytes : Int32 = 8_388_608
 
 ///|
-const GuestExportResponseBytes : Int = 11_272_192
+const GuestExportResponseBytes : Int32 = 11_272_192
 
 ///|
 fn canonical_host_export_path(path : String) -> Bool {

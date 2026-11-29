@@ -27,8 +27,8 @@ fn control_request(
   verb : AenHttpMethod,
   path : String,
   body? : Json,
-  timeout_ms~ : Int,
-  response_bytes? : Int = 1_048_576,
+  timeout_ms~ : Int32,
+  response_bytes~ : Int32 = 1_048_576,
 ) -> AenRequest {
   {
     verb,
@@ -48,8 +48,8 @@ fn envd_start_request(
   api_key : String,
   sandbox_id : String,
   payload : Bytes,
-  timeout_ms : Int,
-  response_bytes : Int,
+  timeout_ms : Int32,
+  response_bytes : Int32,
 ) -> AenRequest {
   {
     verb: Post,
@@ -65,8 +65,8 @@ fn envd_start_request(
 fn envd_signal_request(
   api_key : String,
   sandbox_id : String,
-  pid : Int,
-  timeout_ms : Int,
+  pid : Int32,
+  timeout_ms : Int32,
 ) -> AenRequest {
   {
     verb: Post,
@@ -84,7 +84,7 @@ fn envd_filesystem_request(
   sandbox_id : String,
   operation : String,
   payload : Bytes,
-  response_bytes? : Int = 1_048_576,
+  response_bytes~ : Int32 = 1_048_576,
 ) -> AenRequest {
   {
     verb: Post,
@@ -99,7 +99,7 @@ fn envd_filesystem_request(
 ///|
 fn response_json(
   response : AenResponse,
-  expected : Int,
+  expected : Int32,
 ) -> Json raise AenBackendError {
   guard response.status == expected else {
     raise TransportFailure(
@@ -114,7 +114,7 @@ fn response_json(
 ///|
 fn expect_status(
   response : AenResponse,
-  expected : Int,
+  expected : Int32,
 ) -> Unit raise AenBackendError {
   guard response.status == expected else {
     raise TransportFailure(
@@ -135,12 +135,14 @@ fn url_segment(text : String) -> String {
       value == '_' ||
       value == '.' ||
       value == '~' {
-      out.write_char(Int::unsafe_to_char(value))
+      out.write_char(Int32::unsafe_to_char(value))
     } else {
       let digits = "0123456789ABCDEF"
       out.write_char('%')
-      out.write_char(Int::unsafe_to_char(digits[(value >> 4) & 0x0f].to_int()))
-      out.write_char(Int::unsafe_to_char(digits[value & 0x0f].to_int()))
+      out.write_char(
+        Int32::unsafe_to_char(digits[(value >> 4) & 0x0f].to_int()),
+      )
+      out.write_char(Int32::unsafe_to_char(digits[value & 0x0f].to_int()))
     }
   }
   out.to_string()

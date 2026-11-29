@@ -1,23 +1,25 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionCsvRow {
-  row : Int
+  row : Int32
   cells : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionCsvPage {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  columns : Array[Int]
+  columns : Array[Int32]
   headers : Array[String]
-  where_column : Int
+  where_column : Int32
   equals : String
-  total_rows : Int
-  matching_rows : Int
+  total_rows : Int32
+  matching_rows : Int32
   rows : Array[RetentionCsvRow]
-  next_after_row : Int
+  next_after_row : Int32
   has_more : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv enum RetainedCsvState {
@@ -129,11 +131,11 @@ pub async fn read_retained_csv(
   binding : RetentionArtifactBinding,
   path : String,
   config : ExecutorConfig,
-  columns? : Array[Int] = [],
-  where_column? : Int = 0,
-  equals? : String = "",
-  after_row? : Int = 0,
-  limit? : Int = 20,
+  columns~ : Array[Int32] = [],
+  where_column~ : Int32 = 0,
+  equals~ : String = "",
+  after_row~ : Int32 = 0,
+  limit~ : Int32 = 20,
 ) -> RetentionCsvPage {
   guard after_row >= 0 &&
     limit >= 1 &&

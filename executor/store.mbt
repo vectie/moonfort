@@ -1,5 +1,5 @@
 ///|
-const MaxExecutorConfigBytes : Int = 1_048_576
+const MaxExecutorConfigBytes : Int32 = 1_048_576
 
 ///|
 fn retention_window_is_valid(value : Int64) -> Bool {
@@ -31,7 +31,7 @@ fn trusted_aen_config_is_valid(backend : TrustedAenConfig) -> Bool {
 }
 
 ///|
-async fn bounded_regular_file(path : String, limit : Int) -> String {
+async fn bounded_regular_file(path : String, limit : Int32) -> String {
   guard canonical_absolute_path(path) && limit > 0 else {
     fail("invalid bounded file request")
   }
@@ -51,7 +51,7 @@ async fn bounded_regular_file(path : String, limit : Int) -> String {
   guard size >= 0L && size <= limit.to_int64() else {
     fail("trusted file exceeds byte limit")
   }
-  let output = @buffer.Buffer(size_hint=size.to_int().min(8_192))
+  let output = @buffer.Buffer(capacity=size.to_int().min(8_192))
   for ;; {
     guard file.read_some(max_len=(limit - output.length() + 1).min(8_192))
       is Some(chunk) else {
@@ -60,7 +60,7 @@ async fn bounded_regular_file(path : String, limit : Int) -> String {
     guard output.length() + chunk.length() <= limit else {
       fail("trusted file exceeds byte limit")
     }
-    output.write_bytes(chunk)
+    output.write_bytesview(chunk)
   }
   guard file.size() == size &&
     @fs.kind(path, follow_symlink=false) is Regular &&
@@ -701,95 +701,72 @@ pub async fn promote_retention(
   guard planned_items.length() == 1 else {
     return refused("promotion plan does not contain exactly one item")
   }
-  @async.protect_from_cancel(
-    () => {
-      let claimed = claim_retention_for_promotion(
-        record,
-        planned_items[0],
-        workspace.root,
-        config,
-      ) catch {
-        _ =>
-          return refused("retention is already being promoted or unavailable")
-      }
-      match
-        @sandbox.apply_sandbox_promotion(
-          record.scratch_path,
-          plan,
-          disk_limit_bytes~,
-        ) {
-        AppliedDurable(result) => {
-          let scratch_removed = @sandbox.discard_scratch_tree(
-              record.scratch_path,
-            )
-            is Ok(_)
-          let records_removed = if scratch_removed {
-            try {
-              @fs.remove(claimed)
-              @fs.remove(
-                "\{config.retention_root}/\{request.retention_id}.claim",
-              )
-              sync_private_directory(config.retention_root)
-            } catch {
-              _ => false
-            }
-          } else {
-            false
+  @async.protect_from_cancel(() => {
+    let claimed = claim_retention_for_promotion(
+      record,
+      planned_items[0],
+      workspace.root,
+      config,
+    ) catch {
+      _ => return refused("retention is already being promoted or unavailable")
+    }
+    match
+      @sandbox.apply_sandbox_promotion(
+        record.scratch_path,
+        plan,
+        disk_limit_bytes~,
+      ) {
+      AppliedDurable(result) => {
+        let scratch_removed = @sandbox.discard_scratch_tree(record.scratch_path)
+          is Ok(_)
+        let records_removed = if scratch_removed {
+          try {
+            @fs.remove(claimed)
+            @fs.remove("\{config.retention_root}/\{request.retention_id}.claim")
+            sync_private_directory(config.retention_root)
+          } catch {
+            _ => false
           }
-          if scratch_removed && records_removed {
-            {
-              protocol_version: 4,
-              retention_id: request.retention_id,
-              workspace_id: record.workspace_id,
-              approval_digest: record.approval_digest,
-              command_digest: record.command_digest,
-              promoted_paths: result.promoted_paths,
-              destination_outcome: "applied-durable",
-              uncertain_paths: [],
-              completed: true,
-              error: None,
-            }
-          } else {
-            {
-              protocol_version: 4,
-              retention_id: request.retention_id,
-              workspace_id: record.workspace_id,
-              approval_digest: record.approval_digest,
-              command_digest: record.command_digest,
-              promoted_paths: result.promoted_paths,
-              destination_outcome: "applied-durable",
-              uncertain_paths: [],
-              completed: false,
-              error: Some({
-                code: "promotion-cleanup-unverified",
-                message: "files were promoted but retention cleanup could not be verified",
-              }),
-            }
+        } else {
+          false
+        }
+        if scratch_removed && records_removed {
+          {
+            protocol_version: 4,
+            retention_id: request.retention_id,
+            workspace_id: record.workspace_id,
+            approval_digest: record.approval_digest,
+            command_digest: record.command_digest,
+            promoted_paths: result.promoted_paths,
+            destination_outcome: "applied-durable",
+            uncertain_paths: [],
+            completed: true,
+            error: None,
+          }
+        } else {
+          {
+            protocol_version: 4,
+            retention_id: request.retention_id,
+            workspace_id: record.workspace_id,
+            approval_digest: record.approval_digest,
+            command_digest: record.command_digest,
+            promoted_paths: result.promoted_paths,
+            destination_outcome: "applied-durable",
+            uncertain_paths: [],
+            completed: false,
+            error: Some({
+              code: "promotion-cleanup-unverified",
+              message: "files were promoted but retention cleanup could not be verified",
+            }),
           }
         }
-        NotApplied(reason) =>
-          if restore_claimed_retention(claimed, record, config) {
-            refused(
-              "promotion apply failed before destination mutation: \{reason.code()}",
-            )
-          } else {
-            {
-              protocol_version: 4,
-              retention_id: request.retention_id,
-              workspace_id: record.workspace_id,
-              approval_digest: record.approval_digest,
-              command_digest: record.command_digest,
-              promoted_paths: [],
-              destination_outcome: "not-applied",
-              uncertain_paths: [],
-              completed: false,
-              error: Some({
-                code: "promotion-recovery-required",
-                message: "destination was not applied but the durable retention claim could not be restored",
-              }),
-            }
-          }
-        RecoveryRequired(destination_path~, native_status~) =>
+      }
+      NotApplied(reason) =>
+        if restore_claimed_retention(claimed, record, config) {
+          refused(
+            "promotion apply failed before destination mutation: \{reason.code()}",
+          )
+        } else {
           {
             protocol_version: 4,
             retention_id: request.retention_id,
@@ -797,25 +774,40 @@ pub async fn promote_retention(
             approval_digest: record.approval_digest,
             command_digest: record.command_digest,
             promoted_paths: [],
-            destination_outcome: "recovery-required",
-            uncertain_paths: [destination_path],
+            destination_outcome: "not-applied",
+            uncertain_paths: [],
             completed: false,
             error: Some({
               code: "promotion-recovery-required",
-              message: "destination outcome is uncertain for \{destination_path}; retention remains locked (native status \{native_status})",
+              message: "destination was not applied but the durable retention claim could not be restored",
             }),
           }
-      }
-    },
-    resume_on_cancel=true,
-  )
+        }
+      RecoveryRequired(destination_path~, native_status~) =>
+        {
+          protocol_version: 4,
+          retention_id: request.retention_id,
+          workspace_id: record.workspace_id,
+          approval_digest: record.approval_digest,
+          command_digest: record.command_digest,
+          promoted_paths: [],
+          destination_outcome: "recovery-required",
+          uncertain_paths: [destination_path],
+          completed: false,
+          error: Some({
+            code: "promotion-recovery-required",
+            message: "destination outcome is uncertain for \{destination_path}; retention remains locked (native status \{native_status})",
+          }),
+        }
+    }
+  })
 }
 
 ///|
 /// Remove every expired, unclaimed executor-owned scratch retention record.
 /// `.promoting` claims are deliberately excluded: they may represent an
 /// indeterminate canonical write and require explicit recovery.
-pub async fn sweep_expired_retentions(config : ExecutorConfig) -> Int {
+pub async fn sweep_expired_retentions(config : ExecutorConfig) -> Int32 {
   let mut removed = 0
   let now = @env.now().reinterpret_as_int64()
   for name in @fs.readdir(config.retention_root, sort=true) {

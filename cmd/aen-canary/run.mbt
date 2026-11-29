@@ -1,5 +1,5 @@
 ///|
-async fn read_sentinel(path : String, limit : Int) -> Bytes {
+async fn read_sentinel(path : String, limit : Int32) -> Bytes {
   guard canonical_absolute_path(path) &&
     @fs.realpath(path) == path &&
     @fs.kind(path, follow_symlink=false) is Regular else {
@@ -11,7 +11,7 @@ async fn read_sentinel(path : String, limit : Int) -> Bytes {
   guard size >= 0L && size <= limit.to_int64() else {
     fail("canary mutation sentinel exceeds its byte bound")
   }
-  let output = @buffer.Buffer(size_hint=size.to_int().min(8_192))
+  let output = @buffer.Buffer(capacity=size.to_int().min(8_192))
   for ;; {
     guard file.read_some(max_len=(limit - output.length() + 1).min(8_192))
       is Some(chunk) else {
@@ -20,7 +20,7 @@ async fn read_sentinel(path : String, limit : Int) -> Bytes {
     guard output.length() + chunk.length() <= limit else {
       fail("canary mutation sentinel exceeds its byte bound")
     }
-    output.write_bytes(chunk)
+    output.write_bytesview(chunk)
   }
   guard file.size() == size &&
     @fs.realpath(path) == path &&

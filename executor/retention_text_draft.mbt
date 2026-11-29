@@ -1,29 +1,30 @@
 ///|
 /// A local plain-text candidate. Neither the candidate nor its context is an
 /// execution receipt, retained artifact, approval, or promotion authorization.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionTextDraft {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   recipe_fingerprint : String
-  recipe_size_bytes : Int
+  recipe_size_bytes : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
-  operation_count : Int
-  source_lines : Int
-  candidate_lines : Int
+  candidate_size_bytes : Int32
+  operation_count : Int32
+  source_lines : Int32
+  candidate_lines : Int32
   text : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 priv struct RetainedTextEdit {
-  start_line : Int
-  end_line : Int
+  start_line : Int32
+  end_line : Int32
   expected : String
   replacement : String
 }
 
 ///|
-fn text_edit_position(fields : Map[String, Json], key : String) -> Int raise {
+fn text_edit_position(fields : Map[String, Json], key : String) -> Int32 raise {
   guard fields.get(key) is Some(value) && value is Number(_, ..) else {
     fail("text edit requires a canonical positive integer " + key)
   }
@@ -126,7 +127,7 @@ fn retained_text_edits(
 fn apply_retained_text_edits(
   source : String,
   edits : Array[RetainedTextEdit],
-) -> (String, Int, Int) raise {
+) -> (String, Int32, Int32) raise {
   let (bom, lines) = text_draft_lines(source)
   // Validate every original range and exact expected slice before construction.
   for edit in edits {

@@ -1,5 +1,5 @@
 ///|
-extern "C" fn diff_exit(code : Int) = "exit"
+extern "C" fn diff_exit(code : Int32) = "exit"
 
 ///|
 let usage =
@@ -41,7 +41,7 @@ async fn run(args : Array[String]) -> Unit {
     guard input.length() + bytes.length() <= config.limits.max_protocol_bytes else {
       fail("comparison input too large")
     }
-    input.write_bytes(bytes)
+    input.write_bytesview(bytes)
   }
   guard @json.parse(@utf8.decode(input.to_bytes())) is Object(fields) &&
     fields.length() == 2 &&

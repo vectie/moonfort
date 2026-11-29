@@ -1,5 +1,5 @@
 ///|
-extern "C" fn csv_comparison_exit(code : Int) = "exit"
+extern "C" fn csv_comparison_exit(code : Int32) = "exit"
 
 ///|
 let usage : String =
@@ -13,7 +13,7 @@ let usage : String =
 async fn run(args : Array[String]) -> Unit {
   guard args.length() >= 4 else { fail("path and --key-columns are required") }
   let path = args[1]
-  let mut columns : Array[Int]? = None
+  let mut columns : Array[Int32]? = None
   let mut format : String? = None
   for index = 2; index < args.length(); {
     if (args[index] == "--json" || args[index] == "--csv") && format is None {
@@ -25,7 +25,7 @@ async fn run(args : Array[String]) -> Unit {
       index + 1 < args.length() else {
       fail("unknown, repeated or incomplete option")
     }
-    let selected : Array[Int] = []
+    let selected : Array[Int32] = []
     for part in args[index + 1].split(",") {
       selected.push(@string.parse_int(part.to_owned()))
     }
@@ -42,7 +42,7 @@ async fn run(args : Array[String]) -> Unit {
     guard input.length() + bytes.length() <= config.limits.max_protocol_bytes else {
       fail("comparison input exceeds protocol budget")
     }
-    input.write_bytes(bytes)
+    input.write_bytesview(bytes)
   }
   guard @json.parse(@utf8.decode(input.to_bytes())) is Object(fields) &&
     fields.length() == 2 &&

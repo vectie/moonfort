@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 struct CanaryPlan {
   case : CanaryCase
   command : @sandbox.SandboxCommand
   allowed_commands : Array[String]
   network : @sandbox.SandboxNetworkMode
   limits : @sandbox.SandboxLimits
-} derive(Debug, Eq)
+}
 
 ///|
 fn shell_quote(value : String) -> String {
@@ -40,7 +41,7 @@ fn shell_plan(
 }
 
 ///|
-fn repeated_text(text : String, count : Int) -> String {
+fn repeated_text(text : String, count : Int32) -> String {
   let output = StringBuilder()
   for _ in 0..<count {
     output.write_string(text)

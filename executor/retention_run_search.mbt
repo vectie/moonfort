@@ -1,34 +1,37 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionRunMatch {
   file : @sandbox.ScratchEntry
   hit : RetentionTextMatch
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionSearchOmission {
   file : @sandbox.ScratchEntry
   reason : String
   bytes_verified : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionRunSearch {
   binding : RetentionArtifactBinding
   query : String
   ignore_ascii_case : Bool
   prefix : String
   contains : String
-  selected_files : Int
-  searched_files : Int
+  selected_files : Int32
+  searched_files : Int32
   searched_bytes : Int64
-  matching_files : Int
-  matching_lines : Int
+  matching_files : Int32
+  matching_lines : Int32
   skipped_files : Array[RetentionSearchOmission]
   matches : Array[RetentionRunMatch]
   next_after_path : String
-  next_after_line : Int
+  next_after_line : Int32
   has_more : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv struct RetentionSearchText {
@@ -37,7 +40,7 @@ priv struct RetentionSearchText {
 }
 
 ///|
-fn retained_run_total_lines(text : String, lines : Array[StringView]) -> Int {
+fn retained_run_total_lines(text : String, lines : Array[StringView]) -> Int32 {
   if text.is_empty() {
     0
   } else if text.has_suffix("\n") {
@@ -60,12 +63,12 @@ pub async fn search_retained_run(
   binding : RetentionArtifactBinding,
   query : String,
   config : ExecutorConfig,
-  prefix? : String = "",
-  contains? : String = "",
-  after_path? : String = "",
-  after_line? : Int = 0,
-  limit? : Int = 20,
-  ignore_ascii_case? : Bool = false,
+  prefix~ : String = "",
+  contains~ : String = "",
+  after_path~ : String = "",
+  after_line~ : Int32 = 0,
+  limit~ : Int32 = 20,
+  ignore_ascii_case~ : Bool = false,
 ) -> RetentionRunSearch {
   guard !query.is_empty() &&
     @utf8.encode(query).length() <= 128 &&

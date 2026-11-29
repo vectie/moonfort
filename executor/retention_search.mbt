@@ -1,30 +1,32 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionTextMatch {
-  line : Int
+  line : Int32
   excerpt : String
   omitted_before : Bool
   omitted_after : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionTextSearch {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   query : String
   ignore_ascii_case : Bool
-  total_lines : Int
-  matching_lines : Int
+  total_lines : Int32
+  matching_lines : Int32
   matches : Array[RetentionTextMatch]
-  next_after_line : Int
+  next_after_line : Int32
   has_more : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn retained_search_excerpt(
   line : String,
-  position : Int,
-  width : Int,
-  number : Int,
+  position : Int32,
+  width : Int32,
+  number : Int32,
 ) -> RetentionTextMatch {
   let start = (position - 40).max(0)
   let end = (position + width + 80).min(line.length())
@@ -55,9 +57,9 @@ pub async fn search_retained_artifact(
   path : String,
   query : String,
   config : ExecutorConfig,
-  after_line? : Int = 0,
-  limit? : Int = 20,
-  ignore_ascii_case? : Bool = false,
+  after_line~ : Int32 = 0,
+  limit~ : Int32 = 20,
+  ignore_ascii_case~ : Bool = false,
 ) -> RetentionTextSearch {
   guard !query.is_empty() &&
     @utf8.encode(query).length() <= 128 &&

@@ -1,23 +1,25 @@
 ///|
 /// An original shard's identity and row count in a consolidated CSV candidate.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionCsvStackSource {
   file : @sandbox.ScratchEntry
-  row_count : Int
-} derive(Debug, ToJson, FromJson)
+  row_count : Int32
+}
 
 ///|
 /// Selected retained CSV shards in manifest order, with original-row locators.
 /// This is a local derived candidate, not a retained receipt or accepted data.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionCsvStack {
   binding : RetentionArtifactBinding
   sources : Array[RetentionCsvStackSource]
   manifest_fingerprint : String
-  manifest_size_bytes : Int
-  row_count : Int
+  manifest_size_bytes : Int32
+  row_count : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn retained_csv_stack_manifest(
@@ -67,7 +69,7 @@ fn retained_csv_stack_manifest(
 ///|
 fn stack_retained_csv_records(
   tables : Array[(String, Array[Array[String]])],
-) -> (String, Int) raise {
+) -> (String, Int32) raise {
   guard tables.length() >= 2 && tables.length() <= 32 else {
     fail("CSV stack requires 2..32 tables")
   }

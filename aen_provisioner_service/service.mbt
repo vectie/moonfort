@@ -76,7 +76,7 @@ fn request_from_json(
 
 ///|
 fn error_result(
-  status : Int,
+  status : Int32,
   reason : String,
   code : String,
 ) -> ProvisionerHttpResult {
@@ -191,8 +191,8 @@ pub fn release(
 ///|
 async fn read_bounded_body(
   body : &@io.Reader,
-  declared_length : Int,
-  limit : Int,
+  declared_length : Int32,
+  limit : Int32,
 ) -> String {
   guard declared_length >= 0 && declared_length <= limit else {
     raise InvalidRequest("request body exceeds its bound")
@@ -204,8 +204,11 @@ async fn read_bounded_body(
 }
 
 ///|
-fn header_value(headers : Map[String, String], name : String) -> String? {
-  headers.get(name.to_lower())
+fn header_value(
+  headers : Map[@http.CaseInsensitiveString, String],
+  name : String,
+) -> String? {
+  headers.get(CaseInsensitiveString(name))
 }
 
 ///|

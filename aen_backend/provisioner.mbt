@@ -1,8 +1,8 @@
 ///|
-const ProvisionerProtocolVersion : Int = 2
+const ProvisionerProtocolVersion : Int32 = 2
 
 ///|
-const ProvisionerTimeoutMs : Int = 300_000
+const ProvisionerTimeoutMs : Int32 = 300_000
 
 ///|
 fn immutable_oci_reference(value : String) -> Bool {

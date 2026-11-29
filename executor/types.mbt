@@ -1,20 +1,23 @@
 ///|
 /// The only cross-process request accepted by the production executor. All
 /// executable policy is loaded from a single-use grant in the trusted store.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SandboxInvocation {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LiveOutputReadRequest {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
   offset : Int64
-  max_bytes : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  max_bytes : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LiveOutputReference {
   stream_id : String
   run_id : String
@@ -24,11 +27,12 @@ pub(all) struct LiveOutputReference {
   expires_at_ms : Int64
   key_id : String
   signature : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct LiveOutputReadResponse {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
   stream_id : String
   run_id : String
@@ -38,42 +42,46 @@ pub(all) struct LiveOutputReadResponse {
   content_base64 : String
   status : String
   terminal : Bool
-  retry_after_ms : Int
+  retry_after_ms : Int32
   error : ExecutorProtocolError?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Request accepted only by the trusted grant publisher, never the executor.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GrantPublicationRequest {
-  protocol_version : Int
+  protocol_version : Int32
   grant : ExecutionGrant
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GrantPublicationResponse {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
   approval_digest : String
   published : Bool
   error : ExecutorProtocolError?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Explicit review-time promotion request. The opaque retention ID and both
 /// execution digests must match the executor-owned record before any canonical
 /// workspace write is attempted.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionPromotionRequest {
-  protocol_version : Int
+  protocol_version : Int32
   retention_id : String
   workspace_id : String
   approval_digest : String
   command_digest : String
   items : Array[@sandbox.SandboxPromotionRequest]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct RetentionPromotionResponse {
-  protocol_version : Int
+  protocol_version : Int32
   retention_id : String
   workspace_id : String
   approval_digest : String
@@ -83,11 +91,12 @@ pub(all) struct RetentionPromotionResponse {
   uncertain_paths : Array[String]
   completed : Bool
   error : ExecutorProtocolError?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExecutionGrant {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
   request_id : String
   workspace_id : String
@@ -101,25 +110,27 @@ pub(all) struct ExecutionGrant {
   command : @sandbox.SandboxCommand
   backend_config_id : String
   expires_at_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 pub(all) struct ExecutorLimits {
-  max_protocol_bytes : Int
-  max_wall_clock_ms : Int
-  max_cpu_seconds : Int
-  max_memory_mib : Int
-  max_disk_mib : Int
-  max_processes : Int
-  max_output_bytes : Int
-  max_model_output_bytes : Int
-  max_command_args : Int
-  max_argument_bytes : Int
-  max_changed_paths : Int
+  max_protocol_bytes : Int32
+  max_wall_clock_ms : Int32
+  max_cpu_seconds : Int32
+  max_memory_mib : Int32
+  max_disk_mib : Int32
+  max_processes : Int32
+  max_output_bytes : Int32
+  max_model_output_bytes : Int32
+  max_command_args : Int32
+  max_argument_bytes : Int32
+  max_changed_paths : Int32
   retention_ms : Int64
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 pub(all) struct WorkspacePolicy {
   root : String
   read_only_roots : Array[String]
@@ -128,18 +139,19 @@ pub(all) struct WorkspacePolicy {
   allowed_egress : Array[String]
   allowed_commands : Array[String]
   allow_degraded : Bool
-} derive(FromJson)
+}
 
 ///|
 /// Trusted AEN deployment configuration. It deliberately does not derive
 /// `Debug` or `ToJson`, so API keys cannot enter logs or protocol responses via
 /// generic rendering.
+#derive(FromJson)
 pub(all) struct TrustedAenConfig {
   base_url : String
   api_key : String
   executor_image_ref : String
-  expected_vcpu_count : Int
-  expected_root_disk_mib : Int
+  expected_vcpu_count : Int32
+  expected_root_disk_mib : Int32
   provisioner_url : String
   provisioner_api_key : String
   provisioner_receipt_key : String
@@ -155,12 +167,13 @@ pub(all) struct TrustedAenConfig {
   guest_supervisor_digest : String
   tool_registry_digest : String
   guest_tools : Map[String, String]
-} derive(FromJson)
+}
 
 ///|
 /// Executor-owned configuration loaded from a canonical, regular file. A
 /// request cannot select paths, executable bindings, origins, or credentials
 /// except through the opaque IDs authorized in its trusted grant.
+#derive(FromJson)
 pub(all) struct ExecutorConfig {
   approval_root : String
   scratch_root : String
@@ -171,26 +184,29 @@ pub(all) struct ExecutorConfig {
   local_tools : Map[String, String]
   aen_backends : Map[String, TrustedAenConfig]
   limits : ExecutorLimits
-} derive(FromJson)
+}
 
 ///|
 /// Executor-private manifest stored beside one complete bounded output blob.
 /// The HMAC binds the opaque ID, run and approval identity, content, lifetime,
 /// and media type so a reference cannot be replayed across runs.
+#derive(ToJson, FromJson)
 struct CommandOutputArtifactRecord {
   reference : @sandbox.CommandOutputArtifactRef
   approval_digest : String
   command_digest : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct LiveOutputRecord {
   reference : LiveOutputReference
   approval_id : String
   approval_digest : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct RetentionRecord {
   retention_id : String
   scratch_path : String
@@ -200,31 +216,34 @@ struct RetentionRecord {
   approval_digest : String
   command_digest : String
   reviewable_files : Array[@sandbox.ScratchEntry]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Durable write-ahead record for the single reviewed canonical mutation.
+#derive(ToJson, FromJson)
 struct PromotionClaim {
   record : RetentionRecord
   item : @sandbox.SandboxPromotionItem
   phase : String
   workspace_root_binding : String?
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// Read-only operator request for one locked promotion. The retention ID is
 /// opaque; all paths and execution bindings come from executor-owned state.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionRecoveryInspectionRequest {
-  protocol_version : Int
+  protocol_version : Int32
   retention_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Bounded recovery evidence. State values are domain-separated SHA-256
 /// digests, so canonical host paths and filesystem diagnostics never cross the
 /// operator protocol boundary.
+#derive(Debug, Eq, ToJson)
 pub(all) struct RetentionRecoveryInspectionResponse {
-  protocol_version : Int
+  protocol_version : Int32
   retention_id : String
   workspace_id : String
   profile_digest : String
@@ -236,23 +255,25 @@ pub(all) struct RetentionRecoveryInspectionResponse {
   observed_state_digest : String
   outcome : String
   error : ExecutorProtocolError?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ExecutorProtocolError {
   code : String
   message : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Constructors keep the success/error fields mutually exclusive.
+#derive(Debug, Eq, ToJson)
 pub struct ExecutorResponse {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
   receipt : @sandbox.SandboxReceipt?
   error : ExecutorProtocolError?
   live_output : LiveOutputReference?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ExecutorResponse::receipt(

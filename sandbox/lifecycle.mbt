@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxLifecycleState {
   Created
   Starting
@@ -10,46 +11,50 @@ pub(all) enum SandboxLifecycleState {
   SnapshottingStopped
   Resetting
   Failed
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxLifecycleRefusal {
   InvalidLifecycleProfile(String)
   InvalidLifecycleTransition(
     operation~ : String,
-    actual~ : SandboxLifecycleState
+    actual~ : SandboxLifecycleState,
   )
   PreparedRunMismatch
   ReceiptRunMismatch
   ReceiptNotTerminal
   StorageRefused(SandboxStorageRefusal)
   ResetDidNotRestoreBaseline(ScratchDiff)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct SandboxRunContract {
   profile : SandboxProfile
   profile_digest : String
   state : SandboxLifecycleState
   baseline : ScratchInventory?
   latest : ScratchInventory?
-  revision : Int
-} derive(Debug, Eq)
+  revision : Int32
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct SandboxScratchSnapshot {
   run_id : String
   profile_digest : String
-  revision : Int
+  revision : Int32
   inventory : ScratchInventory
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct SandboxRunObservation {
   run : SandboxRunContract
   snapshot : SandboxScratchSnapshot
   diff_from_baseline : ScratchDiff
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SandboxLifecycleRefusal::code(self : SandboxLifecycleRefusal) -> String {
@@ -132,7 +137,7 @@ pub fn SandboxRunContract::latest(
 }
 
 ///|
-pub fn SandboxRunContract::revision(self : SandboxRunContract) -> Int {
+pub fn SandboxRunContract::revision(self : SandboxRunContract) -> Int32 {
   self.revision
 }
 
@@ -156,7 +161,7 @@ pub fn SandboxScratchSnapshot::profile_digest(
 }
 
 ///|
-pub fn SandboxScratchSnapshot::revision(self : SandboxScratchSnapshot) -> Int {
+pub fn SandboxScratchSnapshot::revision(self : SandboxScratchSnapshot) -> Int32 {
   self.revision
 }
 

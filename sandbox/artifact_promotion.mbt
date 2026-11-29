@@ -1,17 +1,19 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SandboxArtifact {
   relative_path : String
   size_bytes : Int64
   fingerprint : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxArtifactRefusal {
   UnsafeArtifactPath(String)
   ArtifactNotFound(String)
   ArtifactNotRegularFile(path~ : String, kind~ : ScratchEntryKind)
   DuplicateArtifactPath(String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn SandboxArtifactRefusal::code(self : SandboxArtifactRefusal) -> String {
@@ -69,45 +71,51 @@ pub fn declare_sandbox_artifacts(
 
 ///|
 /// Promotion is always an explicit per-file mapping.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SandboxPromotionRequest {
   artifact_path : String
   destination_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxPromotionDestinationState {
   ReviewedDestinationAbsent
   ReviewedDestinationRegular(size_bytes~ : Int64, fingerprint~ : String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Read-only fd-relative observation of one confined destination. Native
 /// status codes and host paths deliberately remain private.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxDestinationObservation {
   DestinationAbsent
   DestinationRegular(size_bytes~ : Int64, fingerprint~ : String)
   DestinationUnavailable
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SandboxPromotionItem {
   source_relative_path : String
   destination_relative_path : String
   expected_source_fingerprint : String
   size_bytes : Int64
   expected_destination_state : SandboxPromotionDestinationState
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct SandboxPromotionPlan {
   destination_root : String
   items : Array[SandboxPromotionItem]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxPromotionRefusal {
   EmptyPromotionPlan
-  MultiplePromotionItems(Int)
+  MultiplePromotionItems(Int32)
   UnsafeSourcePath(String)
   UnsafeDestinationPath(String)
   SourceNotFound(String)
@@ -122,7 +130,7 @@ pub(all) enum SandboxPromotionRefusal {
   DestinationStateChanged(String)
   SourceFingerprintMismatch(String)
   DestinationIo(String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn SandboxPromotionRefusal::code(self : SandboxPromotionRefusal) -> String {
@@ -147,25 +155,27 @@ pub fn SandboxPromotionRefusal::code(self : SandboxPromotionRefusal) -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SandboxPromotionResult {
   promoted_paths : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// The durable outcome of applying one reviewed promotion. `RecoveryRequired`
 /// means the native operation reported I/O failure after it may have changed
 /// the destination; callers must preserve the retention and inspect the named
 /// destination before retrying or cleaning anything up.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxPromotionOutcome {
   AppliedDurable(SandboxPromotionResult)
   NotApplied(SandboxPromotionRefusal)
-  RecoveryRequired(destination_path~ : String, native_status~ : Int)
-} derive(Debug, Eq, ToJson, FromJson)
+  RecoveryRequired(destination_path~ : String, native_status~ : Int32)
+}
 
 ///|
 fn promotion_outcome_from_native_status(
   item : SandboxPromotionItem,
-  status : Int,
+  status : Int32,
 ) -> SandboxPromotionOutcome {
   match status {
     0 => AppliedDurable({ promoted_paths: [item.destination_relative_path], })
@@ -387,7 +397,7 @@ pub async fn plan_sandbox_promotion(
 pub async fn apply_sandbox_promotion(
   scratch_root : String,
   plan : SandboxPromotionPlan,
-  disk_limit_bytes? : Int64 = 2_147_483_648L,
+  disk_limit_bytes~ : Int64 = 2_147_483_648L,
 ) -> SandboxPromotionOutcome {
   try {
     if plan.items.is_empty() {

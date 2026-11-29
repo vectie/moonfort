@@ -10,16 +10,18 @@ import {
 pub fn run(Request) -> Result raise SupervisorError
 
 // Errors
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) suberror SupervisorError {
   InvalidRequest(String)
   NativeProtocol(String)
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn SupervisorError::equal(Self, Self) -> Bool
 pub fn SupervisorError::not_equal(Self, Self) -> Bool
-pub fn SupervisorError::to_json(Self) -> Json
+pub fn SupervisorError::to_json(Self) -> @json.Json
 pub fn SupervisorError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Limits {
   wall_clock_ms : Int64
   cpu_seconds : Int64
@@ -28,13 +30,14 @@ pub(all) struct Limits {
   open_files : Int64
   processes : Int64
   aggregate_disk_bytes : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn Limits::equal(Self, Self) -> Bool
-pub fn Limits::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Limits::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Limits::not_equal(Self, Self) -> Bool
-pub fn Limits::to_json(Self) -> Json
+pub fn Limits::to_json(Self) -> @json.Json
 pub fn Limits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Request {
   argv : Array[String]
   cwd : String
@@ -43,27 +46,28 @@ pub(all) struct Request {
   disk_root : String
   output_bytes : Int64
   limits : Limits
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn Request::equal(Self, Self) -> Bool
-pub fn Request::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Request::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Request::not_equal(Self, Self) -> Bool
-pub fn Request::to_json(Self) -> Json
+pub fn Request::to_json(Self) -> @json.Json
 pub fn Request::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Result {
   kind : String
-  exit_code : Int?
-  signal : Int?
+  exit_code : Int32?
+  signal : Int32?
   limit : String?
   setup_stage : String?
-  os_errno : Int?
+  os_errno : Int32?
   elapsed_ms : Int64
-  applied_limits : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  applied_limits : Int32
+}
 pub fn Result::equal(Self, Self) -> Bool
-pub fn Result::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Result::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Result::not_equal(Self, Self) -> Bool
-pub fn Result::to_json(Self) -> Json
+pub fn Result::to_json(Self) -> @json.Json
 pub fn Result::to_repr(Self) -> @debug.Repr
 
 // Type aliases

@@ -1,27 +1,28 @@
 ///|
 /// Exact fixed-six-decimal rollup of one verified retained CSV. Blank numeric
 /// cells are counted separately. This is a derived candidate, not a receipt.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionCsvAggregate {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  group_by : Array[Int]
-  value_column : Int
-  source_rows : Int
-  group_count : Int
+  group_by : Array[Int32]
+  value_column : Int32
+  source_rows : Int32
+  group_count : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 priv struct RetainedNumericGroup {
   cells : Array[String]
-  mut rows : Int
-  mut count : Int
+  mut rows : Int32
+  mut count : Int32
   mut sum : Int64
   mut minimum : Int64
   mut maximum : Int64
-  first_row : Int
+  first_row : Int32
 }
 
 ///|
@@ -83,9 +84,9 @@ fn retained_decimal_text(value : Int64) -> String {
 ///|
 fn aggregate_csv_records(
   records : Array[Array[String]],
-  group_by : Array[Int],
-  value_column : Int,
-) -> (String, Int) raise {
+  group_by : Array[Int32],
+  value_column : Int32,
+) -> (String, Int32) raise {
   let width = records[0].length()
   guard group_by.length() <= 56 && value_column >= 1 && value_column <= width else {
     fail(
@@ -100,7 +101,7 @@ fn aggregate_csv_records(
     }
   }
   let groups : Array[RetainedNumericGroup] = []
-  let index : Map[String, Int] = Map([])
+  let index : Map[String, Int32] = Map([])
   for row in 1..<records.length() {
     let cells = group_by.map(column => records[row][column - 1])
     let identity = ToJson::to_json(cells).stringify()
@@ -221,8 +222,8 @@ pub async fn aggregate_retained_csv(
   binding : RetentionArtifactBinding,
   path : String,
   config : ExecutorConfig,
-  value_column~ : Int,
-  group_by? : Array[Int] = [],
+  value_column~ : Int32,
+  group_by~ : Array[Int32] = [],
 ) -> RetentionCsvAggregate {
   let record = bound_artifact_record(binding, config)
   guard record.reviewable_files

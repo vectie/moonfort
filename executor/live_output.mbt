@@ -2,13 +2,13 @@
 const LiveOutputContract : String = "moonfort.live-output.v1"
 
 ///|
-const LiveOutputDefaultChunkBytes : Int = 32 * 1024
+const LiveOutputDefaultChunkBytes : Int32 = 32 * 1024
 
 ///|
-const LiveOutputMaxChunkBytes : Int = 64 * 1024
+const LiveOutputMaxChunkBytes : Int32 = 64 * 1024
 
 ///|
-const LiveOutputRetryAfterMs : Int = 100
+const LiveOutputRetryAfterMs : Int32 = 100
 
 ///|
 fn live_output_root(config : ExecutorConfig) -> String {
@@ -399,7 +399,7 @@ pub async fn read_live_output(
 }
 
 ///|
-async fn sweep_expired_live_output(config : ExecutorConfig) -> Int {
+async fn sweep_expired_live_output(config : ExecutorConfig) -> Int32 {
   guard live_output_root_is_private(config) else { return 0 }
   let root = live_output_root(config)
   let now = @env.now().reinterpret_as_int64()

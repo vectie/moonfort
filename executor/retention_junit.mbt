@@ -1,17 +1,18 @@
 ///|
 /// Test outcomes projected from a verified retained JUnit XML artifact.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionJunitTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  row_count : Int
-  passed : Int
-  failed : Int
-  errors : Int
-  skipped : Int
+  row_count : Int32
+  passed : Int32
+  failed : Int32
+  errors : Int32
+  skipped : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Export each testcase with its original XML start line, suite, outcome,

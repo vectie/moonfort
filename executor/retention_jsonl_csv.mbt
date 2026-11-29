@@ -1,21 +1,22 @@
 ///|
 /// A complete JSON Lines projection. The first CSV column, __source_line,
 /// identifies the physical one-based source line, including skipped blanks.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionJsonLinesTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   mapping_fingerprint : String
   columns : Array[RetentionJsonColumn]
-  total_lines : Int
-  row_count : Int
-  blank_lines_skipped : Int
+  total_lines : Int32
+  row_count : Int32
+  blank_lines_skipped : Int32
   skip_blank_lines : Bool
-  missing_cells : Int
-  null_cells : Int
+  missing_cells : Int32
+  null_cells : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn retained_jsonl_columns(mapping : Bytes) -> Array[RetentionJsonColumn] raise {
@@ -48,7 +49,7 @@ fn retained_jsonl_columns(mapping : Bytes) -> Array[RetentionJsonColumn] raise {
 fn retained_jsonl_rows(
   text : String,
   skip_blank_lines : Bool,
-) -> (Array[Json], Array[Int], Int, Int) raise {
+) -> (Array[Json], Array[Int32], Int32, Int32) raise {
   let (rows, lines, total, blanks, _) = retained_jsonl_rows_counted(
     text, skip_blank_lines, 0,
   )
@@ -60,8 +61,8 @@ fn retained_jsonl_rows(
 fn retained_jsonl_rows_counted(
   text : String,
   skip_blank_lines : Bool,
-  initial_values : Int,
-) -> (Array[Json], Array[Int], Int, Int, Int) raise {
+  initial_values : Int32,
+) -> (Array[Json], Array[Int32], Int32, Int32, Int32) raise {
   guard initial_values >= 0 && initial_values <= 20_000 else {
     fail("invalid JSONL initial value budget")
   }
@@ -77,7 +78,7 @@ fn retained_jsonl_rows_counted(
     fail("JSONL exceeds 20000 physical lines")
   }
   let rows : Array[Json] = []
-  let source_lines : Array[Int] = []
+  let source_lines : Array[Int32] = []
   let mut values = initial_values
   let mut blanks = 0
   for index = 0; index < total_lines; index = index + 1 {
@@ -124,7 +125,7 @@ pub async fn tabulate_retained_jsonl(
   path : String,
   config : ExecutorConfig,
   mapping : Bytes,
-  skip_blank_lines? : Bool = false,
+  skip_blank_lines~ : Bool = false,
 ) -> RetentionJsonLinesTable {
   let columns = retained_jsonl_columns(mapping)
   let record = bound_artifact_record(binding, config)

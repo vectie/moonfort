@@ -2,12 +2,12 @@
 #borrow(root, path, output)
 extern "c" fn read_scratch_file_native(
   root : Bytes,
-  root_length : Int,
+  root_length : Int32,
   path : Bytes,
-  path_length : Int,
+  path_length : Int32,
   output : Bytes,
-  output_length : Int,
-) -> Int = "moonfort_read_scratch_file"
+  output_length : Int32,
+) -> Int32 = "moonfort_read_scratch_file"
 
 ///|
 /// Read one manifest-selected regular file without following path symlinks.
@@ -17,7 +17,7 @@ extern "c" fn read_scratch_file_native(
 pub fn read_scratch_artifact(
   root : String,
   entry : ScratchEntry,
-  max_bytes : Int,
+  max_bytes : Int32,
 ) -> Bytes raise {
   guard path_is_canonical_absolute(root) &&
     scratch_relative_path_is_safe(entry.relative_path) &&

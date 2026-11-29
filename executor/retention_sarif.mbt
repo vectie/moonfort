@@ -1,15 +1,16 @@
 ///|
 /// Findings from retained SARIF, expanded to one row per primary location.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionSarifTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  run_count : Int
-  result_count : Int
-  row_count : Int
+  run_count : Int32
+  result_count : Int32
+  row_count : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn sarif_object(value : Json) -> Map[String, Json] raise {
@@ -50,8 +51,8 @@ fn sarif_string(fields : Map[String, Json], key : String) -> String raise {
 fn sarif_index(
   fields : Map[String, Json],
   key : String,
-  length : Int,
-) -> Int? raise {
+  length : Int32,
+) -> Int32? raise {
   match fields.get(key) {
     None => None
     Some(Number(number, ..)) => {
@@ -170,7 +171,7 @@ fn sarif_location(
 }
 
 ///|
-fn retained_sarif_csv(document : Json) -> (String, Int, Int, Int) raise {
+fn retained_sarif_csv(document : Json) -> (String, Int32, Int32, Int32) raise {
   let root = sarif_object(document)
   guard sarif_string(root, "version") == "2.1.0" && root.contains("runs") else {
     fail("SARIF requires version 2.1.0 and inline runs")

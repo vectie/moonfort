@@ -1,22 +1,22 @@
 ///|
-extern "c" fn native_pid() -> Int = "moonfort_local_supervisor_getpid"
+extern "c" fn native_pid() -> Int32 = "moonfort_local_supervisor_getpid"
 
 ///|
 #borrow(path)
-extern "c" fn read_pid_file(path : Bytes) -> Int = "moonfort_local_supervisor_read_pid_file"
+extern "c" fn read_pid_file(path : Bytes) -> Int32 = "moonfort_local_supervisor_read_pid_file"
 
 ///|
-extern "c" fn wait_pid_gone(pid : Int, timeout_ms : Int) -> Bool = "moonfort_local_supervisor_wait_pid_gone"
+extern "c" fn wait_pid_gone(pid : Int32, timeout_ms : Int32) -> Bool = "moonfort_local_supervisor_wait_pid_gone"
 
 ///|
 #borrow(path)
 extern "c" fn unlink_file(path : Bytes) -> Unit = "moonfort_local_supervisor_unlink"
 
 ///|
-extern "c" fn open_inherited_test_fd() -> Int = "moonfort_local_supervisor_test_open_inherited_fd"
+extern "c" fn open_inherited_test_fd() -> Int32 = "moonfort_local_supervisor_test_open_inherited_fd"
 
 ///|
-extern "c" fn close_test_fd(fd : Int) -> Unit = "moonfort_local_supervisor_test_close_fd"
+extern "c" fn close_test_fd(fd : Int32) -> Unit = "moonfort_local_supervisor_test_close_fd"
 
 ///|
 #borrow(path)
@@ -40,7 +40,7 @@ fn test_limits(wall_clock_ms : Int64) -> Limits {
 }
 
 ///|
-extern "c" fn supervisor_test_platform() -> Int = "moonfort_local_supervisor_test_platform"
+extern "c" fn supervisor_test_platform() -> Int32 = "moonfort_local_supervisor_test_platform"
 
 ///|
 fn test_request(argv : Array[String], wall_clock_ms : Int64) -> Request {

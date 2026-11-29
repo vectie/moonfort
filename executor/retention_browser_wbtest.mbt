@@ -160,7 +160,7 @@ async test "artifact byte previews resume unicode binary and empty files exactly
         config.limits.max_protocol_bytes,
       )
       let chunk = @base64.decode(page.content_base64)
-      restored.write_bytes(chunk)
+      restored.write_bytesview(chunk)
       assert_eq(page.next_offset, offset + chunk.length().to_int64())
       if page.eof {
         break

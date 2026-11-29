@@ -1,20 +1,21 @@
 ///|
 /// Receipt-bound TAP observations and their source context.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionTapTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  plan_count : Int?
-  test_count : Int
-  status_counts : Map[String, Int]
-  row_count : Int
+  plan_count : Int32?
+  test_count : Int32
+  status_counts : Map[String, Int32]
+  row_count : Int32
   failures_only : Bool
   skip_reason : String
   bailout : String?
-  bailout_line : Int?
+  bailout_line : Int32?
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Convert retained flat TAP output without rerunning its producer.
@@ -22,7 +23,7 @@ pub async fn tabulate_retained_tap(
   binding : RetentionArtifactBinding,
   path : String,
   config : ExecutorConfig,
-  failures_only? : Bool = false,
+  failures_only~ : Bool = false,
 ) -> RetentionTapTable {
   let record = bound_artifact_record(binding, config)
   guard record.reviewable_files
@@ -47,7 +48,7 @@ pub async fn tabulate_retained_tap(
     "test_number", "report_line", "status", "description", "directive", "reason",
     "diagnostics",
   ])
-  let counts : Map[String, Int] = {
+  let counts : Map[String, Int32] = {
     "passed": 0,
     "failed": 0,
     "skipped": 0,

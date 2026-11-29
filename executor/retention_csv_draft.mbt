@@ -1,28 +1,29 @@
 ///|
 /// A local edited CSV candidate, not retained execution evidence or approval.
 /// Keep the exact recipe bytes, candidate CSV and context together.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionCsvDraft {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   recipe_fingerprint : String
-  recipe_size_bytes : Int
+  recipe_size_bytes : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
-  operation_count : Int
-  source_rows : Int
-  candidate_rows : Int
+  candidate_size_bytes : Int32
+  operation_count : Int32
+  source_rows : Int32
+  candidate_rows : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 priv enum RetainedCsvEdit {
-  SetCell(Int, Int, String)
-  RemoveRow(Int)
+  SetCell(Int32, Int32, String)
+  RemoveRow(Int32)
   AppendRow(Array[String])
 }
 
 ///|
-fn csv_edit_position(fields : Map[String, Json], key : String) -> Int raise {
+fn csv_edit_position(fields : Map[String, Json], key : String) -> Int32 raise {
   guard fields.get(key) is Some(value) && value is Number(_, ..) else {
     fail("CSV edit requires a positive integer " + key)
   }
@@ -122,7 +123,7 @@ fn retained_csv_edits(recipe : Bytes) -> (String, Array[RetainedCsvEdit]) raise 
 fn apply_retained_csv_edits(
   source : Array[Array[String]],
   edits : Array[RetainedCsvEdit],
-) -> (String, Int) raise {
+) -> (String, Int32) raise {
   let mut records = source.map(row => row.copy())
   for index, edit in edits {
     try {

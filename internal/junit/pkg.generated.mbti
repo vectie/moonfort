@@ -11,14 +11,15 @@ pub fn parse(String) -> Report raise
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct Report {
   headers : Array[String]
   rows : Array[Array[String]]
-  passed : Int
-  failed : Int
-  errors : Int
-  skipped : Int
-} derive(Eq, @debug.Debug)
+  passed : Int32
+  failed : Int32
+  errors : Int32
+  skipped : Int32
+}
 pub fn Report::equal(Self, Self) -> Bool
 pub fn Report::not_equal(Self, Self) -> Bool
 pub fn Report::to_repr(Self) -> @debug.Repr

@@ -6,7 +6,7 @@ priv enum LocalOsPlatform {
 }
 
 ///|
-extern "c" fn local_os_platform_code() -> Int = "moonfort_local_os_platform"
+extern "c" fn local_os_platform_code() -> Int32 = "moonfort_local_os_platform"
 
 ///|
 fn local_os_platform() -> LocalOsPlatform {

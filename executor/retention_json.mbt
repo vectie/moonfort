@@ -1,35 +1,38 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionJsonEntry {
   pointer : String
   kind : String
-  child_count : Int
+  child_count : Int32
   preview : String
   preview_truncated : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionJsonPage {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   selected : RetentionJsonEntry
   children : Array[RetentionJsonEntry]
-  next_after_child : Int
+  next_after_child : Int32
   has_more : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionJsonSelection {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   pointer : String
   value : Json
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 priv struct RetainedJsonReader {
   chars : Array[Char]
-  mut position : Int
-  mut values : Int
+  mut position : Int32
+  mut values : Int32
 }
 
 ///|
@@ -306,9 +309,9 @@ pub async fn browse_retained_json(
   binding : RetentionArtifactBinding,
   path : String,
   config : ExecutorConfig,
-  pointer? : String = "",
-  after_child? : Int = 0,
-  limit? : Int = 20,
+  pointer~ : String = "",
+  after_child~ : Int32 = 0,
+  limit~ : Int32 = 20,
 ) -> RetentionJsonPage {
   guard after_child >= 0 && limit >= 1 && limit <= 100 else {
     fail("invalid JSON child page")
@@ -372,7 +375,7 @@ pub async fn extract_retained_json(
   binding : RetentionArtifactBinding,
   path : String,
   config : ExecutorConfig,
-  pointer? : String = "",
+  pointer~ : String = "",
 ) -> RetentionJsonSelection {
   let (file, value) = retained_json_source(binding, path, config, pointer)
   let selection : RetentionJsonSelection = { binding, file, pointer, value, }

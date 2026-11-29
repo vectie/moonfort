@@ -21,7 +21,7 @@ fn local_e2e_grant(
   request_id : String,
   tool_label : String,
   args : Array[String],
-  output_bytes? : Int = 8_192,
+  output_bytes~ : Int32 = 8_192,
 ) -> ExecutionGrant {
   {
     ..test_grant(approval_id),

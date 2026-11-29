@@ -11,17 +11,23 @@ import {
 // Errors
 
 // Types and methods
-type CanaryCase derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type CanaryCase
 
-type CanaryCaseResult derive(ToJson)
+#derive(@json.ToJson)
+type CanaryCaseResult
 
-type CanaryConfig derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type CanaryConfig
 
-type CanaryLimits derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type CanaryLimits
 
-type CanaryPlan derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type CanaryPlan
 
-type CanaryReport derive(ToJson)
+#derive(@json.ToJson)
+type CanaryReport
 
 // Type aliases
 

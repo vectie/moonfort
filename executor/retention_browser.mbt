@@ -2,29 +2,32 @@
 /// Copy the retention/digest identities from one receipt and its workspace ID
 /// from the originating approved task's grant. This is a read-only
 /// artifact selection, not a new execution grant or a promotion request.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionArtifactBinding {
-  protocol_version : Int
+  protocol_version : Int32
   retention_id : String
   workspace_id : String
   approval_digest : String
   command_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionArtifactList {
   binding : RetentionArtifactBinding
   expires_at_ms : Int64
-  total_files : Int
+  total_files : Int32
   total_bytes : Int64
-  matched_files : Int
+  matched_files : Int32
   matched_bytes : Int64
   files : Array[@sandbox.ScratchEntry]
   next_after : String
   has_more : Bool
-  max_export_bytes : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  max_export_bytes : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionArtifactPage {
   binding : RetentionArtifactBinding
   expires_at_ms : Int64
@@ -33,7 +36,7 @@ pub(all) struct RetentionArtifactPage {
   next_offset : Int64
   content_base64 : String
   eof : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn decode_retention_artifact_binding(
@@ -75,7 +78,7 @@ async fn bound_artifact_record(
 }
 
 ///|
-fn retained_artifact_byte_limit(config : ExecutorConfig) -> Int {
+fn retained_artifact_byte_limit(config : ExecutorConfig) -> Int32 {
   (config.limits.max_disk_mib.to_int64() * 1_048_576L).min(16_777_216L).to_int()
 }
 
@@ -86,10 +89,10 @@ fn retained_artifact_byte_limit(config : ExecutorConfig) -> Int {
 pub async fn list_retained_artifacts(
   binding : RetentionArtifactBinding,
   config : ExecutorConfig,
-  prefix? : String = "",
-  contains? : String = "",
-  after? : String = "",
-  limit? : Int = 50,
+  prefix~ : String = "",
+  contains~ : String = "",
+  after~ : String = "",
+  limit~ : Int32 = 50,
 ) -> RetentionArtifactList {
   guard limit > 0 &&
     limit <= 200 &&
@@ -188,8 +191,8 @@ pub async fn read_retained_artifact(
   binding : RetentionArtifactBinding,
   path : String,
   config : ExecutorConfig,
-  offset? : Int64 = 0L,
-  max_bytes? : Int = 4096,
+  offset~ : Int64 = 0L,
+  max_bytes~ : Int32 = 4096,
 ) -> RetentionArtifactPage {
   guard offset >= 0L && max_bytes > 0 && max_bytes <= 32_768 else {
     fail("artifact preview cursor or byte count is invalid")

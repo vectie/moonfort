@@ -17,7 +17,7 @@ fn encode_watcher_id(id : String) -> Bytes {
 ///|
 fn decode_single_string_field(
   payload : Bytes,
-  expected_field : Int,
+  expected_field : Int32,
 ) -> String raise AenBackendError {
   let bytes = payload[:]
   let mut index = 0

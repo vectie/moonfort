@@ -8,21 +8,21 @@ import {
 }
 
 // Values
-pub async fn aggregate_retained_csv(RetentionArtifactBinding, String, ExecutorConfig, value_column~ : Int, group_by? : Array[Int]) -> RetentionCsvAggregate
+pub async fn aggregate_retained_csv(RetentionArtifactBinding, String, ExecutorConfig, value_column~ : Int32, group_by? : Array[Int32]) -> RetentionCsvAggregate
 
-pub async fn browse_retained_json(RetentionArtifactBinding, String, ExecutorConfig, pointer? : String, after_child? : Int, limit? : Int) -> RetentionJsonPage
+pub async fn browse_retained_json(RetentionArtifactBinding, String, ExecutorConfig, pointer? : String, after_child? : Int32, limit? : Int32) -> RetentionJsonPage
 
-pub async fn compare_retained_artifacts(RetentionArtifactBinding, RetentionArtifactBinding, ExecutorConfig, prefix? : String, after? : String, include_unchanged? : Bool, limit? : Int) -> RetentionComparison
+pub async fn compare_retained_artifacts(RetentionArtifactBinding, RetentionArtifactBinding, ExecutorConfig, prefix? : String, after? : String, include_unchanged? : Bool, limit? : Int32) -> RetentionComparison
 
-pub async fn compare_retained_csv(RetentionArtifactBinding, RetentionArtifactBinding, String, ExecutorConfig, key_columns~ : Array[Int]) -> RetentionCsvComparison
+pub async fn compare_retained_csv(RetentionArtifactBinding, RetentionArtifactBinding, String, ExecutorConfig, key_columns~ : Array[Int32]) -> RetentionCsvComparison
 
 pub fn completed_response(String, @sandbox.SandboxReceipt) -> ExecutorResponse
 
-pub fn decode_command_output_read_request(Json) -> CommandOutputReadRequest raise
+pub fn decode_command_output_read_request(@json.Json) -> CommandOutputReadRequest raise
 
-pub fn decode_retention_artifact_binding(Json) -> RetentionArtifactBinding raise
+pub fn decode_retention_artifact_binding(@json.Json) -> RetentionArtifactBinding raise
 
-pub async fn diff_retained_artifact(RetentionArtifactBinding, RetentionArtifactBinding, String, ExecutorConfig, context? : Int) -> RetentionTextDiff
+pub async fn diff_retained_artifact(RetentionArtifactBinding, RetentionArtifactBinding, String, ExecutorConfig, context? : Int32) -> RetentionTextDiff
 
 pub async fn draft_retained_csv(RetentionArtifactBinding, String, ExecutorConfig, Bytes) -> RetentionCsvDraft
 
@@ -30,7 +30,7 @@ pub async fn draft_retained_json(RetentionArtifactBinding, String, ExecutorConfi
 
 pub async fn draft_retained_text(RetentionArtifactBinding, String, ExecutorConfig, Bytes) -> RetentionTextDraft
 
-pub async fn enrich_retained_csv(RetentionArtifactBinding, String, ExecutorConfig, Bytes, source_key~ : Int, lookup_key~ : Int, lookup_columns? : Array[Int], prefix? : String) -> RetentionCsvEnrichment
+pub async fn enrich_retained_csv(RetentionArtifactBinding, String, ExecutorConfig, Bytes, source_key~ : Int32, lookup_key~ : Int32, lookup_columns? : Array[Int32], prefix? : String) -> RetentionCsvEnrichment
 
 pub async fn execute_invocation(SandboxInvocation, ExecutorConfig) -> ExecutorResponse
 
@@ -44,7 +44,7 @@ pub async fn extract_retained_json(RetentionArtifactBinding, String, ExecutorCon
 
 pub async fn inspect_retention_recovery(RetentionRecoveryInspectionRequest, ExecutorConfig) -> RetentionRecoveryInspectionResponse
 
-pub async fn list_retained_artifacts(RetentionArtifactBinding, ExecutorConfig, prefix? : String, contains? : String, after? : String, limit? : Int) -> RetentionArtifactList
+pub async fn list_retained_artifacts(RetentionArtifactBinding, ExecutorConfig, prefix? : String, contains? : String, after? : String, limit? : Int32) -> RetentionArtifactList
 
 pub async fn load_executor_config(String) -> ExecutorConfig
 
@@ -62,26 +62,26 @@ pub async fn read_command_output_artifact(@sandbox.CommandOutputArtifactRef, Str
 
 pub async fn read_live_output(LiveOutputReadRequest, ExecutorConfig) -> LiveOutputReadResponse
 
-pub async fn read_retained_artifact(RetentionArtifactBinding, String, ExecutorConfig, offset? : Int64, max_bytes? : Int) -> RetentionArtifactPage
+pub async fn read_retained_artifact(RetentionArtifactBinding, String, ExecutorConfig, offset? : Int64, max_bytes? : Int32) -> RetentionArtifactPage
 
-pub async fn read_retained_csv(RetentionArtifactBinding, String, ExecutorConfig, columns? : Array[Int], where_column? : Int, equals? : String, after_row? : Int, limit? : Int) -> RetentionCsvPage
+pub async fn read_retained_csv(RetentionArtifactBinding, String, ExecutorConfig, columns? : Array[Int32], where_column? : Int32, equals? : String, after_row? : Int32, limit? : Int32) -> RetentionCsvPage
 
 pub fn rehearse_grant(GrantPublicationRequest, ExecutorConfig) -> GrantRehearsal
 
 pub fn rejected_response(String, String, String) -> ExecutorResponse
 
-pub async fn search_retained_artifact(RetentionArtifactBinding, String, String, ExecutorConfig, after_line? : Int, limit? : Int, ignore_ascii_case? : Bool) -> RetentionTextSearch
+pub async fn search_retained_artifact(RetentionArtifactBinding, String, String, ExecutorConfig, after_line? : Int32, limit? : Int32, ignore_ascii_case? : Bool) -> RetentionTextSearch
 
-pub async fn search_retained_run(RetentionArtifactBinding, String, ExecutorConfig, prefix? : String, contains? : String, after_path? : String, after_line? : Int, limit? : Int, ignore_ascii_case? : Bool) -> RetentionRunSearch
+pub async fn search_retained_run(RetentionArtifactBinding, String, ExecutorConfig, prefix? : String, contains? : String, after_path? : String, after_line? : Int32, limit? : Int32, ignore_ascii_case? : Bool) -> RetentionRunSearch
 
 pub async fn stack_retained_csv(RetentionArtifactBinding, ExecutorConfig, Bytes) -> RetentionCsvStack
 
-pub async fn summarize_retained_csv(RetentionArtifactBinding, String, ExecutorConfig, group_by~ : Array[Int], where_column? : Int, equals? : String) -> RetentionCsvSummary
+pub async fn summarize_retained_csv(RetentionArtifactBinding, String, ExecutorConfig, group_by~ : Array[Int32], where_column? : Int32, equals? : String) -> RetentionCsvSummary
 
-pub async fn sweep_expired_retentions(ExecutorConfig) -> Int
+pub async fn sweep_expired_retentions(ExecutorConfig) -> Int32
 
 #label_migration(http_method, alias=method)
-pub async fn tabulate_retained_har(RetentionArtifactBinding, String, ExecutorConfig, http_method? : String, status? : Int, minimum_ms? : Double) -> RetentionHarTable
+pub async fn tabulate_retained_har(RetentionArtifactBinding, String, ExecutorConfig, http_method? : String, status? : Int32, minimum_ms? : Double) -> RetentionHarTable
 
 pub async fn tabulate_retained_json(RetentionArtifactBinding, String, ExecutorConfig, Bytes) -> RetentionJsonTable
 
@@ -96,39 +96,43 @@ pub async fn tabulate_retained_sarif(RetentionArtifactBinding, String, ExecutorC
 pub async fn tabulate_retained_tap(RetentionArtifactBinding, String, ExecutorConfig, failures_only? : Bool) -> RetentionTapTable
 
 // Errors
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) suberror CommandOutputArtifactRefusal {
   InvalidReference
   ArtifactExpired
   ArtifactUnavailable
   ArtifactIntegrityFailure
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CommandOutputArtifactRefusal::equal(Self, Self) -> Bool
 pub fn CommandOutputArtifactRefusal::not_equal(Self, Self) -> Bool
-pub fn CommandOutputArtifactRefusal::to_json(Self) -> Json
+pub fn CommandOutputArtifactRefusal::to_json(Self) -> @json.Json
 pub fn CommandOutputArtifactRefusal::to_repr(Self) -> @debug.Repr
 
 // Types and methods
-type CommandOutputArtifactRecord derive(ToJson, @json.FromJson)
-pub fn CommandOutputArtifactRecord::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn CommandOutputArtifactRecord::to_json(Self) -> Json
+#derive(@json.FromJson, @json.ToJson)
+type CommandOutputArtifactRecord
+pub fn CommandOutputArtifactRecord::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn CommandOutputArtifactRecord::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CommandOutputReadRequest {
-  protocol_version : Int
+  protocol_version : Int32
   reference : @sandbox.CommandOutputArtifactRef
   run_id : String
   approval_digest : String
   command_digest : String
   offset : Int64
-  max_bytes : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  max_bytes : Int32
+}
 pub fn CommandOutputReadRequest::equal(Self, Self) -> Bool
-pub fn CommandOutputReadRequest::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CommandOutputReadRequest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CommandOutputReadRequest::not_equal(Self, Self) -> Bool
-pub fn CommandOutputReadRequest::to_json(Self) -> Json
+pub fn CommandOutputReadRequest::to_json(Self) -> @json.Json
 pub fn CommandOutputReadRequest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct CommandOutputReadResponse {
-  protocol_version : Int
+  protocol_version : Int32
   reference : @sandbox.CommandOutputArtifactRef?
   offset : Int64
   next_offset : Int64
@@ -136,14 +140,15 @@ pub(all) struct CommandOutputReadResponse {
   eof : Bool
   status : String
   error : ExecutorProtocolError?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CommandOutputReadResponse::equal(Self, Self) -> Bool
 pub fn CommandOutputReadResponse::not_equal(Self, Self) -> Bool
-pub fn CommandOutputReadResponse::to_json(Self) -> Json
+pub fn CommandOutputReadResponse::to_json(Self) -> @json.Json
 pub fn CommandOutputReadResponse::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ExecutionGrant {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
   request_id : String
   workspace_id : String
@@ -157,13 +162,14 @@ pub(all) struct ExecutionGrant {
   command : @sandbox.SandboxCommand
   backend_config_id : String
   expires_at_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn ExecutionGrant::equal(Self, Self) -> Bool
-pub fn ExecutionGrant::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ExecutionGrant::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ExecutionGrant::not_equal(Self, Self) -> Bool
-pub fn ExecutionGrant::to_json(Self) -> Json
+pub fn ExecutionGrant::to_json(Self) -> @json.Json
 pub fn ExecutionGrant::to_repr(Self) -> @debug.Repr
 
+#derive(@json.FromJson)
 pub(all) struct ExecutorConfig {
   approval_root : String
   scratch_root : String
@@ -174,109 +180,118 @@ pub(all) struct ExecutorConfig {
   local_tools : Map[String, String]
   aen_backends : Map[String, TrustedAenConfig]
   limits : ExecutorLimits
-} derive(@json.FromJson)
-pub fn ExecutorConfig::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+}
+pub fn ExecutorConfig::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 
+#derive(@json.FromJson)
 pub(all) struct ExecutorLimits {
-  max_protocol_bytes : Int
-  max_wall_clock_ms : Int
-  max_cpu_seconds : Int
-  max_memory_mib : Int
-  max_disk_mib : Int
-  max_processes : Int
-  max_output_bytes : Int
-  max_model_output_bytes : Int
-  max_command_args : Int
-  max_argument_bytes : Int
-  max_changed_paths : Int
+  max_protocol_bytes : Int32
+  max_wall_clock_ms : Int32
+  max_cpu_seconds : Int32
+  max_memory_mib : Int32
+  max_disk_mib : Int32
+  max_processes : Int32
+  max_output_bytes : Int32
+  max_model_output_bytes : Int32
+  max_command_args : Int32
+  max_argument_bytes : Int32
+  max_changed_paths : Int32
   retention_ms : Int64
-} derive(@json.FromJson)
-pub fn ExecutorLimits::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+}
+pub fn ExecutorLimits::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ExecutorProtocolError {
   code : String
   message : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ExecutorProtocolError::equal(Self, Self) -> Bool
 pub fn ExecutorProtocolError::not_equal(Self, Self) -> Bool
-pub fn ExecutorProtocolError::to_json(Self) -> Json
+pub fn ExecutorProtocolError::to_json(Self) -> @json.Json
 pub fn ExecutorProtocolError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct ExecutorResponse {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
   receipt : @sandbox.SandboxReceipt?
   error : ExecutorProtocolError?
   live_output : LiveOutputReference?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ExecutorResponse::equal(Self, Self) -> Bool
 pub fn ExecutorResponse::error(Self) -> ExecutorProtocolError?
 pub fn ExecutorResponse::live_output(Self) -> LiveOutputReference?
 pub fn ExecutorResponse::not_equal(Self, Self) -> Bool
 pub fn ExecutorResponse::receipt(Self) -> @sandbox.SandboxReceipt?
-pub fn ExecutorResponse::to_json(Self) -> Json
+pub fn ExecutorResponse::to_json(Self) -> @json.Json
 pub fn ExecutorResponse::to_repr(Self) -> @debug.Repr
 pub fn ExecutorResponse::with_live_output(Self, LiveOutputReference) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GrantCorrection {
   field : String
   message : String
   next_step : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn GrantCorrection::equal(Self, Self) -> Bool
 pub fn GrantCorrection::not_equal(Self, Self) -> Bool
-pub fn GrantCorrection::to_json(Self) -> Json
+pub fn GrantCorrection::to_json(Self) -> @json.Json
 pub fn GrantCorrection::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GrantPublicationRequest {
-  protocol_version : Int
+  protocol_version : Int32
   grant : ExecutionGrant
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn GrantPublicationRequest::equal(Self, Self) -> Bool
-pub fn GrantPublicationRequest::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn GrantPublicationRequest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn GrantPublicationRequest::not_equal(Self, Self) -> Bool
-pub fn GrantPublicationRequest::to_json(Self) -> Json
+pub fn GrantPublicationRequest::to_json(Self) -> @json.Json
 pub fn GrantPublicationRequest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GrantPublicationResponse {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
   approval_digest : String
   published : Bool
   error : ExecutorProtocolError?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn GrantPublicationResponse::equal(Self, Self) -> Bool
 pub fn GrantPublicationResponse::not_equal(Self, Self) -> Bool
-pub fn GrantPublicationResponse::to_json(Self) -> Json
+pub fn GrantPublicationResponse::to_json(Self) -> @json.Json
 pub fn GrantPublicationResponse::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GrantRehearsal {
-  protocol_version : Int
+  protocol_version : Int32
   ready_for_review : Bool
   review_digest : String
   candidate : ExecutionGrant?
   correction : GrantCorrection?
   notice : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn GrantRehearsal::equal(Self, Self) -> Bool
 pub fn GrantRehearsal::not_equal(Self, Self) -> Bool
-pub fn GrantRehearsal::to_json(Self) -> Json
+pub fn GrantRehearsal::to_json(Self) -> @json.Json
 pub fn GrantRehearsal::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LiveOutputReadRequest {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
   offset : Int64
-  max_bytes : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  max_bytes : Int32
+}
 pub fn LiveOutputReadRequest::equal(Self, Self) -> Bool
-pub fn LiveOutputReadRequest::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn LiveOutputReadRequest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn LiveOutputReadRequest::not_equal(Self, Self) -> Bool
-pub fn LiveOutputReadRequest::to_json(Self) -> Json
+pub fn LiveOutputReadRequest::to_json(Self) -> @json.Json
 pub fn LiveOutputReadRequest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct LiveOutputReadResponse {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
   stream_id : String
   run_id : String
@@ -286,18 +301,20 @@ pub(all) struct LiveOutputReadResponse {
   content_base64 : String
   status : String
   terminal : Bool
-  retry_after_ms : Int
+  retry_after_ms : Int32
   error : ExecutorProtocolError?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn LiveOutputReadResponse::equal(Self, Self) -> Bool
 pub fn LiveOutputReadResponse::not_equal(Self, Self) -> Bool
-pub fn LiveOutputReadResponse::to_json(Self) -> Json
+pub fn LiveOutputReadResponse::to_json(Self) -> @json.Json
 pub fn LiveOutputReadResponse::to_repr(Self) -> @debug.Repr
 
-type LiveOutputRecord derive(ToJson, @json.FromJson)
-pub fn LiveOutputRecord::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn LiveOutputRecord::to_json(Self) -> Json
+#derive(@json.FromJson, @json.ToJson)
+type LiveOutputRecord
+pub fn LiveOutputRecord::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn LiveOutputRecord::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LiveOutputReference {
   stream_id : String
   run_id : String
@@ -307,48 +324,52 @@ pub(all) struct LiveOutputReference {
   expires_at_ms : Int64
   key_id : String
   signature : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn LiveOutputReference::equal(Self, Self) -> Bool
-pub fn LiveOutputReference::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn LiveOutputReference::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn LiveOutputReference::not_equal(Self, Self) -> Bool
-pub fn LiveOutputReference::to_json(Self) -> Json
+pub fn LiveOutputReference::to_json(Self) -> @json.Json
 pub fn LiveOutputReference::to_repr(Self) -> @debug.Repr
 
-type PromotionClaim derive(ToJson, @json.FromJson)
-pub fn PromotionClaim::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn PromotionClaim::to_json(Self) -> Json
+#derive(@json.FromJson, @json.ToJson)
+type PromotionClaim
+pub fn PromotionClaim::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn PromotionClaim::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionArtifactBinding {
-  protocol_version : Int
+  protocol_version : Int32
   retention_id : String
   workspace_id : String
   approval_digest : String
   command_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionArtifactBinding::equal(Self, Self) -> Bool
-pub fn RetentionArtifactBinding::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionArtifactBinding::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionArtifactBinding::not_equal(Self, Self) -> Bool
-pub fn RetentionArtifactBinding::to_json(Self) -> Json
+pub fn RetentionArtifactBinding::to_json(Self) -> @json.Json
 pub fn RetentionArtifactBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionArtifactList {
   binding : RetentionArtifactBinding
   expires_at_ms : Int64
-  total_files : Int
+  total_files : Int32
   total_bytes : Int64
-  matched_files : Int
+  matched_files : Int32
   matched_bytes : Int64
   files : Array[@sandbox.ScratchEntry]
   next_after : String
   has_more : Bool
-  max_export_bytes : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  max_export_bytes : Int32
+}
 pub fn RetentionArtifactList::equal(Self, Self) -> Bool
-pub fn RetentionArtifactList::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionArtifactList::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionArtifactList::not_equal(Self, Self) -> Bool
-pub fn RetentionArtifactList::to_json(Self) -> Json
+pub fn RetentionArtifactList::to_json(Self) -> @json.Json
 pub fn RetentionArtifactList::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionArtifactPage {
   binding : RetentionArtifactBinding
   expires_at_ms : Int64
@@ -357,389 +378,414 @@ pub(all) struct RetentionArtifactPage {
   next_offset : Int64
   content_base64 : String
   eof : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionArtifactPage::equal(Self, Self) -> Bool
-pub fn RetentionArtifactPage::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionArtifactPage::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionArtifactPage::not_equal(Self, Self) -> Bool
-pub fn RetentionArtifactPage::to_json(Self) -> Json
+pub fn RetentionArtifactPage::to_json(Self) -> @json.Json
 pub fn RetentionArtifactPage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionBundleManifest {
-  format_version : Int
+  format_version : Int32
   purpose : String
   binding : RetentionArtifactBinding
   expires_at_ms : Int64
   files : Array[@sandbox.ScratchEntry]
   total_bytes : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionBundleManifest::equal(Self, Self) -> Bool
-pub fn RetentionBundleManifest::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionBundleManifest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionBundleManifest::not_equal(Self, Self) -> Bool
-pub fn RetentionBundleManifest::to_json(Self) -> Json
+pub fn RetentionBundleManifest::to_json(Self) -> @json.Json
 pub fn RetentionBundleManifest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionComparison {
   baseline : RetentionArtifactBinding
   candidate : RetentionArtifactBinding
-  added : Int
-  removed : Int
-  changed : Int
-  unchanged : Int
+  added : Int32
+  removed : Int32
+  changed : Int32
+  unchanged : Int32
   byte_delta : Int64
-  matched : Int
+  matched : Int32
   entries : Array[RetentionComparisonEntry]
   next_after : String
   has_more : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionComparison::equal(Self, Self) -> Bool
-pub fn RetentionComparison::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionComparison::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionComparison::not_equal(Self, Self) -> Bool
-pub fn RetentionComparison::to_json(Self) -> Json
+pub fn RetentionComparison::to_json(Self) -> @json.Json
 pub fn RetentionComparison::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionComparisonEntry {
   path : String
   change : String
   before : @sandbox.ScratchEntry?
   after : @sandbox.ScratchEntry?
   byte_delta : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionComparisonEntry::equal(Self, Self) -> Bool
-pub fn RetentionComparisonEntry::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionComparisonEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionComparisonEntry::not_equal(Self, Self) -> Bool
-pub fn RetentionComparisonEntry::to_json(Self) -> Json
+pub fn RetentionComparisonEntry::to_json(Self) -> @json.Json
 pub fn RetentionComparisonEntry::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionCsvAggregate {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  group_by : Array[Int]
-  value_column : Int
-  source_rows : Int
-  group_count : Int
+  group_by : Array[Int32]
+  value_column : Int32
+  source_rows : Int32
+  group_count : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionCsvAggregate::context(Self) -> Json
-pub fn RetentionCsvAggregate::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionCsvAggregate::to_json(Self) -> Json
+}
+pub fn RetentionCsvAggregate::context(Self) -> @json.Json
+pub fn RetentionCsvAggregate::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionCsvAggregate::to_json(Self) -> @json.Json
 pub fn RetentionCsvAggregate::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionCsvChange {
   key : Array[String]
   change : String
-  before_row : Int?
-  after_row : Int?
+  before_row : Int32?
+  after_row : Int32?
   before : Array[String]?
   after : Array[String]?
-  changed_columns : Array[Int]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  changed_columns : Array[Int32]
+}
 pub fn RetentionCsvChange::equal(Self, Self) -> Bool
-pub fn RetentionCsvChange::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionCsvChange::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionCsvChange::not_equal(Self, Self) -> Bool
-pub fn RetentionCsvChange::to_json(Self) -> Json
+pub fn RetentionCsvChange::to_json(Self) -> @json.Json
 pub fn RetentionCsvChange::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionCsvComparison {
   baseline : RetentionArtifactBinding
   candidate : RetentionArtifactBinding
   before_file : @sandbox.ScratchEntry
   after_file : @sandbox.ScratchEntry
-  key_columns : Array[Int]
+  key_columns : Array[Int32]
   headers : Array[String]
-  baseline_rows : Int
-  candidate_rows : Int
-  added : Int
-  removed : Int
-  changed : Int
-  unchanged : Int
+  baseline_rows : Int32
+  candidate_rows : Int32
+  added : Int32
+  removed : Int32
+  changed : Int32
+  unchanged : Int32
   entries : Array[RetentionCsvChange]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionCsvComparison::context(Self) -> Json
+}
+pub fn RetentionCsvComparison::context(Self) -> @json.Json
 pub fn RetentionCsvComparison::equal(Self, Self) -> Bool
-pub fn RetentionCsvComparison::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionCsvComparison::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionCsvComparison::not_equal(Self, Self) -> Bool
 pub fn RetentionCsvComparison::to_csv(Self) -> String raise
-pub fn RetentionCsvComparison::to_json(Self) -> Json
+pub fn RetentionCsvComparison::to_json(Self) -> @json.Json
 pub fn RetentionCsvComparison::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionCsvDraft {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   recipe_fingerprint : String
-  recipe_size_bytes : Int
+  recipe_size_bytes : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
-  operation_count : Int
-  source_rows : Int
-  candidate_rows : Int
+  candidate_size_bytes : Int32
+  operation_count : Int32
+  source_rows : Int32
+  candidate_rows : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionCsvDraft::context(Self) -> Json
-pub fn RetentionCsvDraft::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionCsvDraft::to_json(Self) -> Json
+}
+pub fn RetentionCsvDraft::context(Self) -> @json.Json
+pub fn RetentionCsvDraft::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionCsvDraft::to_json(Self) -> @json.Json
 pub fn RetentionCsvDraft::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionCsvEnrichment {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   lookup_fingerprint : String
-  lookup_size_bytes : Int
-  source_key : Int
-  lookup_key : Int
-  lookup_columns : Array[Int]
+  lookup_size_bytes : Int32
+  source_key : Int32
+  lookup_key : Int32
+  lookup_columns : Array[Int32]
   prefix : String
-  source_rows : Int
-  lookup_rows : Int
-  matched_rows : Int
-  unused_lookup_rows : Int
+  source_rows : Int32
+  lookup_rows : Int32
+  matched_rows : Int32
+  unused_lookup_rows : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionCsvEnrichment::context(Self) -> Json
-pub fn RetentionCsvEnrichment::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionCsvEnrichment::to_json(Self) -> Json
+}
+pub fn RetentionCsvEnrichment::context(Self) -> @json.Json
+pub fn RetentionCsvEnrichment::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionCsvEnrichment::to_json(Self) -> @json.Json
 pub fn RetentionCsvEnrichment::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionCsvPage {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  columns : Array[Int]
+  columns : Array[Int32]
   headers : Array[String]
-  where_column : Int
+  where_column : Int32
   equals : String
-  total_rows : Int
-  matching_rows : Int
+  total_rows : Int32
+  matching_rows : Int32
   rows : Array[RetentionCsvRow]
-  next_after_row : Int
+  next_after_row : Int32
   has_more : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionCsvPage::equal(Self, Self) -> Bool
-pub fn RetentionCsvPage::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionCsvPage::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionCsvPage::not_equal(Self, Self) -> Bool
 pub fn RetentionCsvPage::to_csv(Self) -> String
-pub fn RetentionCsvPage::to_json(Self) -> Json
+pub fn RetentionCsvPage::to_json(Self) -> @json.Json
 pub fn RetentionCsvPage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionCsvRow {
-  row : Int
+  row : Int32
   cells : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionCsvRow::equal(Self, Self) -> Bool
-pub fn RetentionCsvRow::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionCsvRow::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionCsvRow::not_equal(Self, Self) -> Bool
-pub fn RetentionCsvRow::to_json(Self) -> Json
+pub fn RetentionCsvRow::to_json(Self) -> @json.Json
 pub fn RetentionCsvRow::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionCsvStack {
   binding : RetentionArtifactBinding
   sources : Array[RetentionCsvStackSource]
   manifest_fingerprint : String
-  manifest_size_bytes : Int
-  row_count : Int
+  manifest_size_bytes : Int32
+  row_count : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionCsvStack::context(Self) -> Json
-pub fn RetentionCsvStack::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionCsvStack::to_json(Self) -> Json
+}
+pub fn RetentionCsvStack::context(Self) -> @json.Json
+pub fn RetentionCsvStack::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionCsvStack::to_json(Self) -> @json.Json
 pub fn RetentionCsvStack::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionCsvStackSource {
   file : @sandbox.ScratchEntry
-  row_count : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionCsvStackSource::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionCsvStackSource::to_json(Self) -> Json
+  row_count : Int32
+}
+pub fn RetentionCsvStackSource::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionCsvStackSource::to_json(Self) -> @json.Json
 pub fn RetentionCsvStackSource::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionCsvSummary {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  group_by : Array[Int]
-  where_column : Int
+  group_by : Array[Int32]
+  where_column : Int32
   equals : String
-  source_rows : Int
-  matching_rows : Int
-  group_count : Int
+  source_rows : Int32
+  matching_rows : Int32
+  group_count : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionCsvSummary::context(Self) -> Json
-pub fn RetentionCsvSummary::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionCsvSummary::to_json(Self) -> Json
+}
+pub fn RetentionCsvSummary::context(Self) -> @json.Json
+pub fn RetentionCsvSummary::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionCsvSummary::to_json(Self) -> @json.Json
 pub fn RetentionCsvSummary::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionHarTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  entry_count : Int
-  row_count : Int
+  entry_count : Int32
+  row_count : Int32
   http_method : String
-  status : Int?
+  status : Int32?
   minimum_ms : Double
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionHarTable::context(Self) -> Json
-pub fn RetentionHarTable::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionHarTable::to_json(Self) -> Json
+}
+pub fn RetentionHarTable::context(Self) -> @json.Json
+pub fn RetentionHarTable::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionHarTable::to_json(Self) -> @json.Json
 pub fn RetentionHarTable::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionJsonColumn {
   header : String
   pointer : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionJsonColumn::equal(Self, Self) -> Bool
-pub fn RetentionJsonColumn::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionJsonColumn::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionJsonColumn::not_equal(Self, Self) -> Bool
-pub fn RetentionJsonColumn::to_json(Self) -> Json
+pub fn RetentionJsonColumn::to_json(Self) -> @json.Json
 pub fn RetentionJsonColumn::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionJsonDraft {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   recipe_fingerprint : String
   candidate_fingerprint : String
-  candidate_size_bytes : Int
-  operation_count : Int
-  value : Json
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionJsonDraft::context(Self) -> Json
-pub fn RetentionJsonDraft::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionJsonDraft::to_json(Self) -> Json
+  candidate_size_bytes : Int32
+  operation_count : Int32
+  value : @json.Json
+}
+pub fn RetentionJsonDraft::context(Self) -> @json.Json
+pub fn RetentionJsonDraft::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionJsonDraft::to_json(Self) -> @json.Json
 pub fn RetentionJsonDraft::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionJsonEntry {
   pointer : String
   kind : String
-  child_count : Int
+  child_count : Int32
   preview : String
   preview_truncated : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionJsonEntry::equal(Self, Self) -> Bool
-pub fn RetentionJsonEntry::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionJsonEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionJsonEntry::not_equal(Self, Self) -> Bool
-pub fn RetentionJsonEntry::to_json(Self) -> Json
+pub fn RetentionJsonEntry::to_json(Self) -> @json.Json
 pub fn RetentionJsonEntry::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionJsonLinesTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   mapping_fingerprint : String
   columns : Array[RetentionJsonColumn]
-  total_lines : Int
-  row_count : Int
-  blank_lines_skipped : Int
+  total_lines : Int32
+  row_count : Int32
+  blank_lines_skipped : Int32
   skip_blank_lines : Bool
-  missing_cells : Int
-  null_cells : Int
+  missing_cells : Int32
+  null_cells : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionJsonLinesTable::context(Self) -> Json
-pub fn RetentionJsonLinesTable::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionJsonLinesTable::to_json(Self) -> Json
+}
+pub fn RetentionJsonLinesTable::context(Self) -> @json.Json
+pub fn RetentionJsonLinesTable::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionJsonLinesTable::to_json(Self) -> @json.Json
 pub fn RetentionJsonLinesTable::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionJsonPage {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   selected : RetentionJsonEntry
   children : Array[RetentionJsonEntry]
-  next_after_child : Int
+  next_after_child : Int32
   has_more : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionJsonPage::equal(Self, Self) -> Bool
-pub fn RetentionJsonPage::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionJsonPage::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionJsonPage::not_equal(Self, Self) -> Bool
-pub fn RetentionJsonPage::to_json(Self) -> Json
+pub fn RetentionJsonPage::to_json(Self) -> @json.Json
 pub fn RetentionJsonPage::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionJsonSelection {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   pointer : String
-  value : Json
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionJsonSelection::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionJsonSelection::to_json(Self) -> Json
+  value : @json.Json
+}
+pub fn RetentionJsonSelection::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionJsonSelection::to_json(Self) -> @json.Json
 pub fn RetentionJsonSelection::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionJsonTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   mapping_fingerprint : String
   pointer : String
   columns : Array[RetentionJsonColumn]
-  row_count : Int
-  missing_cells : Int
-  null_cells : Int
+  row_count : Int32
+  missing_cells : Int32
+  null_cells : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionJsonTable::context(Self) -> Json
-pub fn RetentionJsonTable::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionJsonTable::to_json(Self) -> Json
+}
+pub fn RetentionJsonTable::context(Self) -> @json.Json
+pub fn RetentionJsonTable::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionJsonTable::to_json(Self) -> @json.Json
 pub fn RetentionJsonTable::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionJunitTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  row_count : Int
-  passed : Int
-  failed : Int
-  errors : Int
-  skipped : Int
+  row_count : Int32
+  passed : Int32
+  failed : Int32
+  errors : Int32
+  skipped : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionJunitTable::context(Self) -> Json
-pub fn RetentionJunitTable::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionJunitTable::to_json(Self) -> Json
+}
+pub fn RetentionJunitTable::context(Self) -> @json.Json
+pub fn RetentionJunitTable::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionJunitTable::to_json(Self) -> @json.Json
 pub fn RetentionJunitTable::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionLcovTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  record_count : Int
-  line_count : Int
-  covered_count : Int
-  row_count : Int
+  record_count : Int32
+  line_count : Int32
+  covered_count : Int32
+  row_count : Int32
   uncovered_only : Bool
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionLcovTable::context(Self) -> Json
-pub fn RetentionLcovTable::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionLcovTable::to_json(Self) -> Json
+}
+pub fn RetentionLcovTable::context(Self) -> @json.Json
+pub fn RetentionLcovTable::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionLcovTable::to_json(Self) -> @json.Json
 pub fn RetentionLcovTable::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionPromotionRequest {
-  protocol_version : Int
+  protocol_version : Int32
   retention_id : String
   workspace_id : String
   approval_digest : String
   command_digest : String
   items : Array[@sandbox.SandboxPromotionRequest]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionPromotionRequest::equal(Self, Self) -> Bool
-pub fn RetentionPromotionRequest::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionPromotionRequest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionPromotionRequest::not_equal(Self, Self) -> Bool
-pub fn RetentionPromotionRequest::to_json(Self) -> Json
+pub fn RetentionPromotionRequest::to_json(Self) -> @json.Json
 pub fn RetentionPromotionRequest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RetentionPromotionResponse {
-  protocol_version : Int
+  protocol_version : Int32
   retention_id : String
   workspace_id : String
   approval_digest : String
@@ -749,31 +795,34 @@ pub(all) struct RetentionPromotionResponse {
   uncertain_paths : Array[String]
   completed : Bool
   error : ExecutorProtocolError?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn RetentionPromotionResponse::equal(Self, Self) -> Bool
 pub fn RetentionPromotionResponse::not_equal(Self, Self) -> Bool
-pub fn RetentionPromotionResponse::to_json(Self) -> Json
+pub fn RetentionPromotionResponse::to_json(Self) -> @json.Json
 pub fn RetentionPromotionResponse::to_repr(Self) -> @debug.Repr
 
-type RetentionRecord derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type RetentionRecord
 pub fn RetentionRecord::equal(Self, Self) -> Bool
-pub fn RetentionRecord::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionRecord::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionRecord::not_equal(Self, Self) -> Bool
-pub fn RetentionRecord::to_json(Self) -> Json
+pub fn RetentionRecord::to_json(Self) -> @json.Json
 pub fn RetentionRecord::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionRecoveryInspectionRequest {
-  protocol_version : Int
+  protocol_version : Int32
   retention_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionRecoveryInspectionRequest::equal(Self, Self) -> Bool
-pub fn RetentionRecoveryInspectionRequest::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionRecoveryInspectionRequest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionRecoveryInspectionRequest::not_equal(Self, Self) -> Bool
-pub fn RetentionRecoveryInspectionRequest::to_json(Self) -> Json
+pub fn RetentionRecoveryInspectionRequest::to_json(Self) -> @json.Json
 pub fn RetentionRecoveryInspectionRequest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RetentionRecoveryInspectionResponse {
-  protocol_version : Int
+  protocol_version : Int32
   retention_id : String
   workspace_id : String
   profile_digest : String
@@ -785,153 +834,163 @@ pub(all) struct RetentionRecoveryInspectionResponse {
   observed_state_digest : String
   outcome : String
   error : ExecutorProtocolError?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn RetentionRecoveryInspectionResponse::equal(Self, Self) -> Bool
 pub fn RetentionRecoveryInspectionResponse::not_equal(Self, Self) -> Bool
-pub fn RetentionRecoveryInspectionResponse::to_json(Self) -> Json
+pub fn RetentionRecoveryInspectionResponse::to_json(Self) -> @json.Json
 pub fn RetentionRecoveryInspectionResponse::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionRunMatch {
   file : @sandbox.ScratchEntry
   hit : RetentionTextMatch
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionRunMatch::equal(Self, Self) -> Bool
-pub fn RetentionRunMatch::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionRunMatch::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionRunMatch::not_equal(Self, Self) -> Bool
-pub fn RetentionRunMatch::to_json(Self) -> Json
+pub fn RetentionRunMatch::to_json(Self) -> @json.Json
 pub fn RetentionRunMatch::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionRunSearch {
   binding : RetentionArtifactBinding
   query : String
   ignore_ascii_case : Bool
   prefix : String
   contains : String
-  selected_files : Int
-  searched_files : Int
+  selected_files : Int32
+  searched_files : Int32
   searched_bytes : Int64
-  matching_files : Int
-  matching_lines : Int
+  matching_files : Int32
+  matching_lines : Int32
   skipped_files : Array[RetentionSearchOmission]
   matches : Array[RetentionRunMatch]
   next_after_path : String
-  next_after_line : Int
+  next_after_line : Int32
   has_more : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionRunSearch::equal(Self, Self) -> Bool
-pub fn RetentionRunSearch::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionRunSearch::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionRunSearch::not_equal(Self, Self) -> Bool
-pub fn RetentionRunSearch::to_json(Self) -> Json
+pub fn RetentionRunSearch::to_json(Self) -> @json.Json
 pub fn RetentionRunSearch::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionSarifTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  run_count : Int
-  result_count : Int
-  row_count : Int
+  run_count : Int32
+  result_count : Int32
+  row_count : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionSarifTable::context(Self) -> Json
-pub fn RetentionSarifTable::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionSarifTable::to_json(Self) -> Json
+}
+pub fn RetentionSarifTable::context(Self) -> @json.Json
+pub fn RetentionSarifTable::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionSarifTable::to_json(Self) -> @json.Json
 pub fn RetentionSarifTable::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionSearchOmission {
   file : @sandbox.ScratchEntry
   reason : String
   bytes_verified : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionSearchOmission::equal(Self, Self) -> Bool
-pub fn RetentionSearchOmission::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionSearchOmission::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionSearchOmission::not_equal(Self, Self) -> Bool
-pub fn RetentionSearchOmission::to_json(Self) -> Json
+pub fn RetentionSearchOmission::to_json(Self) -> @json.Json
 pub fn RetentionSearchOmission::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionTapTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  plan_count : Int?
-  test_count : Int
-  status_counts : Map[String, Int]
-  row_count : Int
+  plan_count : Int32?
+  test_count : Int32
+  status_counts : Map[String, Int32]
+  row_count : Int32
   failures_only : Bool
   skip_reason : String
   bailout : String?
-  bailout_line : Int?
+  bailout_line : Int32?
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionTapTable::context(Self) -> Json
-pub fn RetentionTapTable::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionTapTable::to_json(Self) -> Json
+}
+pub fn RetentionTapTable::context(Self) -> @json.Json
+pub fn RetentionTapTable::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionTapTable::to_json(Self) -> @json.Json
 pub fn RetentionTapTable::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionTextDiff {
   baseline : RetentionArtifactBinding
   candidate : RetentionArtifactBinding
   path : String
   before : @sandbox.ScratchEntry?
   after : @sandbox.ScratchEntry?
-  added_lines : Int
-  removed_lines : Int
+  added_lines : Int32
+  removed_lines : Int32
   patch : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionTextDiff::equal(Self, Self) -> Bool
-pub fn RetentionTextDiff::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionTextDiff::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionTextDiff::not_equal(Self, Self) -> Bool
-pub fn RetentionTextDiff::to_json(Self) -> Json
+pub fn RetentionTextDiff::to_json(Self) -> @json.Json
 pub fn RetentionTextDiff::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionTextDraft {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   recipe_fingerprint : String
-  recipe_size_bytes : Int
+  recipe_size_bytes : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
-  operation_count : Int
-  source_lines : Int
-  candidate_lines : Int
+  candidate_size_bytes : Int32
+  operation_count : Int32
+  source_lines : Int32
+  candidate_lines : Int32
   text : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionTextDraft::context(Self) -> Json
-pub fn RetentionTextDraft::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionTextDraft::to_json(Self) -> Json
+}
+pub fn RetentionTextDraft::context(Self) -> @json.Json
+pub fn RetentionTextDraft::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionTextDraft::to_json(Self) -> @json.Json
 pub fn RetentionTextDraft::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionTextMatch {
-  line : Int
+  line : Int32
   excerpt : String
   omitted_before : Bool
   omitted_after : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionTextMatch::equal(Self, Self) -> Bool
-pub fn RetentionTextMatch::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionTextMatch::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionTextMatch::not_equal(Self, Self) -> Bool
-pub fn RetentionTextMatch::to_json(Self) -> Json
+pub fn RetentionTextMatch::to_json(Self) -> @json.Json
 pub fn RetentionTextMatch::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionTextSearch {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   query : String
   ignore_ascii_case : Bool
-  total_lines : Int
-  matching_lines : Int
+  total_lines : Int32
+  matching_lines : Int32
   matches : Array[RetentionTextMatch]
-  next_after_line : Int
+  next_after_line : Int32
   has_more : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn RetentionTextSearch::equal(Self, Self) -> Bool
-pub fn RetentionTextSearch::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetentionTextSearch::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetentionTextSearch::not_equal(Self, Self) -> Bool
-pub fn RetentionTextSearch::to_json(Self) -> Json
+pub fn RetentionTextSearch::to_json(Self) -> @json.Json
 pub fn RetentionTextSearch::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionTimeline {
   binding : RetentionArtifactBinding
   sources : Array[RetentionTimelineSource]
@@ -939,48 +998,51 @@ pub(all) struct RetentionTimeline {
   timestamp_pointer : String
   columns : Array[RetentionJsonColumn]
   skip_blank_lines : Bool
-  total_lines : Int
-  row_count : Int
-  blank_lines_skipped : Int
-  missing_cells : Int
-  null_cells : Int
+  total_lines : Int32
+  row_count : Int32
+  blank_lines_skipped : Int32
+  missing_cells : Int32
+  null_cells : Int32
   first_timestamp : String
   last_timestamp : String
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionTimeline::context(Self) -> Json
-pub fn RetentionTimeline::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionTimeline::to_json(Self) -> Json
+}
+pub fn RetentionTimeline::context(Self) -> @json.Json
+pub fn RetentionTimeline::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionTimeline::to_json(Self) -> @json.Json
 pub fn RetentionTimeline::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RetentionTimelineSource {
   file : @sandbox.ScratchEntry
-  total_lines : Int
-  row_count : Int
-  blank_lines_skipped : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
-pub fn RetentionTimelineSource::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
-pub fn RetentionTimelineSource::to_json(Self) -> Json
+  total_lines : Int32
+  row_count : Int32
+  blank_lines_skipped : Int32
+}
+pub fn RetentionTimelineSource::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RetentionTimelineSource::to_json(Self) -> @json.Json
 pub fn RetentionTimelineSource::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SandboxInvocation {
-  protocol_version : Int
+  protocol_version : Int32
   approval_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxInvocation::equal(Self, Self) -> Bool
-pub fn SandboxInvocation::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxInvocation::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxInvocation::not_equal(Self, Self) -> Bool
-pub fn SandboxInvocation::to_json(Self) -> Json
+pub fn SandboxInvocation::to_json(Self) -> @json.Json
 pub fn SandboxInvocation::to_repr(Self) -> @debug.Repr
 
+#derive(@json.FromJson)
 pub(all) struct TrustedAenConfig {
   base_url : String
   api_key : String
   executor_image_ref : String
-  expected_vcpu_count : Int
-  expected_root_disk_mib : Int
+  expected_vcpu_count : Int32
+  expected_root_disk_mib : Int32
   provisioner_url : String
   provisioner_api_key : String
   provisioner_receipt_key : String
@@ -996,9 +1058,10 @@ pub(all) struct TrustedAenConfig {
   guest_supervisor_digest : String
   tool_registry_digest : String
   guest_tools : Map[String, String]
-} derive(@json.FromJson)
-pub fn TrustedAenConfig::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+}
+pub fn TrustedAenConfig::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 
+#derive(@json.FromJson)
 pub(all) struct WorkspacePolicy {
   root : String
   read_only_roots : Array[String]
@@ -1007,8 +1070,8 @@ pub(all) struct WorkspacePolicy {
   allowed_egress : Array[String]
   allowed_commands : Array[String]
   allow_degraded : Bool
-} derive(@json.FromJson)
-pub fn WorkspacePolicy::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+}
+pub fn WorkspacePolicy::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 
 // Type aliases
 

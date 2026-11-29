@@ -1,26 +1,28 @@
 ///|
 /// One CSV header and JSON Pointer relative to each selected array element.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionJsonColumn {
   header : String
   pointer : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A CSV projection of retained JSON. Missing object fields and JSON nulls are
 /// blank CSV cells; context reports their counts. Original bytes stay retained.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionJsonTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   mapping_fingerprint : String
   pointer : String
   columns : Array[RetentionJsonColumn]
-  row_count : Int
-  missing_cells : Int
-  null_cells : Int
+  row_count : Int32
+  missing_cells : Int32
+  null_cells : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn retained_json_columns(
@@ -85,9 +87,9 @@ fn retained_json_cell_at(root : Json, tokens : Array[String]) -> Json? raise {
 fn retained_json_csv(
   selected : Json,
   columns : Array[RetentionJsonColumn],
-  source_lines? : Array[Int],
+  source_lines? : Array[Int32],
   source_paths? : Array[String],
-) -> (String, Int, Int, Int) raise {
+) -> (String, Int32, Int32, Int32) raise {
   guard selected is Array(rows) else {
     fail("JSON table rows pointer must select an array")
   }

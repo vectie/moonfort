@@ -1,21 +1,18 @@
 ///|
 /// A request-level timing candidate derived from one verified retained HAR.
+#derive(Debug, ToJson(fields(http_method(rename="method"))), FromJson(fields(http_method(rename="method"))))
 pub(all) struct RetentionHarTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  entry_count : Int
-  row_count : Int
+  entry_count : Int32
+  row_count : Int32
   http_method : String
-  status : Int?
+  status : Int32?
   minimum_ms : Double
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive (
-  Debug,
-  ToJson(fields(http_method(rename="method"))),
-  FromJson(fields(http_method(rename="method"))),
-)
+}
 
 ///|
 fn har_object(value : Json) -> Map[String, Json] raise {
@@ -36,7 +33,7 @@ fn har_child(
 fn har_text(
   fields : Map[String, Json],
   key : String,
-  optional? : Bool = false,
+  optional~ : Bool = false,
 ) -> String raise {
   match fields.get(key) {
     None if optional => ""
@@ -57,7 +54,7 @@ fn har_text(
 fn har_exact_integer(spelling : String) -> Int64? {
   let chars = spelling.iter().collect()
   let negative = chars[0] == '-'
-  let digits : Array[Int] = []
+  let digits : Array[Int32] = []
   let mut fraction_digits = 0
   let mut after_point = false
   let mut cursor = if negative { 1 } else { 0 }
@@ -125,9 +122,9 @@ fn har_exact_integer(spelling : String) -> Int64? {
 fn har_number(
   fields : Map[String, Json],
   key : String,
-  unavailable? : Bool = false,
-  optional? : Bool = false,
-  integer? : Bool = false,
+  unavailable~ : Bool = false,
+  optional~ : Bool = false,
+  integer~ : Bool = false,
 ) -> (String, Double?) raise {
   match fields.get(key) {
     None if optional => ("", None)
@@ -158,10 +155,10 @@ fn har_number(
 ///|
 fn retained_har_csv(
   document : Json,
-  http_method? : String = "",
-  status? : Int,
-  minimum_ms? : Double = 0.0,
-) -> (String, Int, Int) raise {
+  http_method~ : String = "",
+  status? : Int32,
+  minimum_ms~ : Double = 0.0,
+) -> (String, Int32, Int32) raise {
   guard http_method.length() <= 16_384 &&
     !http_method.contains("\u{0}") &&
     !minimum_ms.is_nan() &&
@@ -275,9 +272,9 @@ pub async fn tabulate_retained_har(
   binding : RetentionArtifactBinding,
   path : String,
   config : ExecutorConfig,
-  http_method? : String = "",
-  status? : Int,
-  minimum_ms? : Double = 0.0,
+  http_method~ : String = "",
+  status? : Int32,
+  minimum_ms~ : Double = 0.0,
 ) -> RetentionHarTable {
   let record = bound_artifact_record(binding, config)
   guard record.reviewable_files

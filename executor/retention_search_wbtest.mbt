@@ -128,7 +128,7 @@ async test "retained search fits protocol pages without losing results" {
     30,
   )
   let binding = search_fixture(config, @utf8.encode(text))
-  let found : Array[Int] = []
+  let found : Array[Int32] = []
   for after_line = 0 {
     let page = search_retained_artifact(
       binding,

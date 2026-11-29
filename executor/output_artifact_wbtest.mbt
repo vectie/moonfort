@@ -3,7 +3,7 @@
 async fn retain_command_output_artifact(
   run_id : String,
   output : String,
-  output_limit : Int,
+  output_limit : Int32,
   approval_digest : String,
   command_digest : String,
   config : ExecutorConfig,

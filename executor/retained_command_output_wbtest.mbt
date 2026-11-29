@@ -3,7 +3,7 @@ async fn fixture_terminal_output(
   bytes : Bytes,
   grant : ExecutionGrant,
   config : ExecutorConfig,
-  truncated? : Bool = false,
+  truncated~ : Bool = false,
 ) -> (@sandbox.SandboxReceipt, LiveOutputReference) {
   let digest = grant_digest(grant)
   let started = begin_live_output(
@@ -68,7 +68,7 @@ async fn fixture_terminal_output(
 ///|
 async test "terminal spool retains small binary NUL Unicode and hard-limit bytes exactly" {
   let (config, roots) = test_executor_config()
-  defer cleanup_test_roots(roots)
+  defer @async.protect_from_cancel(() => cleanup_test_roots(roots))
   for
     i, (bytes, truncated, media) in [
       (b"\x00\xff\x80\xc0\xfe\n", false, "application/octet-stream"),
@@ -126,7 +126,7 @@ async test "terminal spool retains small binary NUL Unicode and hard-limit bytes
 ///|
 async test "changed signed terminal spool never falls back to text projection" {
   let (config, roots) = test_executor_config()
-  defer cleanup_test_roots(roots)
+  defer @async.protect_from_cancel(() => cleanup_test_roots(roots))
   let grant = {
     ..test_grant("approval-spool-tamper"),
     request_id: "run-spool-tamper",
@@ -170,7 +170,7 @@ async test "changed signed terminal spool never falls back to text projection" {
 ///|
 async test "missing terminal spool cannot be replaced by a signed empty artifact" {
   let (config, roots) = test_executor_config()
-  defer cleanup_test_roots(roots)
+  defer @async.protect_from_cancel(() => cleanup_test_roots(roots))
   for i, terminal in [true, false] {
     let grant = {
       ..test_grant("approval-missing-spool-\{i}"),

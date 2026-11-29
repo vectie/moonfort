@@ -1,10 +1,10 @@
 ///|
 fn timeline_mapping(
   files : Array[String],
-  columns? : Array[RetentionJsonColumn] = [
+  columns~ : Array[RetentionJsonColumn] = [
     { header: "Event", pointer: "/event", },
   ],
-  timestamp? : String = "/at",
+  timestamp~ : String = "/at",
 ) -> Bytes {
   @utf8.encode(
     (

@@ -325,7 +325,7 @@ async test "promotion refuses same-size destination replacement after review" {
   guard plan.items()[0].expected_destination_state
     is ReviewedDestinationRegular(
       size_bytes=7L,
-      fingerprint=reviewed_fingerprint
+      fingerprint=reviewed_fingerprint,
     ) else {
     fail("expected reviewed regular destination state")
   }

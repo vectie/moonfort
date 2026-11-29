@@ -1,5 +1,5 @@
 ///|
-const ControlTimeoutMs : Int = 30_000
+const ControlTimeoutMs : Int32 = 30_000
 
 ///|
 /// One fail-closed AgentENV lifecycle controller. It never owns a local-process
@@ -10,8 +10,8 @@ pub struct AenBackend[T] {
   priv api_key : String
   priv executor_image_ref : String
   priv workspace_lease : AenWorkspaceLease
-  priv expected_vcpu_count : Int
-  priv expected_root_disk_mib : Int
+  priv expected_vcpu_count : Int32
+  priv expected_root_disk_mib : Int32
   priv guest_workspace : String
   priv guest_scratch : String
   priv guest_attester : String
@@ -36,19 +36,19 @@ fn[T] AenBackend::new(
   transport : T,
   api_key~ : String,
   snapshot_id? : String,
-  executor_image_ref? : String = "registry.invalid/moonfort/executor@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  executor_image_ref~ : String = "registry.invalid/moonfort/executor@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   workspace_lease? : AenWorkspaceLease,
-  expected_vcpu_count~ : Int,
-  expected_root_disk_mib? : Int = 0,
-  guest_workspace? : String = "/workspace",
-  guest_scratch? : String = "/scratch",
-  guest_attester? : String = "/opt/moonfort/bin/attester",
-  guest_supervisor? : String = "/opt/moonfort/bin/supervisor",
-  executor_root_digest? : String = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  guest_attester_digest? : String = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-  guest_supervisor_digest? : String = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-  tool_registry_digest? : String = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  require_guest_attestation? : Bool = false,
+  expected_vcpu_count~ : Int32,
+  expected_root_disk_mib~ : Int32 = 0,
+  guest_workspace~ : String = "/workspace",
+  guest_scratch~ : String = "/scratch",
+  guest_attester~ : String = "/opt/moonfort/bin/attester",
+  guest_supervisor~ : String = "/opt/moonfort/bin/supervisor",
+  executor_root_digest~ : String = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  guest_attester_digest~ : String = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  guest_supervisor_digest~ : String = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  tool_registry_digest~ : String = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  require_guest_attestation~ : Bool = false,
   guest_tools~ : Map[String, String],
   profile~ : @sandbox.SandboxProfile,
 ) -> AenBackend[T] raise AenBackendError {
@@ -302,11 +302,8 @@ fn[T] AenBackend::refused_after_cleanup(
 ///|
 async fn[T : AenTransport] AenBackend::discard_protected(
   self : AenBackend[T],
-) -> Bool {
-  @async.protect_from_cancel(
-    () => self.discard_checked(),
-    resume_on_cancel=true,
-  ) catch {
+) -> Bool nocancel {
+  @async.protect_from_cancel(() => self.discard_checked()) catch {
     _ => false
   }
 }
@@ -319,7 +316,7 @@ async fn[T : AenTransport] AenBackend::raise_after_cleanup(
 ) -> Unit {
   let cleanup_verified = self.discard_protected()
   self.state = Refused
-  if @async.is_cancellation_error(original) {
+  if original is @async.WaitedTaskAlreadyCancelled {
     raise original
   }
   raise TransportFailure(
@@ -419,7 +416,7 @@ fn required_string(
 fn required_int(
   object : Map[String, Json],
   key : String,
-) -> Int raise AenBackendError {
+) -> Int32 raise AenBackendError {
   match object.get(key) {
     Some(Number(value, ..)) => value.to_int()
     _ => raise ProtocolFailure("AgentENV response is missing numeric \{key}")
@@ -690,10 +687,14 @@ async fn[T : AenTransport] AenBackend::start_checked(
 pub async fn[T : AenTransport] AenBackend::start(
   self : AenBackend[T],
 ) -> @sandbox.SandboxReceipt {
+  errdefer (if @async.is_being_cancelled() {
+    self.discard_protected() |> ignore
+    self.state = Refused
+  })
   self.start_checked() catch {
     error => {
       let cleanup_verified = self.discard_protected()
-      if @async.is_cancellation_error(error) {
+      if error is @async.WaitedTaskAlreadyCancelled {
         self.state = Refused
         raise error
       }
@@ -706,6 +707,10 @@ pub async fn[T : AenTransport] AenBackend::start(
 pub async fn[T : AenTransport] AenBackend::stop(
   self : AenBackend[T],
 ) -> @sandbox.SandboxReceipt {
+  errdefer (if @async.is_being_cancelled() {
+    self.discard_protected() |> ignore
+    self.state = Refused
+  })
   try {
     guard self.sandbox_id is Some(id) &&
       (self.state is Running || self.state is Paused) else {
@@ -821,6 +826,10 @@ async fn[T : AenTransport] AenBackend::pause_checked(
 pub async fn[T : AenTransport] AenBackend::pause(
   self : AenBackend[T],
 ) -> @sandbox.SandboxReceipt {
+  errdefer (if @async.is_being_cancelled() {
+    self.discard_protected() |> ignore
+    self.state = Refused
+  })
   self.pause_checked() catch {
     error => {
       self.raise_after_cleanup("pause", error)
@@ -882,6 +891,10 @@ async fn[T : AenTransport] AenBackend::resume_checked(
 pub async fn[T : AenTransport] AenBackend::resume_sandbox(
   self : AenBackend[T],
 ) -> @sandbox.SandboxReceipt {
+  errdefer (if @async.is_being_cancelled() {
+    self.discard_protected() |> ignore
+    self.state = Refused
+  })
   self.resume_checked() catch {
     error => {
       self.raise_after_cleanup("resume", error)
@@ -904,6 +917,10 @@ async fn[T : AenTransport] AenBackend::snapshot_checked(
   self : AenBackend[T],
   name? : String,
 ) -> AenArtifactResult {
+  errdefer (if @async.is_being_cancelled() {
+    self.discard_protected() |> ignore
+    self.state = Refused
+  })
   guard self.sandbox_id is Some(id) && self.state is Running else {
     raise self.refuse("AEN snapshot requires a running sandbox")
   }
@@ -949,8 +966,12 @@ pub async fn[T : AenTransport] AenBackend::snapshot(
 ///|
 async fn[T : AenTransport] AenBackend::fork_checked(
   self : AenBackend[T],
-  count : Int,
+  count : Int32,
 ) -> AenForkResult {
+  errdefer (if @async.is_being_cancelled() {
+    self.discard_protected() |> ignore
+    self.state = Refused
+  })
   guard count >= 1 && count <= 16 else {
     raise InvalidConfiguration("AEN Firecracker fork count must be 1..16")
   }
@@ -1027,7 +1048,7 @@ async fn[T : AenTransport] AenBackend::fork_checked(
 ///|
 pub async fn[T : AenTransport] AenBackend::fork(
   self : AenBackend[T],
-  count : Int,
+  count : Int32,
 ) -> AenForkResult {
   self.fork_checked(count) catch {
     error => {

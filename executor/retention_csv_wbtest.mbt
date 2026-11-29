@@ -179,7 +179,7 @@ async test "retained CSV shrinks protocol pages without skipping rows" {
       "name,note\n" + ("月," + "\u{1}".repeat(200) + "\n").repeat(30),
     ),
   )
-  let found : Array[Int] = []
+  let found : Array[Int32] = []
   for after_row = 0 {
     let page = read_retained_csv(
       binding,

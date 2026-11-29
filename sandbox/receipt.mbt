@@ -1,24 +1,27 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxEnforcement {
   Enforced
   Degraded
   Refused
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxRunStatus {
   Created
   Running
   Exited
   Killed
   Failed
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Opaque executor-owned reference to the complete merged command output that
 /// was captured within the approved output-byte ceiling. The executor verifies
 /// the signature and content digest before returning artifact bytes; consumers
 /// must never turn `artifact_id` into a host path themselves.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CommandOutputArtifactRef {
   artifact_id : String
   run_id : String
@@ -28,9 +31,10 @@ pub(all) struct CommandOutputArtifactRef {
   expires_at_ms : Int64
   key_id : String
   signature : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SandboxReceipt {
   run_id : String
   approval_id : String
@@ -40,7 +44,7 @@ pub(all) struct SandboxReceipt {
   enforcement : SandboxEnforcement
   status : SandboxRunStatus
   profile_digest : String
-  exit_code : Int?
+  exit_code : Int32?
   output : String
   output_truncated : Bool
   output_artifact : CommandOutputArtifactRef?
@@ -52,7 +56,7 @@ pub(all) struct SandboxReceipt {
   denial_reason : String?
   cleanup_verified : Bool
   retention_id : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn refused_receipt(
@@ -91,7 +95,7 @@ pub fn exited_receipt(
   backend : SandboxBackendKind,
   enforcement : SandboxEnforcement,
   profile_digest : String,
-  exit_code : Int,
+  exit_code : Int32,
   output : String,
 ) -> SandboxReceipt {
   {

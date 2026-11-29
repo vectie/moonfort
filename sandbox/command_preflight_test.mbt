@@ -1,8 +1,8 @@
 ///|
 fn test_profile(
-  backend? : @sandbox.SandboxBackendKind = MicroVm,
-  enforcement_requirement? : @sandbox.SandboxEnforcementRequirement = RequireEnforced,
-  allowed_commands? : Array[String] = ["moon", "git"],
+  backend~ : @sandbox.SandboxBackendKind = MicroVm,
+  enforcement_requirement~ : @sandbox.SandboxEnforcementRequirement = RequireEnforced,
+  allowed_commands~ : Array[String] = ["moon", "git"],
 ) -> @sandbox.SandboxProfile {
   {
     run_id: "run-preflight-1",

@@ -6,15 +6,15 @@ priv struct XmlElement {
   attrs : Map[String, String]
   children : Array[XmlElement]
   text : String
-  line : Int
+  line : Int32
 }
 
 ///|
 priv struct XmlReader {
   chars : Array[Char]
-  mut position : Int
-  mut line : Int
-  mut nodes : Int
+  mut position : Int32
+  mut line : Int32
+  mut nodes : Int32
 }
 
 ///|
@@ -23,7 +23,7 @@ fn xml_space(ch : Char) -> Bool {
 }
 
 ///|
-fn xml_character(code : Int) -> Bool {
+fn xml_character(code : Int32) -> Bool {
   code == 9 ||
   code == 10 ||
   code == 13 ||
@@ -238,7 +238,7 @@ fn XmlReader::misc(self : XmlReader) -> Unit raise {
 }
 
 ///|
-fn XmlReader::element(self : XmlReader, depth : Int) -> XmlElement raise {
+fn XmlReader::element(self : XmlReader, depth : Int32) -> XmlElement raise {
   guard depth <= 32 && self.nodes < 20_000 else {
     fail("XML exceeds 32 levels or 20000 elements")
   }

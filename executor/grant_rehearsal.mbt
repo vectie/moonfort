@@ -1,21 +1,23 @@
 ///|
 /// A correction for the next failed policy check. Rechecking after correction
 /// uses the same validator as publication; this is never approval evidence.
+#derive(Debug, Eq, ToJson)
 pub(all) struct GrantCorrection {
   field : String
   message : String
   next_step : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GrantRehearsal {
-  protocol_version : Int
+  protocol_version : Int32
   ready_for_review : Bool
   review_digest : String
   candidate : ExecutionGrant?
   correction : GrantCorrection?
   notice : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn grant_correction(reason : String) -> GrantCorrection {

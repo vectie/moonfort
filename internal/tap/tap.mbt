@@ -1,26 +1,28 @@
 ///|
 /// A top-level observation; diagnostic lines remain opaque text.
+#derive(Debug, Eq)
 pub(all) struct Point {
-  number : Int
-  report_line : Int
+  number : Int32
+  report_line : Int32
   status : String
   description : String
   directive : String
   reason : String
   diagnostics : Array[String]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Report {
   points : Array[Point]
-  plan : Int?
+  plan : Int32?
   skip_reason : String
   bailout : String?
-  bailout_line : Int?
-} derive(Debug, Eq)
+  bailout_line : Int32?
+}
 
 ///|
-fn number(value : String) -> Int raise {
+fn number(value : String) -> Int32 raise {
   guard !value.is_empty() && value.length() <= 5 else {
     fail("TAP invalid test number or plan")
   }
@@ -53,11 +55,11 @@ pub fn parse(text : String) -> Report raise {
     fail("TAP exceeds 1 MiB")
   }
   let points : Array[Point] = []
-  let mut plan : Int? = None
+  let mut plan : Int32? = None
   let mut skip_reason = ""
   let mut trailing_plan = false
   let mut bailout : String? = None
-  let mut bailout_line : Int? = None
+  let mut bailout_line : Int32? = None
   let mut yaml_indent : String? = None
   let mut yaml_allowed = false
   let mut attach_comments = false

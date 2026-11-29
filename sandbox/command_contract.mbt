@@ -3,16 +3,18 @@
 ///
 /// `Exec` preserves an already-tokenized argument vector. `Shell` is an
 /// explicit compatibility mode and is never inferred from command text.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxCommand {
   Exec(tool~ : String, args~ : Array[String])
   Shell(script~ : String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxCommandKind {
   ExecCommand
   ShellCompatibilityCommand
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// The reserved allow-list entry required for `Shell` compatibility commands.

@@ -2,12 +2,13 @@
 const CommandOutputMediaType : String = "text/plain; charset=utf-8"
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) suberror CommandOutputArtifactRefusal {
   InvalidReference
   ArtifactExpired
   ArtifactUnavailable
   ArtifactIntegrityFailure
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn command_output_artifact_root(config : ExecutorConfig) -> String {
@@ -101,7 +102,7 @@ fn output_reference_is_well_formed(
 async fn bounded_output_artifact_bytes(
   path : String,
   expected_size : Int64,
-  limit : Int,
+  limit : Int32,
 ) -> Bytes {
   guard expected_size >= 0L &&
     expected_size <= limit.to_int64() &&
@@ -117,7 +118,7 @@ async fn bounded_output_artifact_bytes(
   guard file.kind() is Regular && file.size() == expected_size else {
     raise ArtifactIntegrityFailure
   }
-  let output = @buffer.Buffer(size_hint=expected_size.to_int().min(8_192))
+  let output = @buffer.Buffer(capacity=expected_size.to_int().min(8_192))
   for ;; {
     guard file.read_some(max_len=(limit - output.length() + 1).min(8_192))
       is Some(chunk) else {
@@ -126,7 +127,7 @@ async fn bounded_output_artifact_bytes(
     guard output.length() + chunk.length() <= limit else {
       raise ArtifactIntegrityFailure
     }
-    output.write_bytes(chunk)
+    output.write_bytesview(chunk)
   }
   guard output.length().to_int64() == expected_size &&
     file.size() == expected_size &&
@@ -138,7 +139,7 @@ async fn bounded_output_artifact_bytes(
 }
 
 ///|
-fn bounded_utf8_prefix(bytes : Bytes, max_bytes : Int) -> String {
+fn bounded_utf8_prefix(bytes : Bytes, max_bytes : Int32) -> String {
   for end = max_bytes.min(bytes.length()); end >= 0; end = end - 1 {
     let candidate = @utf8.decode_lossy(bytes[:end])
     if @utf8.encode(candidate).length() <= max_bytes {
@@ -149,7 +150,7 @@ fn bounded_utf8_prefix(bytes : Bytes, max_bytes : Int) -> String {
 }
 
 ///|
-fn bounded_utf8_suffix(bytes : Bytes, max_bytes : Int) -> String {
+fn bounded_utf8_suffix(bytes : Bytes, max_bytes : Int32) -> String {
   for start = (bytes.length() - max_bytes).max(0)
       start <= bytes.length()
       start = start + 1 {
@@ -162,7 +163,7 @@ fn bounded_utf8_suffix(bytes : Bytes, max_bytes : Int) -> String {
 }
 
 ///|
-fn model_output_projection(output : String, max_bytes : Int) -> String {
+fn model_output_projection(output : String, max_bytes : Int32) -> String {
   let bytes = @utf8.encode(output)
   if bytes.length() <= max_bytes {
     return output
@@ -182,7 +183,7 @@ fn model_output_projection(output : String, max_bytes : Int) -> String {
 ///|
 fn output_artifact_required(
   receipt : @sandbox.SandboxReceipt,
-  max_model_output_bytes : Int,
+  max_model_output_bytes : Int32,
 ) -> Bool {
   receipt.output_truncated ||
   @utf8.encode(receipt.output).length() > max_model_output_bytes
@@ -192,7 +193,7 @@ fn output_artifact_required(
 async fn retain_command_output_bytes(
   run_id : String,
   bytes : Bytes,
-  output_limit : Int,
+  output_limit : Int32,
   approval_digest : String,
   command_digest : String,
   config : ExecutorConfig,
@@ -342,7 +343,7 @@ pub async fn read_command_output_artifact(
 }
 
 ///|
-async fn sweep_expired_output_artifacts(config : ExecutorConfig) -> Int {
+async fn sweep_expired_output_artifacts(config : ExecutorConfig) -> Int32 {
   guard artifact_root_is_private(config) else { return 0 }
   let root = command_output_artifact_root(config)
   let now = @env.now().reinterpret_as_int64()

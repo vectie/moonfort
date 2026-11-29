@@ -1,23 +1,26 @@
 ///|
+#derive(Debug, ToJson)
 pub(all) suberror AenBackendError {
   InvalidConfiguration(String)
   TransportFailure(String)
   ProtocolFailure(String)
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AenHttpMethod {
   Get
   Post
   Put
   Delete
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Eq)
 pub(all) struct AenHeader {
   name : String
   value : String
-} derive(Eq)
+}
 
 ///|
 pub(all) enum AenRequestBody {
@@ -36,21 +39,22 @@ pub(all) struct AenRequest {
   path : String
   headers : Array[AenHeader]
   body : AenRequestBody
-  timeout_ms : Int
-  response_bytes : Int
+  timeout_ms : Int32
+  response_bytes : Int32
 }
 
 ///|
 pub(all) struct AenResponse {
-  status : Int
+  status : Int32
   body : Bytes
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AenStreamControl {
   ContinueStream
   StopStream
-} derive(Debug, Eq)
+}
 
 ///|
 pub(open) trait AenTransport {
@@ -64,53 +68,58 @@ pub(open) trait AenTransport {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AenLifecycleState {
   Created
   Running
   Paused
   Stopped
   Refused
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct AenArtifactResult {
   artifact_id : String?
   receipt : @sandbox.SandboxReceipt
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct AenForkResult {
   sandbox_ids : Array[String]
   receipt : @sandbox.SandboxReceipt
-} derive(Debug)
+}
 
 ///|
 /// Immutable workspace-drive lease returned by the trusted companion
 /// provisioner. The image reference is content-addressed and the receipt MAC
 /// binds it to the exact executor-owned workspace, run, and profile.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AenWorkspaceLease {
-  protocol_version : Int
+  protocol_version : Int32
   lease_id : String
   run_id : String
   workspace_id : String
   profile_digest : String
   workspace_digest : String
   image_ref : String
-  entry_count : Int
+  entry_count : Int32
   total_bytes : Int64
   staging_cleanup_verified : Bool
   receipt_key_id : String
   receipt_mac : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AenExecEvent {
-  ProcessStarted(Int)
+  ProcessStarted(Int32)
   Stdout(Bytes)
   Stderr(Bytes)
-  ProcessExited(Int, String)
+  ProcessExited(Int32, String)
   ConnectEnded(String?)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AenBackendError with @moonbitlang/core/debug.Debug::{to_repr}

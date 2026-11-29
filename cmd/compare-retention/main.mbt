@@ -1,5 +1,5 @@
 ///|
-extern "C" fn comparison_exit(code : Int) = "exit"
+extern "C" fn comparison_exit(code : Int32) = "exit"
 
 ///|
 let usage = "Usage: compare-retention [--prefix PATH] [--after PATH] [--limit 1..200] [--include-unchanged] [--json] < comparison.json\nInput: {\"baseline\": RECEIPT_BINDING, \"candidate\": RECEIPT_BINDING}\nUses MOONFORT_EXECUTOR_CONFIG. Read-only saved manifest comparison; does not verify live bytes, execute, approve or promote.\n"
@@ -35,7 +35,7 @@ async fn run(args : Array[String]) -> Unit {
     guard input.length() + bytes.length() <= config.limits.max_protocol_bytes else {
       fail("input too large")
     }
-    input.write_bytes(bytes)
+    input.write_bytesview(bytes)
   }
   guard @json.parse(@utf8.decode(input.to_bytes())) is Object(fields) &&
     fields.length() == 2 &&

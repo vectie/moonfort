@@ -184,7 +184,7 @@ async test "run search bounded pages preserve all matches and Unicode excerpts" 
     ("a.txt", @utf8.encode(line.repeat(15))),
     ("b.txt", @utf8.encode(line.repeat(15))),
   ])
-  let found : Array[(String, Int)] = []
+  let found : Array[(String, Int32)] = []
   for path = "", row = 0 {
     let page = search_retained_run(
       binding,

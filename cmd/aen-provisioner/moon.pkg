@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/async",
   "moonbitlang/async/stdio",
   "moonbitlang/core/env",
   "vectie/moonfort/aen_provisioner_service" @provisioner,

@@ -121,7 +121,7 @@ async fn copy_snapshot_directory(
 pub async fn materialize_workspace_snapshot(
   workspace_root : String,
   scratch_root : String,
-  disk_limit_bytes? : Int64 = 2_147_483_648L,
+  disk_limit_bytes~ : Int64 = 2_147_483_648L,
 ) -> Result[ScratchInventory, SandboxStorageRefusal] {
   if !path_is_canonical_absolute(workspace_root) ||
     !path_is_canonical_absolute(scratch_root) ||

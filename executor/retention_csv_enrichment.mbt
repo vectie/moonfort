@@ -1,23 +1,24 @@
 ///|
 /// A left-joined CSV candidate. The local lookup is reference data, not retained
 /// execution evidence. Keep its exact bytes, candidate and context together.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionCsvEnrichment {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   lookup_fingerprint : String
-  lookup_size_bytes : Int
-  source_key : Int
-  lookup_key : Int
-  lookup_columns : Array[Int]
+  lookup_size_bytes : Int32
+  source_key : Int32
+  lookup_key : Int32
+  lookup_columns : Array[Int32]
   prefix : String
-  source_rows : Int
-  lookup_rows : Int
-  matched_rows : Int
-  unused_lookup_rows : Int
+  source_rows : Int32
+  lookup_rows : Int32
+  matched_rows : Int32
+  unused_lookup_rows : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn enriched_csv_record(cells : Array[String]) -> String {
@@ -31,11 +32,11 @@ fn enriched_csv_record(cells : Array[String]) -> String {
 fn enrich_csv_records(
   source : Array[Array[String]],
   lookup : Array[Array[String]],
-  source_key : Int,
-  lookup_key : Int,
-  lookup_columns : Array[Int],
+  source_key : Int32,
+  lookup_key : Int32,
+  lookup_columns : Array[Int32],
   prefix : String,
-) -> (String, Array[Int], Int, Int) raise {
+) -> (String, Array[Int32], Int32, Int32) raise {
   guard source_key >= 1 &&
     source_key <= source[0].length() &&
     lookup_key >= 1 &&
@@ -123,10 +124,10 @@ pub async fn enrich_retained_csv(
   path : String,
   config : ExecutorConfig,
   lookup : Bytes,
-  source_key~ : Int,
-  lookup_key~ : Int,
-  lookup_columns? : Array[Int] = [],
-  prefix? : String = "lookup_",
+  source_key~ : Int32,
+  lookup_key~ : Int32,
+  lookup_columns~ : Array[Int32] = [],
+  prefix~ : String = "lookup_",
 ) -> RetentionCsvEnrichment {
   guard lookup.length() <= 1_048_576 else { fail("CSV lookup exceeds 1 MiB") }
   let reference = parse_retained_csv(@utf8.decode(lookup))

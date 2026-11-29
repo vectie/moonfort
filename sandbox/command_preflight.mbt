@@ -1,43 +1,47 @@
 ///|
 /// Enforcement guarantees reported by a backend before a command is launched.
 /// This describes preparation only; it does not execute a host process.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxBackendReadiness {
   BackendEnforced
   BackendDegraded(String)
   BackendUnavailable(String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Structured refusal reasons are stable across local-OS and microVM adapters.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxPreparationRefusal {
   InvalidProfile(String)
   EmptyCommand(SandboxCommandKind)
   InvalidExecToolLabel(String)
-  CommandContainsNul(kind~ : SandboxCommandKind, argument_index~ : Int)
+  CommandContainsNul(kind~ : SandboxCommandKind, argument_index~ : Int32)
   CommandNotAllowed(String)
   BackendUnavailable(backend~ : SandboxBackendKind, reason~ : String)
   LocalBackendCannotClaimEnforced
   DegradedNotAllowed(backend~ : SandboxBackendKind, reason~ : String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// An opaque, policy-checked command description. Backends can inspect copies
 /// of the profile and command but cannot obtain a host process from this value.
+#derive(Debug, Eq)
 pub struct PreparedSandboxCommand {
   profile : SandboxProfile
   profile_digest : String
   command : SandboxCommand
   capability_label : String
   enforcement : SandboxEnforcement
-} derive(Debug, Eq)
+}
 
 ///|
 /// Preparation is fail-closed: callers receive either an opaque prepared value
 /// or a refusal with no executable fallback embedded in the result.
+#derive(Debug, Eq)
 pub enum SandboxPreparation {
   Prepared(PreparedSandboxCommand)
   Refused(SandboxPreparationRefusal)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SandboxBackendReadiness::label(self : SandboxBackendReadiness) -> String {

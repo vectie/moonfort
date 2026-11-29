@@ -1,5 +1,5 @@
 ///|
-fn write_varint(out : @buffer.Buffer, value : Int) -> Unit {
+fn write_varint(out : @buffer.Buffer, value : Int32) -> Unit {
   for remaining = value {
     if remaining < 0x80 {
       out.write_byte(remaining.to_byte())
@@ -11,25 +11,25 @@ fn write_varint(out : @buffer.Buffer, value : Int) -> Unit {
 }
 
 ///|
-fn write_key(out : @buffer.Buffer, field : Int, wire : Int) -> Unit {
+fn write_key(out : @buffer.Buffer, field : Int32, wire : Int32) -> Unit {
   write_varint(out, (field << 3) | wire)
 }
 
 ///|
 fn write_length_delimited(
   out : @buffer.Buffer,
-  field : Int,
+  field : Int32,
   value : Bytes,
 ) -> Unit {
   write_key(out, field, 2)
   write_varint(out, value.length())
-  out.write_bytes(value)
+  out.write_bytesview(value)
 }
 
 ///|
 fn write_string_field(
   out : @buffer.Buffer,
-  field : Int,
+  field : Int32,
   value : String,
 ) -> Unit {
   write_length_delimited(out, field, @utf8.encode(value))
@@ -58,7 +58,7 @@ pub fn encode_start_request(
 }
 
 ///|
-fn encode_send_signal_request(pid : Int, signal : Int) -> Bytes {
+fn encode_send_signal_request(pid : Int32, signal : Int32) -> Bytes {
   let selector = @buffer.Buffer()
   write_key(selector, 1, 0)
   write_varint(selector, pid)
@@ -70,23 +70,23 @@ fn encode_send_signal_request(pid : Int, signal : Int) -> Bytes {
 }
 
 ///|
-pub fn connect_envelope(flag : Int, payload : Bytes) -> Bytes {
-  let out = @buffer.Buffer(size_hint=5 + payload.length())
+pub fn connect_envelope(flag : Int32, payload : Bytes) -> Bytes {
+  let out = @buffer.Buffer(capacity=5 + payload.length())
   out.write_byte(flag.to_byte())
   let len = payload.length()
   out.write_byte((len >> 24).to_byte())
   out.write_byte((len >> 16).to_byte())
   out.write_byte((len >> 8).to_byte())
   out.write_byte(len.to_byte())
-  out.write_bytes(payload)
+  out.write_bytesview(payload)
   out.to_bytes()
 }
 
 ///|
 fn read_varint(
   data : BytesView,
-  start : Int,
-) -> (Int, Int) raise AenBackendError {
+  start : Int32,
+) -> (Int32, Int32) raise AenBackendError {
   let mut value = 0
   let mut shift = 0
   let mut index = start
@@ -105,8 +105,8 @@ fn read_varint(
 ///|
 fn read_bytes(
   data : BytesView,
-  start : Int,
-) -> (Bytes, Int) raise AenBackendError {
+  start : Int32,
+) -> (Bytes, Int32) raise AenBackendError {
   let (len, payload_start) = read_varint(data, start)
   let end = payload_start + len
   guard len >= 0 && end <= data.length() else {
@@ -118,9 +118,9 @@ fn read_bytes(
 ///|
 fn skip_field(
   data : BytesView,
-  start : Int,
-  wire : Int,
-) -> Int raise AenBackendError {
+  start : Int32,
+  wire : Int32,
+) -> Int32 raise AenBackendError {
   match wire {
     0 => read_varint(data, start).1
     1 => {
@@ -246,12 +246,12 @@ pub fn decode_start_response(
 pub struct ConnectDecoder {
   priv mut pending : Array[Byte]
   priv mut ended : Bool
-  priv max_frame_bytes : Int
+  priv max_frame_bytes : Int32
 }
 
 ///|
 pub fn ConnectDecoder::new(
-  max_frame_bytes? : Int = 1_048_576,
+  max_frame_bytes~ : Int32 = 1_048_576,
 ) -> ConnectDecoder {
   guard max_frame_bytes > 0 else {
     abort("Connect frame limit must be positive")

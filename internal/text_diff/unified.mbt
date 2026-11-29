@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 pub struct TextDiff {
   patch : String
-  added_lines : Int
-  removed_lines : Int
-} derive(Debug, Eq)
+  added_lines : Int32
+  removed_lines : Int32
+}
 
 ///|
 fn lines(text : String) -> Array[String] raise {
@@ -37,7 +38,7 @@ fn lines(text : String) -> Array[String] raise {
 }
 
 ///|
-fn range(start : Int, count : Int) -> String {
+fn range(start : Int32, count : Int32) -> String {
   if count == 1 {
     start.to_string()
   } else {
@@ -53,7 +54,7 @@ pub fn unified(
   after : String,
   old_label : String,
   new_label : String,
-  context? : Int = 3,
+  context~ : Int32 = 3,
 ) -> TextDiff raise {
   guard context >= 0 && context <= 20 else {
     fail("context must be between 0 and 20")
@@ -78,7 +79,7 @@ pub fn unified(
     }
   }
   // 0 = context, 1 = removed, 2 = added.
-  let edits : Array[(Int, String)] = []
+  let edits : Array[(Int32, String)] = []
   let mut added_lines = 0
   let mut removed_lines = 0
   for i = 0, j = 0; i < left.length() || j < right.length(); {

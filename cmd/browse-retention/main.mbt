@@ -1,5 +1,5 @@
 ///|
-extern "C" fn artifact_reader_exit(code : Int) = "exit"
+extern "C" fn artifact_reader_exit(code : Int32) = "exit"
 
 ///|
 let usage : String =
@@ -35,7 +35,7 @@ let usage : String =
   #|
 
 ///|
-async fn local_data_file(path : String, limit : Int, label : String) -> Bytes {
+async fn local_data_file(path : String, limit : Int32, label : String) -> Bytes {
   guard @fs.kind(path) is Regular else {
     fail(label + " requires a regular file")
   }
@@ -51,13 +51,13 @@ async fn local_data_file(path : String, limit : Int, label : String) -> Bytes {
     guard input.length() + bytes.length() <= limit else {
       fail(label + " exceeds byte limit")
     }
-    input.write_bytes(bytes)
+    input.write_bytesview(bytes)
   }
   input.to_bytes()
 }
 
 ///|
-async fn binding_stdin(limit : Int) -> @executor.RetentionArtifactBinding {
+async fn binding_stdin(limit : Int32) -> @executor.RetentionArtifactBinding {
   guard limit >= 4096 && limit <= 1_048_576 else {
     fail("invalid protocol byte limit")
   }
@@ -67,7 +67,7 @@ async fn binding_stdin(limit : Int) -> @executor.RetentionArtifactBinding {
     guard input.length() + bytes.length() <= limit else {
       fail("input exceeds byte limit")
     }
-    input.write_bytes(bytes)
+    input.write_bytesview(bytes)
   }
   @executor.decode_retention_artifact_binding(
     @json.parse(@utf8.decode(input.to_bytes())),
@@ -332,7 +332,7 @@ async fn run(args : Array[String]) -> Unit {
       guard options.get("--value-column") is Some(value) else {
         fail("CSV aggregation requires --value-column N")
       }
-      let group_by : Array[Int] = []
+      let group_by : Array[Int32] = []
       if options.get("--group-by") is Some(columns) {
         for part in columns.split(",") {
           group_by.push(@string.parse_int(part.to_owned()))
@@ -355,7 +355,7 @@ async fn run(args : Array[String]) -> Unit {
       guard options.contains("--where-column") == options.contains("--equals") else {
         fail("CSV summary requires --where-column and --equals together")
       }
-      let group_by : Array[Int] = []
+      let group_by : Array[Int32] = []
       for part in value.split(",") {
         group_by.push(@string.parse_int(part.to_owned()))
       }
@@ -412,7 +412,7 @@ async fn run(args : Array[String]) -> Unit {
         options.get("--lookup-key") is Some(lookup_key) else {
         fail("CSV enrichment requires --lookup, --source-key and --lookup-key")
       }
-      let lookup_columns : Array[Int] = []
+      let lookup_columns : Array[Int32] = []
       if options.get("--lookup-columns") is Some(value) {
         for part in value.split(",") {
           lookup_columns.push(@string.parse_int(part.to_owned()))
@@ -562,7 +562,7 @@ async fn run(args : Array[String]) -> Unit {
       guard options.contains("--where-column") == options.contains("--equals") else {
         fail("CSV filter requires both --where-column and --equals")
       }
-      let columns : Array[Int] = []
+      let columns : Array[Int32] = []
       if options.get("--columns") is Some(value) {
         for part in value.split(",") {
           columns.push(@string.parse_int(part.to_owned()))

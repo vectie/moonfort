@@ -1,5 +1,5 @@
 ///|
-pub let provisioner_protocol_version : Int = 2
+pub let provisioner_protocol_version : Int32 = 2
 
 ///|
 fn safe_identifier(value : String) -> Bool {

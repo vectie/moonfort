@@ -1,16 +1,18 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxBackendKind {
   LocalOs
   MicroVm
   Unavailable
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxNetworkMode {
   Deny
   AllowList
   Unrestricted
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// The minimum enforcement state an operator accepts for a run.
@@ -18,22 +20,25 @@ pub(all) enum SandboxNetworkMode {
 /// Local OS backends commonly provide useful defense in depth without being
 /// able to satisfy the complete profile. Such a run is refused unless the
 /// caller selected `AllowDegraded` explicitly.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxEnforcementRequirement {
   RequireEnforced
   AllowDegraded
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SandboxLimits {
-  wall_clock_ms : Int
-  cpu_seconds : Int
-  memory_mib : Int
-  disk_mib : Int
-  processes : Int
-  output_bytes : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  wall_clock_ms : Int32
+  cpu_seconds : Int32
+  memory_mib : Int32
+  disk_mib : Int32
+  processes : Int32
+  output_bytes : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SandboxProfile {
   run_id : String
   workspace_root : String
@@ -50,7 +55,7 @@ pub(all) struct SandboxProfile {
   executor_evidence_root : String
   /// Opaque HMAC-derived identifier beneath `executor_evidence_root`.
   live_output_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn default_limits() -> SandboxLimits {

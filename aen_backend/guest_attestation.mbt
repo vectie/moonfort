@@ -8,15 +8,15 @@ async fn[T : AenTransport] AenBackend::run_fixed_guest_json(
   executable : String,
   arguments : Array[String],
   cwd : String,
-  max_bytes? : Int = 65_536,
+  max_bytes~ : Int32 = 65_536,
 ) -> Json {
   guard max_bytes > 0 && max_bytes <= 16_777_216 else {
     raise InvalidConfiguration("fixed guest output limit is invalid")
   }
   let decoder = ConnectDecoder::new(max_frame_bytes=max_bytes + 65_536)
-  let output = @buffer.Buffer(size_hint=8_192)
-  let mut pid : Int? = None
-  let mut exit_code : Int? = None
+  let output = @buffer.Buffer(capacity=8_192)
+  let mut pid : Int32? = None
+  let mut exit_code : Int32? = None
   let mut connect_error = false
   let request = envd_start_request(
     self.api_key,
@@ -40,7 +40,7 @@ async fn[T : AenTransport] AenBackend::run_fixed_guest_json(
             connect_error = true
             return StopStream
           }
-          output.write_bytes(bytes)
+          output.write_bytesview(bytes)
         }
         Stderr(_) => {
           connect_error = true

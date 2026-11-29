@@ -13,7 +13,7 @@ pub fn backend_label(SandboxBackendKind) -> String
 
 pub fn bind_receipt_scratch_result(SandboxReceipt, ScratchDiff, Array[SandboxArtifact]) -> Result[SandboxReceipt, SandboxArtifactRefusal]
 
-pub fn contract_json() -> Json
+pub fn contract_json() -> @json.Json
 
 pub fn declare_sandbox_artifacts(ScratchInventory, Array[String]) -> Result[Array[SandboxArtifact], SandboxArtifactRefusal]
 
@@ -23,7 +23,7 @@ pub fn diff_scratch(ScratchInventory, ScratchInventory) -> ScratchDiff
 
 pub fn discard_scratch_tree(String) -> Result[Unit, SandboxStorageRefusal]
 
-pub fn exited_receipt(String, SandboxBackendKind, SandboxEnforcement, String, Int, String) -> SandboxReceipt
+pub fn exited_receipt(String, SandboxBackendKind, SandboxEnforcement, String, Int32, String) -> SandboxReceipt
 
 pub fn failed_receipt(String, SandboxBackendKind, SandboxEnforcement, String, String) -> SandboxReceipt
 
@@ -53,7 +53,7 @@ pub fn profile_is_valid(SandboxProfile) -> Bool
 
 pub fn profile_rejection(SandboxProfile) -> String
 
-pub fn read_scratch_artifact(String, ScratchEntry, Int) -> Bytes raise
+pub fn read_scratch_artifact(String, ScratchEntry, Int32) -> Bytes raise
 
 pub fn refused_receipt(String, SandboxBackendKind, String, String) -> SandboxReceipt
 
@@ -68,6 +68,7 @@ pub fn shell_compatibility_command_label() -> String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CommandOutputArtifactRef {
   artifact_id : String
   run_id : String
@@ -77,30 +78,32 @@ pub(all) struct CommandOutputArtifactRef {
   expires_at_ms : Int64
   key_id : String
   signature : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn CommandOutputArtifactRef::equal(Self, Self) -> Bool
-pub fn CommandOutputArtifactRef::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CommandOutputArtifactRef::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CommandOutputArtifactRef::not_equal(Self, Self) -> Bool
-pub fn CommandOutputArtifactRef::to_json(Self) -> Json
+pub fn CommandOutputArtifactRef::to_json(Self) -> @json.Json
 pub fn CommandOutputArtifactRef::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LocalSandboxTool {
   capability_label : String
   executable_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn LocalSandboxTool::equal(Self, Self) -> Bool
-pub fn LocalSandboxTool::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn LocalSandboxTool::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn LocalSandboxTool::not_equal(Self, Self) -> Bool
-pub fn LocalSandboxTool::to_json(Self) -> Json
+pub fn LocalSandboxTool::to_json(Self) -> @json.Json
 pub fn LocalSandboxTool::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PreparedSandboxCommand {
   profile : SandboxProfile
   profile_digest : String
   command : SandboxCommand
   capability_label : String
   enforcement : SandboxEnforcement
-} derive(Eq, @debug.Debug)
+}
 pub fn PreparedSandboxCommand::capability_label(Self) -> String
 pub fn PreparedSandboxCommand::command(Self) -> SandboxCommand
 pub fn PreparedSandboxCommand::enforcement(Self) -> SandboxEnforcement
@@ -110,107 +113,117 @@ pub fn PreparedSandboxCommand::profile(Self) -> SandboxProfile
 pub fn PreparedSandboxCommand::profile_digest(Self) -> String
 pub fn PreparedSandboxCommand::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SandboxArtifact {
   relative_path : String
   size_bytes : Int64
   fingerprint : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxArtifact::equal(Self, Self) -> Bool
-pub fn SandboxArtifact::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxArtifact::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxArtifact::not_equal(Self, Self) -> Bool
-pub fn SandboxArtifact::to_json(Self) -> Json
+pub fn SandboxArtifact::to_json(Self) -> @json.Json
 pub fn SandboxArtifact::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxArtifactRefusal {
   UnsafeArtifactPath(String)
   ArtifactNotFound(String)
   ArtifactNotRegularFile(path~ : String, kind~ : ScratchEntryKind)
   DuplicateArtifactPath(String)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxArtifactRefusal::code(Self) -> String
 pub fn SandboxArtifactRefusal::equal(Self, Self) -> Bool
-pub fn SandboxArtifactRefusal::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxArtifactRefusal::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxArtifactRefusal::not_equal(Self, Self) -> Bool
-pub fn SandboxArtifactRefusal::to_json(Self) -> Json
+pub fn SandboxArtifactRefusal::to_json(Self) -> @json.Json
 pub fn SandboxArtifactRefusal::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxBackendKind {
   LocalOs
   MicroVm
   Unavailable
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxBackendKind::equal(Self, Self) -> Bool
-pub fn SandboxBackendKind::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxBackendKind::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxBackendKind::not_equal(Self, Self) -> Bool
-pub fn SandboxBackendKind::to_json(Self) -> Json
+pub fn SandboxBackendKind::to_json(Self) -> @json.Json
 pub fn SandboxBackendKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxBackendReadiness {
   BackendEnforced
   BackendDegraded(String)
   BackendUnavailable(String)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxBackendReadiness::equal(Self, Self) -> Bool
-pub fn SandboxBackendReadiness::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxBackendReadiness::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxBackendReadiness::label(Self) -> String
 pub fn SandboxBackendReadiness::not_equal(Self, Self) -> Bool
-pub fn SandboxBackendReadiness::to_json(Self) -> Json
+pub fn SandboxBackendReadiness::to_json(Self) -> @json.Json
 pub fn SandboxBackendReadiness::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxCommand {
   Exec(tool~ : String, args~ : Array[String])
   Shell(script~ : String)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxCommand::equal(Self, Self) -> Bool
-pub fn SandboxCommand::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxCommand::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxCommand::kind(Self) -> SandboxCommandKind
 pub fn SandboxCommand::not_equal(Self, Self) -> Bool
-pub fn SandboxCommand::to_json(Self) -> Json
+pub fn SandboxCommand::to_json(Self) -> @json.Json
 pub fn SandboxCommand::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxCommandKind {
   ExecCommand
   ShellCompatibilityCommand
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxCommandKind::equal(Self, Self) -> Bool
-pub fn SandboxCommandKind::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxCommandKind::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxCommandKind::label(Self) -> String
 pub fn SandboxCommandKind::not_equal(Self, Self) -> Bool
-pub fn SandboxCommandKind::to_json(Self) -> Json
+pub fn SandboxCommandKind::to_json(Self) -> @json.Json
 pub fn SandboxCommandKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxDestinationObservation {
   DestinationAbsent
   DestinationRegular(size_bytes~ : Int64, fingerprint~ : String)
   DestinationUnavailable
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxDestinationObservation::equal(Self, Self) -> Bool
-pub fn SandboxDestinationObservation::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxDestinationObservation::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxDestinationObservation::not_equal(Self, Self) -> Bool
-pub fn SandboxDestinationObservation::to_json(Self) -> Json
+pub fn SandboxDestinationObservation::to_json(Self) -> @json.Json
 pub fn SandboxDestinationObservation::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxEnforcement {
   Enforced
   Degraded
   Refused
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxEnforcement::equal(Self, Self) -> Bool
-pub fn SandboxEnforcement::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxEnforcement::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxEnforcement::not_equal(Self, Self) -> Bool
-pub fn SandboxEnforcement::to_json(Self) -> Json
+pub fn SandboxEnforcement::to_json(Self) -> @json.Json
 pub fn SandboxEnforcement::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxEnforcementRequirement {
   RequireEnforced
   AllowDegraded
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxEnforcementRequirement::equal(Self, Self) -> Bool
-pub fn SandboxEnforcementRequirement::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxEnforcementRequirement::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxEnforcementRequirement::not_equal(Self, Self) -> Bool
-pub fn SandboxEnforcementRequirement::to_json(Self) -> Json
+pub fn SandboxEnforcementRequirement::to_json(Self) -> @json.Json
 pub fn SandboxEnforcementRequirement::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxLifecycleRefusal {
   InvalidLifecycleProfile(String)
   InvalidLifecycleTransition(operation~ : String, actual~ : SandboxLifecycleState)
@@ -219,14 +232,15 @@ pub(all) enum SandboxLifecycleRefusal {
   ReceiptNotTerminal
   StorageRefused(SandboxStorageRefusal)
   ResetDidNotRestoreBaseline(ScratchDiff)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxLifecycleRefusal::code(Self) -> String
 pub fn SandboxLifecycleRefusal::equal(Self, Self) -> Bool
-pub fn SandboxLifecycleRefusal::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxLifecycleRefusal::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxLifecycleRefusal::not_equal(Self, Self) -> Bool
-pub fn SandboxLifecycleRefusal::to_json(Self) -> Json
+pub fn SandboxLifecycleRefusal::to_json(Self) -> @json.Json
 pub fn SandboxLifecycleRefusal::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxLifecycleState {
   Created
   Starting
@@ -238,43 +252,46 @@ pub(all) enum SandboxLifecycleState {
   SnapshottingStopped
   Resetting
   Failed
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxLifecycleState::equal(Self, Self) -> Bool
-pub fn SandboxLifecycleState::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxLifecycleState::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxLifecycleState::label(Self) -> String
 pub fn SandboxLifecycleState::not_equal(Self, Self) -> Bool
-pub fn SandboxLifecycleState::to_json(Self) -> Json
+pub fn SandboxLifecycleState::to_json(Self) -> @json.Json
 pub fn SandboxLifecycleState::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SandboxLimits {
-  wall_clock_ms : Int
-  cpu_seconds : Int
-  memory_mib : Int
-  disk_mib : Int
-  processes : Int
-  output_bytes : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  wall_clock_ms : Int32
+  cpu_seconds : Int32
+  memory_mib : Int32
+  disk_mib : Int32
+  processes : Int32
+  output_bytes : Int32
+}
 pub fn SandboxLimits::equal(Self, Self) -> Bool
-pub fn SandboxLimits::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxLimits::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxLimits::not_equal(Self, Self) -> Bool
-pub fn SandboxLimits::to_json(Self) -> Json
+pub fn SandboxLimits::to_json(Self) -> @json.Json
 pub fn SandboxLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxNetworkMode {
   Deny
   AllowList
   Unrestricted
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxNetworkMode::equal(Self, Self) -> Bool
-pub fn SandboxNetworkMode::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxNetworkMode::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxNetworkMode::not_equal(Self, Self) -> Bool
-pub fn SandboxNetworkMode::to_json(Self) -> Json
+pub fn SandboxNetworkMode::to_json(Self) -> @json.Json
 pub fn SandboxNetworkMode::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub enum SandboxPreparation {
   Prepared(PreparedSandboxCommand)
   Refused(SandboxPreparationRefusal)
-} derive(Eq, @debug.Debug)
+}
 pub fn SandboxPreparation::equal(Self, Self) -> Bool
 pub fn SandboxPreparation::is_prepared(Self) -> Bool
 pub fn SandboxPreparation::not_equal(Self, Self) -> Bool
@@ -282,24 +299,26 @@ pub fn SandboxPreparation::prepared(Self) -> PreparedSandboxCommand?
 pub fn SandboxPreparation::refusal(Self) -> SandboxPreparationRefusal?
 pub fn SandboxPreparation::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxPreparationRefusal {
   InvalidProfile(String)
   EmptyCommand(SandboxCommandKind)
   InvalidExecToolLabel(String)
-  CommandContainsNul(kind~ : SandboxCommandKind, argument_index~ : Int)
+  CommandContainsNul(kind~ : SandboxCommandKind, argument_index~ : Int32)
   CommandNotAllowed(String)
   BackendUnavailable(backend~ : SandboxBackendKind, reason~ : String)
   LocalBackendCannotClaimEnforced
   DegradedNotAllowed(backend~ : SandboxBackendKind, reason~ : String)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxPreparationRefusal::code(Self) -> String
 pub fn SandboxPreparationRefusal::equal(Self, Self) -> Bool
-pub fn SandboxPreparationRefusal::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxPreparationRefusal::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxPreparationRefusal::message(Self) -> String
 pub fn SandboxPreparationRefusal::not_equal(Self, Self) -> Bool
-pub fn SandboxPreparationRefusal::to_json(Self) -> Json
+pub fn SandboxPreparationRefusal::to_json(Self) -> @json.Json
 pub fn SandboxPreparationRefusal::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SandboxProfile {
   run_id : String
   workspace_root : String
@@ -314,61 +333,66 @@ pub(all) struct SandboxProfile {
   read_only_workspace : Bool
   executor_evidence_root : String
   live_output_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxProfile::allow_degraded(Self) -> Self
 pub fn SandboxProfile::equal(Self, Self) -> Bool
-pub fn SandboxProfile::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxProfile::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxProfile::not_equal(Self, Self) -> Bool
-pub fn SandboxProfile::to_json(Self) -> Json
+pub fn SandboxProfile::to_json(Self) -> @json.Json
 pub fn SandboxProfile::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxPromotionDestinationState {
   ReviewedDestinationAbsent
   ReviewedDestinationRegular(size_bytes~ : Int64, fingerprint~ : String)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxPromotionDestinationState::equal(Self, Self) -> Bool
-pub fn SandboxPromotionDestinationState::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxPromotionDestinationState::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxPromotionDestinationState::not_equal(Self, Self) -> Bool
-pub fn SandboxPromotionDestinationState::to_json(Self) -> Json
+pub fn SandboxPromotionDestinationState::to_json(Self) -> @json.Json
 pub fn SandboxPromotionDestinationState::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SandboxPromotionItem {
   source_relative_path : String
   destination_relative_path : String
   expected_source_fingerprint : String
   size_bytes : Int64
   expected_destination_state : SandboxPromotionDestinationState
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxPromotionItem::equal(Self, Self) -> Bool
-pub fn SandboxPromotionItem::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxPromotionItem::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxPromotionItem::not_equal(Self, Self) -> Bool
-pub fn SandboxPromotionItem::to_json(Self) -> Json
+pub fn SandboxPromotionItem::to_json(Self) -> @json.Json
 pub fn SandboxPromotionItem::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxPromotionOutcome {
   AppliedDurable(SandboxPromotionResult)
   NotApplied(SandboxPromotionRefusal)
-  RecoveryRequired(destination_path~ : String, native_status~ : Int)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  RecoveryRequired(destination_path~ : String, native_status~ : Int32)
+}
 pub fn SandboxPromotionOutcome::equal(Self, Self) -> Bool
-pub fn SandboxPromotionOutcome::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxPromotionOutcome::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxPromotionOutcome::not_equal(Self, Self) -> Bool
-pub fn SandboxPromotionOutcome::to_json(Self) -> Json
+pub fn SandboxPromotionOutcome::to_json(Self) -> @json.Json
 pub fn SandboxPromotionOutcome::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct SandboxPromotionPlan {
   destination_root : String
   items : Array[SandboxPromotionItem]
-} derive(Eq, @debug.Debug)
+}
 pub fn SandboxPromotionPlan::destination_root(Self) -> String
 pub fn SandboxPromotionPlan::equal(Self, Self) -> Bool
 pub fn SandboxPromotionPlan::items(Self) -> Array[SandboxPromotionItem]
 pub fn SandboxPromotionPlan::not_equal(Self, Self) -> Bool
 pub fn SandboxPromotionPlan::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxPromotionRefusal {
   EmptyPromotionPlan
-  MultiplePromotionItems(Int)
+  MultiplePromotionItems(Int32)
   UnsafeSourcePath(String)
   UnsafeDestinationPath(String)
   SourceNotFound(String)
@@ -383,33 +407,36 @@ pub(all) enum SandboxPromotionRefusal {
   DestinationStateChanged(String)
   SourceFingerprintMismatch(String)
   DestinationIo(String)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxPromotionRefusal::code(Self) -> String
 pub fn SandboxPromotionRefusal::equal(Self, Self) -> Bool
-pub fn SandboxPromotionRefusal::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxPromotionRefusal::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxPromotionRefusal::not_equal(Self, Self) -> Bool
-pub fn SandboxPromotionRefusal::to_json(Self) -> Json
+pub fn SandboxPromotionRefusal::to_json(Self) -> @json.Json
 pub fn SandboxPromotionRefusal::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SandboxPromotionRequest {
   artifact_path : String
   destination_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxPromotionRequest::equal(Self, Self) -> Bool
-pub fn SandboxPromotionRequest::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxPromotionRequest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxPromotionRequest::not_equal(Self, Self) -> Bool
-pub fn SandboxPromotionRequest::to_json(Self) -> Json
+pub fn SandboxPromotionRequest::to_json(Self) -> @json.Json
 pub fn SandboxPromotionRequest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SandboxPromotionResult {
   promoted_paths : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxPromotionResult::equal(Self, Self) -> Bool
-pub fn SandboxPromotionResult::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxPromotionResult::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxPromotionResult::not_equal(Self, Self) -> Bool
-pub fn SandboxPromotionResult::to_json(Self) -> Json
+pub fn SandboxPromotionResult::to_json(Self) -> @json.Json
 pub fn SandboxPromotionResult::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SandboxReceipt {
   run_id : String
   approval_id : String
@@ -419,7 +446,7 @@ pub(all) struct SandboxReceipt {
   enforcement : SandboxEnforcement
   status : SandboxRunStatus
   profile_digest : String
-  exit_code : Int?
+  exit_code : Int32?
   output : String
   output_truncated : Bool
   output_artifact : CommandOutputArtifactRef?
@@ -431,23 +458,24 @@ pub(all) struct SandboxReceipt {
   denial_reason : String?
   cleanup_verified : Bool
   retention_id : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxReceipt::equal(Self, Self) -> Bool
-pub fn SandboxReceipt::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxReceipt::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxReceipt::not_equal(Self, Self) -> Bool
-pub fn SandboxReceipt::to_json(Self) -> Json
+pub fn SandboxReceipt::to_json(Self) -> @json.Json
 pub fn SandboxReceipt::to_repr(Self) -> @debug.Repr
 pub fn SandboxReceipt::with_approval_binding(Self, approval_id~ : String, approval_digest~ : String, command_digest~ : String, cleanup_verified~ : Bool, retention_id? : String) -> Self
 pub fn SandboxReceipt::with_output_artifact(Self, String, CommandOutputArtifactRef) -> Self
 
+#derive(Eq, @debug.Debug)
 pub struct SandboxRunContract {
   profile : SandboxProfile
   profile_digest : String
   state : SandboxLifecycleState
   baseline : ScratchInventory?
   latest : ScratchInventory?
-  revision : Int
-} derive(Eq, @debug.Debug)
+  revision : Int32
+}
 pub fn SandboxRunContract::baseline(Self) -> ScratchInventory?
 pub fn SandboxRunContract::begin_exec(Self, PreparedSandboxCommand) -> Result[Self, SandboxLifecycleRefusal]
 pub fn SandboxRunContract::begin_reset(Self) -> Result[Self, SandboxLifecycleRefusal]
@@ -465,15 +493,16 @@ pub fn SandboxRunContract::mark_failed(Self) -> Self
 pub fn SandboxRunContract::not_equal(Self, Self) -> Bool
 pub fn SandboxRunContract::profile(Self) -> SandboxProfile
 pub fn SandboxRunContract::profile_digest(Self) -> String
-pub fn SandboxRunContract::revision(Self) -> Int
+pub fn SandboxRunContract::revision(Self) -> Int32
 pub fn SandboxRunContract::state(Self) -> SandboxLifecycleState
 pub fn SandboxRunContract::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct SandboxRunObservation {
   run : SandboxRunContract
   snapshot : SandboxScratchSnapshot
   diff_from_baseline : ScratchDiff
-} derive(Eq, @debug.Debug)
+}
 pub fn SandboxRunObservation::diff_from_baseline(Self) -> ScratchDiff
 pub fn SandboxRunObservation::equal(Self, Self) -> Bool
 pub fn SandboxRunObservation::not_equal(Self, Self) -> Bool
@@ -481,34 +510,37 @@ pub fn SandboxRunObservation::run(Self) -> SandboxRunContract
 pub fn SandboxRunObservation::snapshot(Self) -> SandboxScratchSnapshot
 pub fn SandboxRunObservation::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxRunStatus {
   Created
   Running
   Exited
   Killed
   Failed
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxRunStatus::equal(Self, Self) -> Bool
-pub fn SandboxRunStatus::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxRunStatus::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxRunStatus::not_equal(Self, Self) -> Bool
-pub fn SandboxRunStatus::to_json(Self) -> Json
+pub fn SandboxRunStatus::to_json(Self) -> @json.Json
 pub fn SandboxRunStatus::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct SandboxScratchSnapshot {
   run_id : String
   profile_digest : String
-  revision : Int
+  revision : Int32
   inventory : ScratchInventory
-} derive(Eq, @debug.Debug)
+}
 pub fn SandboxScratchSnapshot::equal(Self, Self) -> Bool
 pub fn SandboxScratchSnapshot::inventory(Self) -> ScratchInventory
-pub fn SandboxScratchSnapshot::manifest_json(Self) -> Json
+pub fn SandboxScratchSnapshot::manifest_json(Self) -> @json.Json
 pub fn SandboxScratchSnapshot::not_equal(Self, Self) -> Bool
 pub fn SandboxScratchSnapshot::profile_digest(Self) -> String
-pub fn SandboxScratchSnapshot::revision(Self) -> Int
+pub fn SandboxScratchSnapshot::revision(Self) -> Int32
 pub fn SandboxScratchSnapshot::run_id(Self) -> String
 pub fn SandboxScratchSnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SandboxStorageRefusal {
   InvalidScratchRoot(String)
   ScratchRootNotCanonical(expected~ : String, actual~ : String)
@@ -517,79 +549,85 @@ pub(all) enum SandboxStorageRefusal {
   EntryChangedDuringInventory(String)
   DiskLimitExceeded(limit_bytes~ : Int64, observed_bytes~ : Int64)
   StorageIo(String)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SandboxStorageRefusal::code(Self) -> String
 pub fn SandboxStorageRefusal::equal(Self, Self) -> Bool
-pub fn SandboxStorageRefusal::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SandboxStorageRefusal::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SandboxStorageRefusal::not_equal(Self, Self) -> Bool
-pub fn SandboxStorageRefusal::to_json(Self) -> Json
+pub fn SandboxStorageRefusal::to_json(Self) -> @json.Json
 pub fn SandboxStorageRefusal::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum ScratchChangeKind {
   Added
   Modified
   Removed
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn ScratchChangeKind::equal(Self, Self) -> Bool
-pub fn ScratchChangeKind::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ScratchChangeKind::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ScratchChangeKind::not_equal(Self, Self) -> Bool
-pub fn ScratchChangeKind::to_json(Self) -> Json
+pub fn ScratchChangeKind::to_json(Self) -> @json.Json
 pub fn ScratchChangeKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ScratchDiff {
   entries : Array[ScratchDiffEntry]
   before_bytes : Int64
   after_bytes : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn ScratchDiff::equal(Self, Self) -> Bool
-pub fn ScratchDiff::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ScratchDiff::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ScratchDiff::not_equal(Self, Self) -> Bool
-pub fn ScratchDiff::to_json(Self) -> Json
+pub fn ScratchDiff::to_json(Self) -> @json.Json
 pub fn ScratchDiff::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ScratchDiffEntry {
   relative_path : String
   change : ScratchChangeKind
   before : ScratchEntry?
   after : ScratchEntry?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn ScratchDiffEntry::equal(Self, Self) -> Bool
-pub fn ScratchDiffEntry::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ScratchDiffEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ScratchDiffEntry::not_equal(Self, Self) -> Bool
-pub fn ScratchDiffEntry::to_json(Self) -> Json
+pub fn ScratchDiffEntry::to_json(Self) -> @json.Json
 pub fn ScratchDiffEntry::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ScratchEntry {
   relative_path : String
   kind : ScratchEntryKind
   size_bytes : Int64
   fingerprint : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn ScratchEntry::equal(Self, Self) -> Bool
-pub fn ScratchEntry::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ScratchEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ScratchEntry::not_equal(Self, Self) -> Bool
-pub fn ScratchEntry::to_json(Self) -> Json
+pub fn ScratchEntry::to_json(Self) -> @json.Json
 pub fn ScratchEntry::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum ScratchEntryKind {
   RegularFile
   DirectoryEntry
   SymbolicLink
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn ScratchEntryKind::equal(Self, Self) -> Bool
-pub fn ScratchEntryKind::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ScratchEntryKind::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ScratchEntryKind::not_equal(Self, Self) -> Bool
-pub fn ScratchEntryKind::to_json(Self) -> Json
+pub fn ScratchEntryKind::to_json(Self) -> @json.Json
 pub fn ScratchEntryKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ScratchInventory {
   entries : Array[ScratchEntry]
   total_bytes : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn ScratchInventory::equal(Self, Self) -> Bool
-pub fn ScratchInventory::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ScratchInventory::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ScratchInventory::not_equal(Self, Self) -> Bool
-pub fn ScratchInventory::to_json(Self) -> Json
+pub fn ScratchInventory::to_json(Self) -> @json.Json
 pub fn ScratchInventory::to_repr(Self) -> @debug.Repr
 
 // Type aliases

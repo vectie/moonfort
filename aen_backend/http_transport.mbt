@@ -59,8 +59,16 @@ pub fn AenHttpTransport::new(
 }
 
 ///|
-fn request_headers(headers : Array[AenHeader]) -> Map[String, String] {
-  Map::from_array([ for header in headers => (header.name, header.value) ])
+fn request_headers(
+  headers : Array[AenHeader],
+) -> Map[@http.CaseInsensitiveString, String] {
+  Map::from_array(
+    [
+      for header in headers => {
+        (CaseInsensitiveString(header.name), header.value)
+      }
+    ],
+  )
 }
 
 ///|
@@ -103,17 +111,17 @@ async fn AenHttpTransport::open(
 }
 
 ///|
-async fn read_capped(client : @http.Client, cap : Int) -> Bytes {
+async fn read_capped(client : @http.Client, cap : Int32) -> Bytes {
   guard cap > 0 else {
     raise InvalidConfiguration("response byte limit must be positive")
   }
-  let out = @buffer.Buffer(size_hint=cap.min(8_192))
+  let out = @buffer.Buffer(capacity=cap.min(8_192))
   while client.read_some(max_len=(cap - out.length() + 1).min(8_192))
         is Some(chunk) {
     guard out.length() + chunk.length() <= cap else {
       raise TransportFailure("AgentENV response exceeded the byte limit")
     }
-    out.write_bytes(chunk)
+    out.write_bytesview(chunk)
   }
   out.to_bytes()
 }

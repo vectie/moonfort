@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn connect_envelope(Int, Bytes) -> Bytes
+pub fn connect_envelope(Int32, Bytes) -> Bytes
 
 pub fn decode_start_response(Bytes) -> AenExecEvent? raise AenBackendError
 
@@ -17,19 +17,21 @@ pub fn encode_start_request(String, Array[String], String) -> Bytes
 pub async fn execute_aen_sandbox(@sandbox.SandboxProfile, @sandbox.SandboxCommand, AenExecutionConfig, working_directory? : String) -> @sandbox.SandboxReceipt
 
 // Errors
+#derive(@debug.Debug, @json.ToJson)
 pub(all) suberror AenBackendError {
   InvalidConfiguration(String)
   TransportFailure(String)
   ProtocolFailure(String)
-} derive(ToJson, @debug.Debug)
-pub fn AenBackendError::to_json(Self) -> Json
+}
+pub fn AenBackendError::to_json(Self) -> @json.Json
 pub fn AenBackendError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct AenArtifactResult {
   artifact_id : String?
   receipt : @sandbox.SandboxReceipt
-} derive(@debug.Debug)
+}
 pub fn AenArtifactResult::to_repr(Self) -> @debug.Repr
 
 pub struct AenBackend[T] {
@@ -37,7 +39,7 @@ pub struct AenBackend[T] {
 }
 pub async fn[T : AenTransport] AenBackend::discard(Self[T]) -> Bool
 pub async fn[T : AenTransport] AenBackend::exec(Self[T], @sandbox.PreparedSandboxCommand, working_directory? : String) -> @sandbox.SandboxReceipt
-pub async fn[T : AenTransport] AenBackend::fork(Self[T], Int) -> AenForkResult
+pub async fn[T : AenTransport] AenBackend::fork(Self[T], Int32) -> AenForkResult
 pub async fn[T : AenTransport] AenBackend::pause(Self[T]) -> @sandbox.SandboxReceipt
 pub async fn[T : AenTransport] AenBackend::reset(Self[T]) -> @sandbox.SandboxReceipt
 pub async fn[T : AenTransport] AenBackend::resume_sandbox(Self[T]) -> @sandbox.SandboxReceipt
@@ -47,23 +49,25 @@ pub async fn[T : AenTransport] AenBackend::start(Self[T]) -> @sandbox.SandboxRec
 pub fn[T] AenBackend::state(Self[T]) -> AenLifecycleState
 pub async fn[T : AenTransport] AenBackend::stop(Self[T]) -> @sandbox.SandboxReceipt
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AenExecEvent {
-  ProcessStarted(Int)
+  ProcessStarted(Int32)
   Stdout(Bytes)
   Stderr(Bytes)
-  ProcessExited(Int, String)
+  ProcessExited(Int32, String)
   ConnectEnded(String?)
-} derive(Eq, @debug.Debug)
+}
 pub fn AenExecEvent::equal(Self, Self) -> Bool
 pub fn AenExecEvent::not_equal(Self, Self) -> Bool
 pub fn AenExecEvent::to_repr(Self) -> @debug.Repr
 
+#derive(Eq)
 pub(all) struct AenExecutionConfig {
   base_url : String
   api_key : String
   executor_image_ref : String
-  expected_vcpu_count : Int
-  expected_root_disk_mib : Int
+  expected_vcpu_count : Int32
+  expected_root_disk_mib : Int32
   provisioner_url : String
   provisioner_api_key : String
   provisioner_receipt_key : String
@@ -80,29 +84,32 @@ pub(all) struct AenExecutionConfig {
   guest_supervisor_digest : String
   tool_registry_digest : String
   guest_tools : Map[String, String]
-} derive(Eq)
+}
 pub fn AenExecutionConfig::equal(Self, Self) -> Bool
 pub fn AenExecutionConfig::not_equal(Self, Self) -> Bool
 
+#derive(@debug.Debug)
 pub(all) struct AenForkResult {
   sandbox_ids : Array[String]
   receipt : @sandbox.SandboxReceipt
-} derive(@debug.Debug)
+}
 pub fn AenForkResult::to_repr(Self) -> @debug.Repr
 
+#derive(Eq)
 pub(all) struct AenHeader {
   name : String
   value : String
-} derive(Eq)
+}
 pub fn AenHeader::equal(Self, Self) -> Bool
 pub fn AenHeader::not_equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AenHttpMethod {
   Get
   Post
   Put
   Delete
-} derive(Eq, @debug.Debug)
+}
 pub fn AenHttpMethod::equal(Self, Self) -> Bool
 pub fn AenHttpMethod::not_equal(Self, Self) -> Bool
 pub fn AenHttpMethod::to_repr(Self) -> @debug.Repr
@@ -115,13 +122,14 @@ pub async fn AenHttpTransport::request(Self, AenRequest) -> AenResponse
 pub async fn AenHttpTransport::stream(Self, AenRequest, consume~ : (Bytes) -> AenStreamControl) -> Unit
 pub impl AenTransport for AenHttpTransport
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AenLifecycleState {
   Created
   Running
   Paused
   Stopped
   Refused
-} derive(Eq, @debug.Debug)
+}
 pub fn AenLifecycleState::equal(Self, Self) -> Bool
 pub fn AenLifecycleState::not_equal(Self, Self) -> Bool
 pub fn AenLifecycleState::to_repr(Self) -> @debug.Repr
@@ -131,48 +139,50 @@ pub(all) struct AenRequest {
   path : String
   headers : Array[AenHeader]
   body : AenRequestBody
-  timeout_ms : Int
-  response_bytes : Int
+  timeout_ms : Int32
+  response_bytes : Int32
 }
 
 pub(all) enum AenRequestBody {
   EmptyBody
-  JsonBody(Json)
+  JsonBody(@json.Json)
   ProtobufBody(Bytes)
   ConnectBody(Bytes)
 }
 
 pub(all) struct AenResponse {
-  status : Int
+  status : Int32
   body : Bytes
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AenStreamControl {
   ContinueStream
   StopStream
-} derive(Eq, @debug.Debug)
+}
 pub fn AenStreamControl::equal(Self, Self) -> Bool
 pub fn AenStreamControl::not_equal(Self, Self) -> Bool
 pub fn AenStreamControl::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AenWorkspaceLease {
-  protocol_version : Int
+  protocol_version : Int32
   lease_id : String
   run_id : String
   workspace_id : String
   profile_digest : String
   workspace_digest : String
   image_ref : String
-  entry_count : Int
+  entry_count : Int32
   total_bytes : Int64
   staging_cleanup_verified : Bool
   receipt_key_id : String
   receipt_mac : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn AenWorkspaceLease::equal(Self, Self) -> Bool
-pub fn AenWorkspaceLease::from_json(Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn AenWorkspaceLease::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn AenWorkspaceLease::not_equal(Self, Self) -> Bool
-pub fn AenWorkspaceLease::to_json(Self) -> Json
+pub fn AenWorkspaceLease::to_json(Self) -> @json.Json
 pub fn AenWorkspaceLease::to_repr(Self) -> @debug.Repr
 
 pub struct ConnectDecoder {
@@ -180,7 +190,7 @@ pub struct ConnectDecoder {
 }
 pub fn ConnectDecoder::ended(Self) -> Bool
 pub fn ConnectDecoder::feed(Self, Bytes) -> Array[AenExecEvent] raise AenBackendError
-pub fn ConnectDecoder::new(max_frame_bytes? : Int) -> Self
+pub fn ConnectDecoder::new(max_frame_bytes? : Int32) -> Self
 
 // Type aliases
 

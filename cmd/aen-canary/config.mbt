@@ -1,5 +1,5 @@
 ///|
-const MaxCanaryConfigBytes : Int = 262_144
+const MaxCanaryConfigBytes : Int32 = 262_144
 
 ///|
 fn canonical_absolute_path(path : String) -> Bool {
@@ -162,7 +162,7 @@ async fn load_canary_config(path : String) -> CanaryConfig {
   guard size >= 0L && size <= MaxCanaryConfigBytes.to_int64() else {
     fail("canary configuration exceeds its byte bound")
   }
-  let output = @buffer.Buffer(size_hint=size.to_int().min(8_192))
+  let output = @buffer.Buffer(capacity=size.to_int().min(8_192))
   for ;; {
     guard file.read_some(
         max_len=(MaxCanaryConfigBytes - output.length() + 1).min(8_192),
@@ -173,7 +173,7 @@ async fn load_canary_config(path : String) -> CanaryConfig {
     guard output.length() + chunk.length() <= MaxCanaryConfigBytes else {
       fail("canary configuration exceeds its byte bound")
     }
-    output.write_bytes(chunk)
+    output.write_bytesview(chunk)
   }
   guard file.size() == size &&
     @fs.kind(path, follow_symlink=false) is Regular &&

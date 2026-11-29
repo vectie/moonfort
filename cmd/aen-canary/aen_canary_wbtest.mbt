@@ -181,10 +181,10 @@ test "limit and symlink assertions require exact trusted outcomes" {
 
 ///|
 fn test_receipt(
-  status? : @sandbox.SandboxRunStatus = Exited,
-  exit_code? : Int? = Some(0),
-  output? : String = "",
-  output_truncated? : Bool = false,
+  status~ : @sandbox.SandboxRunStatus = Exited,
+  exit_code~ : Int32? = Some(0),
+  output~ : String = "",
+  output_truncated~ : Bool = false,
   limit_reason? : String,
 ) -> @sandbox.SandboxReceipt {
   {

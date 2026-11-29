@@ -1,19 +1,21 @@
 ///|
 /// The exact signed reference and receipt bindings are required for every read.
 /// Offsets and limits count bytes, not Unicode characters.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CommandOutputReadRequest {
-  protocol_version : Int
+  protocol_version : Int32
   reference : @sandbox.CommandOutputArtifactRef
   run_id : String
   approval_digest : String
   command_digest : String
   offset : Int64
-  max_bytes : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  max_bytes : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct CommandOutputReadResponse {
-  protocol_version : Int
+  protocol_version : Int32
   reference : @sandbox.CommandOutputArtifactRef?
   offset : Int64
   next_offset : Int64
@@ -21,7 +23,7 @@ pub(all) struct CommandOutputReadResponse {
   eof : Bool
   status : String
   error : ExecutorProtocolError?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn command_output_read_error(

@@ -1,29 +1,32 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ScratchChangeKind {
   Added
   Modified
   Removed
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// `before` and `after` retain entry kinds, so symlink additions, changes, and
 /// removals remain explicit rather than being mistaken for target files.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ScratchDiffEntry {
   relative_path : String
   change : ScratchChangeKind
   before : ScratchEntry?
   after : ScratchEntry?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ScratchDiff {
   entries : Array[ScratchDiffEntry]
   before_bytes : Int64
   after_bytes : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
-fn compare_relative_paths(left : String, right : String) -> Int {
+fn compare_relative_paths(left : String, right : String) -> Int32 {
   let shared = left.length().min(right.length())
   for index in 0..<shared {
     if left[index] < right[index] {

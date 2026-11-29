@@ -3,14 +3,14 @@ struct FakeTransport {
   responses : Array[AenResponse]
   stream_chunks : Array[Bytes]
   requests : Array[AenRequest]
-  mut response_index : Int
-  mut stream_index : Int
+  mut response_index : Int32
+  mut stream_index : Int32
 }
 
 ///|
 fn FakeTransport::new(
   responses : Array[AenResponse],
-  stream_chunks? : Array[Bytes] = [],
+  stream_chunks~ : Array[Bytes] = [],
 ) -> FakeTransport {
   {
     responses,
@@ -60,7 +60,7 @@ struct CancellationTransport {
 struct ExportTransport {
   sequences : Array[Array[Bytes]]
   requests : Array[AenRequest]
-  mut index : Int
+  mut index : Int32
 }
 
 ///|
@@ -110,7 +110,7 @@ impl AenTransport for CancellationTransport with fn stream(
 }
 
 ///|
-fn test_profile(output_bytes? : Int = 256) -> @sandbox.SandboxProfile {
+fn test_profile(output_bytes~ : Int32 = 256) -> @sandbox.SandboxProfile {
   {
     run_id: "run-aen-1",
     workspace_root: "/canonical/book",
@@ -177,7 +177,7 @@ fn export_backend(
 }
 
 ///|
-fn json_response(status : Int, value : Json) -> AenResponse {
+fn json_response(status : Int32, value : Json) -> AenResponse {
   { status, body: @utf8.encode(value.stringify()), }
 }
 
@@ -246,7 +246,7 @@ fn echoed_detail(profile : @sandbox.SandboxProfile) -> Json {
 }
 
 ///|
-fn start_response_event(field : Int, body : Bytes) -> Bytes {
+fn start_response_event(field : Int32, body : Bytes) -> Bytes {
   let process_event = @buffer.Buffer()
   write_length_delimited(process_event, field, body)
   let response = @buffer.Buffer()
@@ -255,7 +255,7 @@ fn start_response_event(field : Int, body : Bytes) -> Bytes {
 }
 
 ///|
-fn process_started(pid : Int) -> Bytes {
+fn process_started(pid : Int32) -> Bytes {
   let body = @buffer.Buffer()
   write_key(body, 1, 0)
   write_varint(body, pid)
@@ -270,7 +270,7 @@ fn stdout_event(bytes : Bytes) -> Bytes {
 }
 
 ///|
-fn process_exited(code : Int) -> Bytes {
+fn process_exited(code : Int32) -> Bytes {
   let body = @buffer.Buffer()
   write_key(body, 1, 0)
   write_varint(body, (code << 1) ^ (code >> 31))
@@ -281,7 +281,7 @@ fn process_exited(code : Int) -> Bytes {
 }
 
 ///|
-fn exec_stream(output : Bytes, code : Int) -> Array[Bytes] {
+fn exec_stream(output : Bytes, code : Int32) -> Array[Bytes] {
   [
     connect_envelope(0, process_started(42)),
     connect_envelope(0, stdout_event(output)),
@@ -1139,7 +1139,7 @@ async test "cancellation during post-create attestation waits for VM deletion" {
     assert_true(transport.requests.length() >= 2)
     task.cancel()
     try ignore(task.wait()) catch {
-      error => assert_true(@async.is_cancellation_error(error))
+      error => assert_true(error is @async.WaitedTaskAlreadyCancelled)
     } noraise {
       _ => fail("cancelled AEN start unexpectedly completed")
     }

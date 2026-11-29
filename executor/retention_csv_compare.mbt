@@ -1,42 +1,44 @@
 ///|
 /// One exact-key row change. Row numbers count data records, not physical lines.
 /// Missing rows are None, distinct from a present row containing empty cells.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionCsvChange {
   key : Array[String]
   change : String
-  before_row : Int?
-  after_row : Int?
+  before_row : Int32?
+  after_row : Int32?
   before : Array[String]?
   after : Array[String]?
-  changed_columns : Array[Int]
-} derive(Debug, Eq, ToJson, FromJson)
+  changed_columns : Array[Int32]
+}
 
 ///|
 /// A complete read-only comparison of two verified retained CSV artifacts.
 /// Row ordering is ignored; columns must have identical ordered headers.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionCsvComparison {
   baseline : RetentionArtifactBinding
   candidate : RetentionArtifactBinding
   before_file : @sandbox.ScratchEntry
   after_file : @sandbox.ScratchEntry
-  key_columns : Array[Int]
+  key_columns : Array[Int32]
   headers : Array[String]
-  baseline_rows : Int
-  candidate_rows : Int
-  added : Int
-  removed : Int
-  changed : Int
-  unchanged : Int
+  baseline_rows : Int32
+  candidate_rows : Int32
+  added : Int32
+  removed : Int32
+  changed : Int32
+  unchanged : Int32
   entries : Array[RetentionCsvChange]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn retained_csv_key_index(
   records : Array[Array[String]],
-  columns : Array[Int],
+  columns : Array[Int32],
   side : String,
-) -> Map[String, Int] raise {
-  let index : Map[String, Int] = Map([])
+) -> Map[String, Int32] raise {
+  let index : Map[String, Int32] = Map([])
   for row in 1..<records.length() {
     let key = columns.map(column => records[row][column - 1])
     for position, value in key {
@@ -63,8 +65,8 @@ fn retained_csv_key_index(
 fn compare_retained_csv_records(
   left : Array[Array[String]],
   right : Array[Array[String]],
-  columns : Array[Int],
-) -> (Array[RetentionCsvChange], Int, Int, Int, Int) raise {
+  columns : Array[Int32],
+) -> (Array[RetentionCsvChange], Int32, Int32, Int32, Int32) raise {
   guard left[0] == right[0] else {
     fail(
       "CSV headers must match exactly in order; compare schema changes separately",
@@ -108,7 +110,7 @@ fn compare_retained_csv_records(
     let after_row = new.get(identity)
     let before = before_row.map(row => left[row])
     let after = after_row.map(row => right[row])
-    let changed_columns : Array[Int] = []
+    let changed_columns : Array[Int32] = []
     let change = match (before, after) {
       (Some(a), Some(b)) => {
         for column in 1..<=left[0].length() {
@@ -163,7 +165,7 @@ pub async fn compare_retained_csv(
   candidate : RetentionArtifactBinding,
   path : String,
   config : ExecutorConfig,
-  key_columns~ : Array[Int],
+  key_columns~ : Array[Int32],
 ) -> RetentionCsvComparison {
   let left_record = bound_artifact_record(baseline, config)
   let right_record = bound_artifact_record(candidate, config)

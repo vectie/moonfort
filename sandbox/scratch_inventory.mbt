@@ -1,29 +1,33 @@
 ///|
 /// Entry kinds are obtained with `follow_symlink=false`. Symbolic links are
 /// recorded as links and are never traversed or opened by inventorying.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ScratchEntryKind {
   RegularFile
   DirectoryEntry
   SymbolicLink
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// All paths in an inventory are normalized paths relative to the scratch
 /// root. Host scratch paths never appear in snapshots, diffs, or artifacts.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ScratchEntry {
   relative_path : String
   kind : ScratchEntryKind
   size_bytes : Int64
   fingerprint : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ScratchInventory {
   entries : Array[ScratchEntry]
   total_bytes : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SandboxStorageRefusal {
   InvalidScratchRoot(String)
   ScratchRootNotCanonical(expected~ : String, actual~ : String)
@@ -32,7 +36,7 @@ pub(all) enum SandboxStorageRefusal {
   EntryChangedDuringInventory(String)
   DiskLimitExceeded(limit_bytes~ : Int64, observed_bytes~ : Int64)
   StorageIo(String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv suberror ScratchScanFailure {

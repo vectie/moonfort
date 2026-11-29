@@ -1,26 +1,28 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionComparisonEntry {
   path : String
   change : String
   before : @sandbox.ScratchEntry?
   after : @sandbox.ScratchEntry?
   byte_delta : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionComparison {
   baseline : RetentionArtifactBinding
   candidate : RetentionArtifactBinding
-  added : Int
-  removed : Int
-  changed : Int
-  unchanged : Int
+  added : Int32
+  removed : Int32
+  changed : Int32
+  unchanged : Int32
   byte_delta : Int64
-  matched : Int
+  matched : Int32
   entries : Array[RetentionComparisonEntry]
   next_after : String
   has_more : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Compare saved manifests, not live scratch bytes. This neither approves nor
@@ -29,10 +31,10 @@ pub async fn compare_retained_artifacts(
   baseline : RetentionArtifactBinding,
   candidate : RetentionArtifactBinding,
   config : ExecutorConfig,
-  prefix? : String = "",
-  after? : String = "",
-  include_unchanged? : Bool = false,
-  limit? : Int = 50,
+  prefix~ : String = "",
+  after~ : String = "",
+  include_unchanged~ : Bool = false,
+  limit~ : Int32 = 50,
 ) -> RetentionComparison {
   guard limit > 0 &&
     limit <= 200 &&

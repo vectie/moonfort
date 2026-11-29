@@ -1,6 +1,6 @@
 ///|
 #borrow(path)
-extern "c" fn test_make_fifo_native(path : Bytes, path_len : Int) -> Bool = "moonfort_aen_provisioner_test_make_fifo"
+extern "c" fn test_make_fifo_native(path : Bytes, path_len : Int32) -> Bool = "moonfort_aen_provisioner_test_make_fifo"
 
 ///|
 fn test_make_fifo(path : String) -> Bool {
@@ -28,8 +28,8 @@ fn test_config(
   staging : String,
   artifacts : String,
   leases : String,
-  max_bytes? : Int64 = 1_048_576L,
-  max_entries? : Int = 64,
+  max_bytes~ : Int64 = 1_048_576L,
+  max_entries~ : Int32 = 64,
 ) -> ProvisionerConfig {
   {
     bind_address: "127.0.0.1:8787",
@@ -60,9 +60,9 @@ fn test_config(
 
 ///|
 fn request_body(
-  max_bytes? : Int64 = 1_048_576L,
-  workspace_id? : String = "workspace-main",
-  reject_symlinks? : Bool = true,
+  max_bytes~ : Int64 = 1_048_576L,
+  workspace_id~ : String = "workspace-main",
+  reject_symlinks~ : Bool = true,
 ) -> String {
   Json::object({
     "protocolVersion": 2,

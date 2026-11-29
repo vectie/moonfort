@@ -1,9 +1,10 @@
 ///|
 /// A trusted binding from a capability label to an absolute executable.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LocalSandboxTool {
   capability_label : String
   executable_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 const SandboxExecPath : String = "/usr/bin/sandbox-exec"
@@ -135,7 +136,7 @@ async fn probe_process_exit(
   executable : String,
   args : Array[String],
   cwd : String,
-) -> Int? {
+) -> Int32? {
   let (exit_code, _) = @process.collect_output_merged(
     executable,
     args,
@@ -155,7 +156,7 @@ pub async fn run_local_sandbox(
   profile : SandboxProfile,
   command : SandboxCommand,
   tools : Array[LocalSandboxTool],
-  working_directory? : String = "",
+  working_directory~ : String = "",
 ) -> SandboxReceipt {
   // The native supervisor is intentionally single-flight. Serialize the
   // behavioral probe, snapshot, launch, and inventory as one operation so a

@@ -3,12 +3,13 @@
 /// must populate this from executor-owned configuration, never from an
 /// untrusted execution request. The type intentionally has no debug or JSON
 /// serialization implementation so API keys are not accidentally reflected.
+#derive(Eq)
 pub(all) struct AenExecutionConfig {
   base_url : String
   api_key : String
   executor_image_ref : String
-  expected_vcpu_count : Int
-  expected_root_disk_mib : Int
+  expected_vcpu_count : Int32
+  expected_root_disk_mib : Int32
   provisioner_url : String
   provisioner_api_key : String
   provisioner_receipt_key : String
@@ -25,7 +26,7 @@ pub(all) struct AenExecutionConfig {
   guest_supervisor_digest : String
   tool_registry_digest : String
   guest_tools : Map[String, String]
-} derive(Eq)
+}
 
 ///|
 fn with_lease_cleanup_handle(
@@ -71,7 +72,7 @@ pub async fn execute_aen_sandbox(
   profile : @sandbox.SandboxProfile,
   command : @sandbox.SandboxCommand,
   config : AenExecutionConfig,
-  working_directory? : String = "",
+  working_directory~ : String = "",
 ) -> @sandbox.SandboxReceipt {
   let digest = @sandbox.profile_digest(profile)
   let provisioner = AenHttpTransport::new(config.provisioner_url) catch {

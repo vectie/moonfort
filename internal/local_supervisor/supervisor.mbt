@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Limits {
   wall_clock_ms : Int64
   cpu_seconds : Int64
@@ -7,9 +8,10 @@ pub(all) struct Limits {
   open_files : Int64
   processes : Int64
   aggregate_disk_bytes : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Request {
   argv : Array[String]
   cwd : String
@@ -18,41 +20,43 @@ pub(all) struct Request {
   disk_root : String
   output_bytes : Int64
   limits : Limits
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Result {
   kind : String
-  exit_code : Int?
-  signal : Int?
+  exit_code : Int32?
+  signal : Int32?
   limit : String?
   setup_stage : String?
-  os_errno : Int?
+  os_errno : Int32?
   elapsed_ms : Int64
-  applied_limits : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  applied_limits : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) suberror SupervisorError {
   InvalidRequest(String)
   NativeProtocol(String)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 #borrow(argv_blob, env_blob, cwd, output_path, disk_root)
 extern "c" fn run_native(
   argv_blob : Bytes,
-  argv_blob_len : Int,
-  argc : Int,
+  argv_blob_len : Int32,
+  argc : Int32,
   env_blob : Bytes,
-  env_blob_len : Int,
-  envc : Int,
+  env_blob_len : Int32,
+  envc : Int32,
   cwd : Bytes,
-  cwd_len : Int,
+  cwd_len : Int32,
   output_path : Bytes,
-  output_path_len : Int,
+  output_path_len : Int32,
   disk_root : Bytes,
-  disk_root_len : Int,
+  disk_root_len : Int32,
   output_bytes : Int64,
   wall_clock_ms : Int64,
   cpu_seconds : Int64,

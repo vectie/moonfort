@@ -1,34 +1,35 @@
 ///|
 /// A complete frequency summary derived from one verified retained CSV.
 /// Group keys keep exact strings. This is a candidate, not a new receipt.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionCsvSummary {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  group_by : Array[Int]
-  where_column : Int
+  group_by : Array[Int32]
+  where_column : Int32
   equals : String
-  source_rows : Int
-  matching_rows : Int
-  group_count : Int
+  source_rows : Int32
+  matching_rows : Int32
+  group_count : Int32
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 priv struct RetainedCsvGroup {
   cells : Array[String]
-  mut count : Int
-  first_row : Int
+  mut count : Int32
+  first_row : Int32
 }
 
 ///|
 fn summarize_csv_records(
   records : Array[Array[String]],
-  group_by : Array[Int],
-  where_column : Int,
+  group_by : Array[Int32],
+  where_column : Int32,
   equals : String,
-) -> (String, Int, Int) raise {
+) -> (String, Int32, Int32) raise {
   guard !group_by.is_empty() && group_by.length() <= 62 else {
     fail("CSV summary requires 1..62 group columns")
   }
@@ -47,7 +48,7 @@ fn summarize_csv_records(
     fail("invalid CSV summary filter")
   }
   let groups : Array[RetainedCsvGroup] = []
-  let index : Map[String, Int] = Map([])
+  let index : Map[String, Int32] = Map([])
   let mut matching_rows = 0
   for row in 1..<records.length() {
     let cells = records[row]
@@ -102,9 +103,9 @@ pub async fn summarize_retained_csv(
   binding : RetentionArtifactBinding,
   path : String,
   config : ExecutorConfig,
-  group_by~ : Array[Int],
-  where_column? : Int = 0,
-  equals? : String = "",
+  group_by~ : Array[Int32],
+  where_column~ : Int32 = 0,
+  equals~ : String = "",
 ) -> RetentionCsvSummary {
   let record = bound_artifact_record(binding, config)
   guard record.reviewable_files

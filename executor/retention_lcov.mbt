@@ -1,20 +1,21 @@
 ///|
 /// Receipt-bound line coverage; repeated source/test records are not merged.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionLcovTable {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
-  record_count : Int
-  line_count : Int
-  covered_count : Int
-  row_count : Int
+  record_count : Int32
+  line_count : Int32
+  covered_count : Int32
+  row_count : Int32
   uncovered_only : Bool
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
-fn lcov_number(value : String) -> Int raise {
+fn lcov_number(value : String) -> Int32 raise {
   guard !value.is_empty() else { fail("LCOV expected decimal integer") }
   for c in value {
     guard c >= '0' && c <= '9' else { fail("LCOV expected decimal integer") }
@@ -26,7 +27,7 @@ fn lcov_number(value : String) -> Int raise {
 fn retained_lcov_csv(
   text : String,
   uncovered_only : Bool,
-) -> (String, Int, Int, Int, Int) raise {
+) -> (String, Int32, Int32, Int32, Int32) raise {
   guard @utf8.encode(text).length() <= 1048576 else {
     fail("LCOV exceeds 1 MiB")
   }
@@ -51,9 +52,9 @@ fn retained_lcov_csv(
   let mut rows = 0
   let mut record_lines = 0
   let mut record_covered = 0
-  let mut found : Int? = None
-  let mut hit : Int? = None
-  let seen : Map[Int, Bool] = Map([])
+  let mut found : Int32? = None
+  let mut hit : Int32? = None
+  let seen : Map[Int32, Bool] = Map([])
   let lines = text.split("\n").to_array()
   for index, raw in lines {
     let line = raw.to_owned().trim_end(chars="\r").to_owned()
@@ -158,7 +159,7 @@ pub async fn tabulate_retained_lcov(
   binding : RetentionArtifactBinding,
   path : String,
   config : ExecutorConfig,
-  uncovered_only? : Bool = false,
+  uncovered_only~ : Bool = false,
 ) -> RetentionLcovTable {
   let record = bound_artifact_record(binding, config)
   guard record.reviewable_files

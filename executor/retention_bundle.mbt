@@ -1,16 +1,17 @@
 ///|
 /// Portable review package metadata. Artifact paths are relative to artifacts/.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionBundleManifest {
-  format_version : Int
+  format_version : Int32
   purpose : String
   binding : RetentionArtifactBinding
   expires_at_ms : Int64
   files : Array[@sandbox.ScratchEntry]
   total_bytes : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
-fn bundle_crc32(bytes : Bytes) -> UInt {
+fn bundle_crc32(bytes : Bytes) -> UInt32 {
   let mut crc = 0xffffffffU
   for byte in bytes {
     crc = crc ^ byte.to_uint()
@@ -40,8 +41,8 @@ fn bundle_zip(entries : Array[(String, Bytes)]) -> Bytes {
     output.write_int_le(bytes.length())
     output.write_uint16_le(name.length().to_uint16())
     output.write_uint16_le(0)
-    output.write_bytes(name)
-    output.write_bytes(bytes)
+    output.write_bytesview(name)
+    output.write_bytesview(bytes)
     central.write_uint_le(0x02014b50U)
     for word in [0x0314, 20, 0x0800, 0, 0, 33] {
       central.write_uint16_le(word.to_uint16())
@@ -55,10 +56,10 @@ fn bundle_zip(entries : Array[(String, Bytes)]) -> Bytes {
     }
     central.write_int_le(0)
     central.write_int_le(offset)
-    central.write_bytes(name)
+    central.write_bytesview(name)
   }
   let central_offset = output.length()
-  output.write_bytes(central.to_bytes())
+  output.write_bytesview(central.to_bytes())
   output.write_uint_le(0x06054b50U)
   output.write_uint16_le(0)
   output.write_uint16_le(0)

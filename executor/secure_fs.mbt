@@ -2,25 +2,25 @@
 #borrow(path)
 extern "c" fn secure_path_native(
   path : Bytes,
-  length : Int,
-  policy : Int,
+  length : Int32,
+  policy : Int32,
 ) -> Bool = "moonfort_secure_path"
 
 ///|
 #borrow(path)
-extern "c" fn sync_directory_native(path : Bytes, length : Int) -> Int = "moonfort_sync_directory"
+extern "c" fn sync_directory_native(path : Bytes, length : Int32) -> Int32 = "moonfort_sync_directory"
 
 ///|
 #borrow(path, identity)
 extern "c" fn directory_identity_native(
   path : Bytes,
-  length : Int,
+  length : Int32,
   identity : Bytes,
-  identity_length : Int,
-) -> Int = "moonfort_directory_identity"
+  identity_length : Int32,
+) -> Int32 = "moonfort_directory_identity"
 
 ///|
-fn secure_path(path : String, policy : Int) -> Bool {
+fn secure_path(path : String, policy : Int32) -> Bool {
   let encoded = @utf8.encode(path)
   secure_path_native(encoded, encoded.length(), policy)
 }

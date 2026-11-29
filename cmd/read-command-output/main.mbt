@@ -1,20 +1,20 @@
 ///|
 // Runtime uncaught-error diagnostics can use stdout. Export failures must keep
 // that byte channel empty, so exit explicitly after the stderr write completes.
-extern "C" fn command_output_exit(code : Int) = "exit"
+extern "C" fn command_output_exit(code : Int32) = "exit"
 
 ///|
-async fn read_command_output_stdin(limit : Int) -> String {
+async fn read_command_output_stdin(limit : Int32) -> String {
   guard limit > 0 && limit <= 1_048_576 else {
     fail("invalid protocol byte limit")
   }
-  let output = @buffer.Buffer(size_hint=limit.min(8_192))
+  let output = @buffer.Buffer(capacity=limit.min(8_192))
   while @stdio.stdin.read_some(max_len=(limit - output.length() + 1).min(8_192))
         is Some(chunk) {
     guard output.length() + chunk.length() <= limit else {
       fail("protocol input exceeds byte limit")
     }
-    output.write_bytes(chunk)
+    output.write_bytesview(chunk)
   }
   @utf8.decode(output.to_bytes())
 }

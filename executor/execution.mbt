@@ -4,7 +4,7 @@ fn profile_for_grant(
   workspace : WorkspacePolicy,
   scratch : String,
   live_output? : LiveOutputReference,
-  evidence_root? : String = "",
+  evidence_root~ : String = "",
 ) -> @sandbox.SandboxProfile {
   {
     run_id: grant.request_id,

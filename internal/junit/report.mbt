@@ -1,14 +1,15 @@
 ///|
 /// Document-order testcase rows. Outcomes are observed from testcase children,
 /// never copied from suite counters. Source lines refer to testcase start tags.
+#derive(Debug, Eq)
 pub(all) struct Report {
   headers : Array[String]
   rows : Array[Array[String]]
-  passed : Int
-  failed : Int
-  errors : Int
-  skipped : Int
-} derive(Debug, Eq)
+  passed : Int32
+  failed : Int32
+  errors : Int32
+  skipped : Int32
+}
 
 ///|
 fn junit_metadata(element : XmlElement) -> Unit raise {

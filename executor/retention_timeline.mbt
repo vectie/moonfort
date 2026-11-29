@@ -1,15 +1,17 @@
 ///|
 /// Per-file provenance in a merged retained event timeline.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionTimelineSource {
   file : @sandbox.ScratchEntry
-  total_lines : Int
-  row_count : Int
-  blank_lines_skipped : Int
-} derive(Debug, ToJson, FromJson)
+  total_lines : Int32
+  row_count : Int32
+  blank_lines_skipped : Int32
+}
 
 ///|
 /// Chronologically merged JSONL events. Every CSV row identifies its original
 /// retained path and physical line. This is a derived candidate, not a receipt.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionTimeline {
   binding : RetentionArtifactBinding
   sources : Array[RetentionTimelineSource]
@@ -17,23 +19,23 @@ pub(all) struct RetentionTimeline {
   timestamp_pointer : String
   columns : Array[RetentionJsonColumn]
   skip_blank_lines : Bool
-  total_lines : Int
-  row_count : Int
-  blank_lines_skipped : Int
-  missing_cells : Int
-  null_cells : Int
+  total_lines : Int32
+  row_count : Int32
+  blank_lines_skipped : Int32
+  missing_cells : Int32
+  null_cells : Int32
   first_timestamp : String
   last_timestamp : String
   candidate_fingerprint : String
-  candidate_size_bytes : Int
+  candidate_size_bytes : Int32
   csv : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 priv struct RetainedTimelineEvent {
   timestamp : String
   path : String
-  line : Int
+  line : Int32
   value : Json
 }
 
@@ -103,7 +105,7 @@ fn retained_timeline_timestamp(text : String) -> Unit raise {
     text[23] == 'Z' else {
     fail("timestamp requires YYYY-MM-DDTHH:mm:ss.SSSZ")
   }
-  let number = fn(start : Int, length : Int) -> Int raise {
+  let number = fn(start : Int32, length : Int32) -> Int32 raise {
     let mut value = 0
     for i in start..<(start + length) {
       guard text[i] >= '0' && text[i] <= '9' else {
@@ -153,7 +155,7 @@ pub async fn merge_retained_timeline(
   binding : RetentionArtifactBinding,
   config : ExecutorConfig,
   mapping : Bytes,
-  skip_blank_lines? : Bool = false,
+  skip_blank_lines~ : Bool = false,
 ) -> RetentionTimeline {
   let (paths, timestamp_pointer, columns) = retained_timeline_mapping(mapping)
   let timestamp_tokens = retained_edit_tokens(timestamp_pointer)

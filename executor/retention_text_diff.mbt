@@ -1,14 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetentionTextDiff {
   baseline : RetentionArtifactBinding
   candidate : RetentionArtifactBinding
   path : String
   before : @sandbox.ScratchEntry?
   after : @sandbox.ScratchEntry?
-  added_lines : Int
-  removed_lines : Int
+  added_lines : Int32
+  removed_lines : Int32
   patch : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Read and verify one selected artifact on each side, then export a unified
@@ -19,7 +20,7 @@ pub async fn diff_retained_artifact(
   candidate : RetentionArtifactBinding,
   path : String,
   config : ExecutorConfig,
-  context? : Int = 3,
+  context~ : Int32 = 3,
 ) -> RetentionTextDiff {
   guard @sandbox.scratch_relative_path_is_safe(path) &&
     path.iter().all(c => c >= ' ' && !(c >= '\u{7f}' && c <= '\u{9f}')) &&

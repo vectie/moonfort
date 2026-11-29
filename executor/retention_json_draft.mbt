@@ -2,15 +2,16 @@
 /// A derived JSON candidate, never a retained execution result or promotion.
 /// Candidate digest and size cover value.stringify() plus one LF, exactly as
 /// emitted by browse-retention edit-json. Recipe digest covers supplied bytes.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RetentionJsonDraft {
   binding : RetentionArtifactBinding
   file : @sandbox.ScratchEntry
   recipe_fingerprint : String
   candidate_fingerprint : String
-  candidate_size_bytes : Int
-  operation_count : Int
+  candidate_size_bytes : Int32
+  operation_count : Int32
   value : Json
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 priv struct RetainedJsonEdit {
@@ -74,7 +75,7 @@ fn retained_json_edits(recipe : Bytes) -> Array[RetainedJsonEdit] raise {
 }
 
 ///|
-fn retained_edit_index(token : String, length : Int) -> Int raise {
+fn retained_edit_index(token : String, length : Int32) -> Int32 raise {
   guard !token.is_empty() && (token == "0" || !token.has_prefix("0")) else {
     fail("JSON edit array index must be canonical decimal")
   }
@@ -95,7 +96,7 @@ fn retained_edit_index(token : String, length : Int) -> Int raise {
 fn retained_apply_edit(
   current : Json,
   edit : RetainedJsonEdit,
-  depth : Int,
+  depth : Int32,
 ) -> Json raise {
   if depth == edit.tokens.length() {
     return edit.value

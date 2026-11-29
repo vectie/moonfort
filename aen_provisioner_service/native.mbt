@@ -2,47 +2,47 @@
 #borrow(source, staging, artifacts, repository, lease)
 extern "c" fn secure_snapshot_native(
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   staging : Bytes,
-  staging_len : Int,
+  staging_len : Int32,
   artifacts : Bytes,
-  artifacts_len : Int,
+  artifacts_len : Int32,
   repository : Bytes,
-  repository_len : Int,
+  repository_len : Int32,
   lease : Bytes,
-  lease_len : Int,
+  lease_len : Int32,
   max_bytes : Int64,
-  max_entries : Int,
+  max_entries : Int32,
   max_file_bytes : Int64,
-  timeout_ms : Int,
+  timeout_ms : Int32,
 ) -> Bytes = "moonfort_aen_provisioner_snapshot"
 
 ///|
 #borrow(root, lease, body)
 extern "c" fn write_lease_native(
   root : Bytes,
-  root_len : Int,
+  root_len : Int32,
   lease : Bytes,
-  lease_len : Int,
+  lease_len : Int32,
   body : Bytes,
-  body_len : Int,
-) -> Int = "moonfort_aen_provisioner_write_lease"
+  body_len : Int32,
+) -> Int32 = "moonfort_aen_provisioner_write_lease"
 
 ///|
 #borrow(root, lease)
 extern "c" fn release_lease_native(
   root : Bytes,
-  root_len : Int,
+  root_len : Int32,
   lease : Bytes,
-  lease_len : Int,
-) -> Int = "moonfort_aen_provisioner_release_lease"
+  lease_len : Int32,
+) -> Int32 = "moonfort_aen_provisioner_release_lease"
 
 ///|
 #borrow(path)
 extern "c" fn read_protected_config_native(
   path : Bytes,
-  path_len : Int,
-  max_bytes : Int,
+  path_len : Int32,
+  max_bytes : Int32,
 ) -> Bytes = "moonfort_aen_provisioner_read_protected_config"
 
 ///|
@@ -53,9 +53,9 @@ fn secure_snapshot(
   repository : String,
   lease : String,
   max_bytes : Int64,
-  max_entries : Int,
+  max_entries : Int32,
   max_file_bytes : Int64,
-  timeout_ms : Int,
+  timeout_ms : Int32,
 ) -> ProvisionedWorkspace raise ProvisionerError {
   let source_bytes = @utf8.encode(source)
   let staging_bytes = @utf8.encode(staging)
@@ -114,14 +114,14 @@ fn write_lease(root : String, lease : String, body : String) -> Bool {
 }
 
 ///|
-fn release_lease(root : String, lease : String) -> Int {
+fn release_lease(root : String, lease : String) -> Int32 {
   let root = @utf8.encode(root)
   let lease = @utf8.encode(lease)
   release_lease_native(root, root.length(), lease, lease.length())
 }
 
 ///|
-fn read_protected_config(path : String, max_bytes : Int) -> Bytes {
+fn read_protected_config(path : String, max_bytes : Int32) -> Bytes {
   let path = @utf8.encode(path)
   read_protected_config_native(path, path.length(), max_bytes)
 }

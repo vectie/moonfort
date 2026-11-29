@@ -2,21 +2,21 @@
 #borrow(root)
 extern "c" fn secure_clear_directory_native(
   root : Bytes,
-  root_length : Int,
-) -> Int = "moonfort_secure_clear_directory"
+  root_length : Int32,
+) -> Int32 = "moonfort_secure_clear_directory"
 
 ///|
 #borrow(root)
 extern "c" fn secure_discard_tree_native(
   root : Bytes,
-  root_length : Int,
-) -> Int = "moonfort_secure_discard_tree"
+  root_length : Int32,
+) -> Int32 = "moonfort_secure_discard_tree"
 
 ///|
 #borrow(path)
 extern "c" fn sandbox_private_directory_native(
   path : Bytes,
-  path_length : Int,
+  path_length : Int32,
 ) -> Bool = "moonfort_sandbox_private_directory"
 
 ///|
@@ -29,42 +29,42 @@ fn sandbox_private_directory(path : String) -> Bool {
 #borrow(sr, sp, dr, dp, hash, destination_hash)
 extern "c" fn secure_promote_regular_native(
   sr : Bytes,
-  sr_length : Int,
+  sr_length : Int32,
   sp : Bytes,
-  sp_length : Int,
+  sp_length : Int32,
   dr : Bytes,
-  dr_length : Int,
+  dr_length : Int32,
   dp : Bytes,
-  dp_length : Int,
+  dp_length : Int32,
   expected_size : Int64,
   hash : Bytes,
-  hash_length : Int,
-  destination_kind : Int,
+  hash_length : Int32,
+  destination_kind : Int32,
   destination_size : Int64,
   destination_hash : Bytes,
-  destination_hash_length : Int,
-) -> Int = "moonfort_secure_promote_regular"
+  destination_hash_length : Int32,
+) -> Int32 = "moonfort_secure_promote_regular"
 
 ///|
 #borrow(root, path, state)
 extern "c" fn secure_destination_state_native(
   root : Bytes,
-  root_length : Int,
+  root_length : Int32,
   path : Bytes,
-  path_length : Int,
+  path_length : Int32,
   state : Bytes,
-  state_length : Int,
-) -> Int = "moonfort_secure_destination_state"
+  state_length : Int32,
+) -> Int32 = "moonfort_secure_destination_state"
 
 ///|
 priv enum SecureDestinationState {
   SecureDestinationAbsent
   SecureDestinationRegular(size_bytes~ : Int64, fingerprint~ : String)
-  SecureDestinationError(Int)
+  SecureDestinationError(Int32)
 }
 
 ///|
-fn secure_fs_status_code(status : Int) -> String {
+fn secure_fs_status_code(status : Int32) -> String {
   match status {
     0 => "ok"
     1 => "invalid-path"
@@ -77,13 +77,13 @@ fn secure_fs_status_code(status : Int) -> String {
 }
 
 ///|
-fn secure_clear_directory(root : String) -> Int {
+fn secure_clear_directory(root : String) -> Int32 {
   let bytes = @utf8.encode(root)
   secure_clear_directory_native(bytes, bytes.length())
 }
 
 ///|
-fn secure_discard_tree(root : String) -> Int {
+fn secure_discard_tree(root : String) -> Int32 {
   let bytes = @utf8.encode(root)
   secure_discard_tree_native(bytes, bytes.length())
 }
@@ -95,7 +95,7 @@ fn secure_destination_state(
 ) -> SecureDestinationState {
   let root = @utf8.encode(destination_root)
   let path = @utf8.encode(destination_path)
-  let state = Bytes::new(72)
+  let state = Bytes::make(72, b'\x00')
   let status = secure_destination_state_native(
     root,
     root.length(),
@@ -128,10 +128,10 @@ fn secure_promote_regular(
   destination_path : String,
   expected_size : Int64,
   expected_fingerprint : String,
-  expected_destination_kind : Int,
+  expected_destination_kind : Int32,
   expected_destination_size : Int64,
   expected_destination_fingerprint : String,
-) -> Int {
+) -> Int32 {
   let source_root = @utf8.encode(source_root)
   let source_path = @utf8.encode(source_path)
   let destination_root = @utf8.encode(destination_root)

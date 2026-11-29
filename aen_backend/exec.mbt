@@ -8,7 +8,7 @@ async fn[T : AenTransport] AenBackend::refused_exec_receipt(
 }
 
 ///|
-fn trusted_guest_limit_reason(code : Int) -> String? {
+fn trusted_guest_limit_reason(code : Int32) -> String? {
   match code {
     201 => Some("output_bytes")
     202 => Some("wall_clock_ms")
@@ -65,7 +65,7 @@ fn[T] AenBackend::guest_argv(
 ///|
 async fn[T : AenTransport] AenBackend::signal_process(
   self : AenBackend[T],
-  pid : Int?,
+  pid : Int32?,
 ) -> Bool {
   guard self.sandbox_id is Some(id) && pid is Some(value) else { return false }
   let response = self.transport.request(
@@ -81,27 +81,24 @@ async fn[T : AenTransport] AenBackend::terminate_and_finish_manifest(
   self : AenBackend[T],
   sandbox_id : String,
   watcher_id : String,
-  pid : Int?,
-) -> (Result[(Array[String], @sandbox.ScratchDiff), Error], Bool) {
-  @async.protect_from_cancel(
-    () => {
-      ignore(self.signal_process(pid))
-      let changed : Result[(Array[String], @sandbox.ScratchDiff), Error] = Ok(
-        (
-          self.finish_diff_manifest(sandbox_id, watcher_id),
-          if self.require_guest_attestation {
-            self.inventory_guest_changes(sandbox_id)
-          } else {
-            { entries: [], before_bytes: 0L, after_bytes: 0L, }
-          },
-        ),
-      ) catch {
-        error => Err(error)
-      }
-      (changed, self.discard_checked())
-    },
-    resume_on_cancel=true,
-  ) catch {
+  pid : Int32?,
+) -> (Result[(Array[String], @sandbox.ScratchDiff), Error], Bool) nocancel {
+  @async.protect_from_cancel(() => {
+    ignore(self.signal_process(pid))
+    let changed : Result[(Array[String], @sandbox.ScratchDiff), Error] = Ok(
+      (
+        self.finish_diff_manifest(sandbox_id, watcher_id),
+        if self.require_guest_attestation {
+          self.inventory_guest_changes(sandbox_id)
+        } else {
+          { entries: [], before_bytes: 0L, after_bytes: 0L, }
+        },
+      ),
+    ) catch {
+      error => Err(error)
+    }
+    (changed, self.discard_checked())
+  }) catch {
     error => (Err(error), false)
   }
 }
@@ -118,7 +115,7 @@ async fn[T : AenTransport] AenBackend::terminate_and_finish_manifest(
 pub async fn[T : AenTransport] AenBackend::exec(
   self : AenBackend[T],
   prepared : @sandbox.PreparedSandboxCommand,
-  working_directory? : String = "",
+  working_directory~ : String = "",
 ) -> @sandbox.SandboxReceipt {
   guard self.state is Running && self.sandbox_id is Some(id) else {
     return self.refused_exec_receipt(
@@ -153,9 +150,13 @@ pub async fn[T : AenTransport] AenBackend::exec(
   }
   let output_limit = self.profile.limits.output_bytes
   let decoder = ConnectDecoder::new(max_frame_bytes=output_limit + 65_536)
-  let output = @buffer.Buffer(size_hint=output_limit.min(8_192))
-  let mut pid : Int? = None
-  let mut exit_code : Int? = None
+  let output = @buffer.Buffer(capacity=output_limit.min(8_192))
+  let mut pid : Int32? = None
+  errdefer (if @async.is_being_cancelled() {
+    self.terminate_and_finish_manifest(id, watcher_id, pid) |> ignore
+    self.state = Refused
+  })
+  let mut exit_code : Int32? = None
   let mut process_status = ""
   let mut connect_error : String? = None
   let mut output_limited = false
@@ -182,12 +183,12 @@ pub async fn[T : AenTransport] AenBackend::exec(
             let remaining = output_limit - output.length()
             if bytes.length() > remaining {
               if remaining > 0 {
-                output.write_bytes(bytes[:remaining].to_owned())
+                output.write_bytesview(bytes[:remaining].to_owned())
               }
               output_limited = true
               return StopStream
             }
-            output.write_bytes(bytes)
+            output.write_bytesview(bytes)
           }
           ProcessExited(code, status) => {
             exit_code = Some(code)
@@ -242,7 +243,7 @@ pub async fn[T : AenTransport] AenBackend::exec(
       let (_, cleanup_verified) = self.terminate_and_finish_manifest(
         id, watcher_id, pid,
       )
-      if @async.is_cancellation_error(error) {
+      if error is @async.WaitedTaskAlreadyCancelled {
         self.state = Refused
         raise error
       }

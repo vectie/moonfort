@@ -2,7 +2,7 @@
 fn deny_network_detail(
   allow_internet_access : Json,
   allow_public_traffic : Json,
-  deny_out? : Array[String] = ["0.0.0.0/0"],
+  deny_out~ : Array[String] = ["0.0.0.0/0"],
 ) -> Map[String, Json] {
   {
     "allowInternetAccess": allow_internet_access,

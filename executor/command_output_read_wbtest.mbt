@@ -1,7 +1,7 @@
 ///|
 fn test_output_read_request(
   reference : @sandbox.CommandOutputArtifactRef,
-  max_bytes? : Int = 32_768,
+  max_bytes~ : Int32 = 32_768,
 ) -> CommandOutputReadRequest {
   {
     protocol_version: 1,
@@ -51,7 +51,7 @@ async test "output reader resumes exact byte chunks with retry and no execution"
     assert_true(bytes.length() <= request.max_bytes)
     assert_eq(page.next_offset, offset + bytes.length().to_int64())
     assert_eq(page.eof, page.next_offset == reference.size_bytes)
-    restored.write_bytes(bytes)
+    restored.write_bytesview(bytes)
     offset = page.next_offset
   }
   assert_eq(restored.to_bytes(), expected)
