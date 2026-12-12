@@ -24,30 +24,30 @@ browse-retention table reports/checks.csv --columns 1,4 --where-column 3 --equal
 - `--where-column` and `--equals` must occur together. Matching is exact,
   case-sensitive string equality before column projection. Empty values can be
   selected with `--equals ''`. No numeric coercion or formula evaluation occurs.
-- `--after-row` is an exclusive logical data-row number. Header is not row 1;
-  embedded newlines do not increment row numbers. Reuse the same columns/filter
+- `--after-row` is an exclusive logical data-row number. Header is not row 1.
+  Embedded newlines do not increment row numbers. Reuse the same columns/filter
   with the returned cursor. Text and JSON include original source row numbers.
-- Default page is 20 matching records; `--limit` accepts 1–100. Pages can shrink
+- Default page is 20 matching records. `--limit` accepts 1–100. Pages can shrink
   to fit the configured JSON protocol limit, without splitting or losing rows.
-  A row too large for one response refuses; select fewer columns or use raw export.
+  A row too large for one response refuses. Select fewer columns or use raw export.
 - JSON includes receipt binding, source SHA-256, selected column numbers,
   headers, filter, total and matching row counts, row values and continuation.
 - `--csv` writes only the current page, with a header and CRLF record endings.
   It reports page counts and continuation on stderr. It is not an automatic
-  whole-file download. Repeated pages have repeated headers; keep one header
+  whole-file download. Repeated pages have repeated headers. Keep one header
   when joining them with a CSV-aware tool. Use JSON to retain provenance.
 
 All CSV output cells are quoted and embedded quotes doubled. Leading zeros,
 Unicode, empty strings and embedded newlines survive round-trip parsing.
-Output is a derived selection; use `export` for original byte-exact contents.
+Output is a derived selection. Use `export` for original byte-exact contents.
 Spreadsheet formula-like cells are preserved. Import untrusted CSV as text in
-spreadsheet software; quoting alone does not neutralize formulas.
+spreadsheet software. Quoting alone does not neutralize formulas.
 
 ## Accepted dialect and limits
 
 UTF-8 (optional initial BOM), comma delimiter, double-quoted fields, doubled
 quote escapes, and LF, CRLF or CR record endings. Embedded CR/LF inside quotes
-are retained. Spaces are data, including around quotes; quotes may only start
+are retained. Spaces are data, including around quotes. Quotes may only start
 a field, and no text may follow a closing quote before a delimiter/end.
 The table must have a header and the same number of fields in every record.
 An empty file, unterminated quote, NUL, invalid UTF-8 or ragged record refuses.

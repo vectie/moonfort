@@ -21,11 +21,11 @@ cover the full prefix-filtered union, including unchanged entries. `matched`
 counts rows eligible for pagination. The byte budget may shorten a page.
 
 A same-size content change is still `changed` because SHA256 differs. Renames
-appear as removed and added paths; there is no rename inference or text diff.
+appear as removed and added paths. There is no rename inference or text diff.
 Unchanged means the saved manifest size and fingerprint agree. This does not
 rehash scratch bytes, establish equivalent authority, approve a run, or assess
 the meaning of a changed report. Both records must remain available under their
-original binding/lifetime; comparison cannot resume expired or promoted records.
+original binding/lifetime. Comparison cannot resume expired or promoted records.
 
 The native tests construct two real synthetic retained iterations (unchanged,
 same-size changed CSV, removed binary, new Markdown), invoke the compiled CLI,

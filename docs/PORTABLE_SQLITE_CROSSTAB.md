@@ -30,7 +30,7 @@ BLOB bytes and NULL stay separate. Axes sort lexically by compact typed JSON,
 not numerically. Existing typed `where` filters are optional. Empty selections
 produce empty axes and zero total. The complete bounded selection is scanned:
 at most 10000 rows, 64 categories per axis and 16 MiB projection/output.
-Exceeding a bound produces no partial stdout; narrow the recipe and rerun.
+Exceeding a bound produces no partial stdout. Narrow the recipe and rerun.
 
 Python 3.11+, SQLite 3.37+ with deserialize support, and standard library only.
 Run `python3 -B scripts/test-sqlite-crosstab.py -v`. Retain the original ZIP and

@@ -2,7 +2,7 @@
 
 Use `browse-retention aggregate-csv` to turn retained duration, quantity, or
 resource measurements into ranked group totals and statistics. Frequency
-summaries count repeated labels; this command measures a numeric column. It can
+summaries count repeated labels. This command measures a numeric column. It can
 also produce one whole-report total. Both outputs remain derived candidates.
 
 ## From a report to a bottleneck
@@ -25,7 +25,7 @@ browse-retention table checks.csv --after-row 1 --limit 1 --json \
 ```
 
 Use the same original binding and path. Logical data-row numbers exclude the
-header; embedded newlines do not change positions. Drillback opens an example,
+header. Embedded newlines do not change positions. Drillback opens an example,
 not necessarily the maximum or minimum measurement. For a whole-report total:
 
 ```sh
@@ -42,23 +42,23 @@ browse-retention aggregate-csv checks.csv --value-column 3 \
 - Values are plain decimals: optional minus, one or more ASCII integer digits,
   and optional decimal point with 1–6 fractional digits. Leading zeros are
   allowed. No whitespace trimming, plus signs, separators, exponent notation,
-  currency symbols, units, NaN, or infinity are accepted. Convert units upstream;
-  the command never infers that two different units should be combined.
+  currency symbols, units, NaN, or infinity are accepted. Convert units upstream.
+  The command never infers that two different units should be combined.
 - Empty cells count as missing and do not enter numeric statistics. A group
-  containing only blanks has blank sum/min/max/mean, rather than invented zeros.
+  containing only blanks has blank sum/min/max/mean instead of invented zeros.
   Any other invalid number refuses the entire export, naming its source data
   row and selected column. Numeric zero is a measurement and contributes.
 - Values and each intermediate group sum must lie between -9,000,000,000,000 and
   +9,000,000,000,000 inclusive. Exceeding this bound refuses, even if a later row
   would cancel it. Arithmetic uses scaled 64-bit integers, never binary floating
-  point. Sum/minimum/maximum are exact; mean rounds to six decimal places, with
-  halfway cases away from zero. Outputs always use six fractional digits;
-  negative zero normalizes to zero.
+  point. Sum/minimum/maximum are exact. Mean rounds to six decimal places, with
+  halfway cases away from zero. Outputs always use six fractional digits.
+  Negative zero normalizes to zero.
 - Sort by descending sum and then first source row for ties. All-missing groups
   sort last, in source order. No top-N cutoff or silent group truncation occurs.
 - A header-only source produces a header-only result with zero groups, even
-  without grouping. Duplicate generated/source header names are preserved;
-  the last eight columns always have the generated meanings above.
+  without grouping. Duplicate generated/source header names are preserved.
+  The last eight columns always have the generated meanings above.
 
 ## Provenance and limits
 
@@ -68,14 +68,14 @@ value column, source/group counts, decimal/mean/missing/order semantics, and
 exact candidate byte size/SHA-256. Preserve context alongside the CSV. It is
 local derivation metadata, not a signature, new execution receipt, acceptance,
 or promotion authority. Original artifact bytes and retained receipt are not
-changed; the command runs no workload and consumes no grant.
+changed. The command runs no workload and consumes no grant.
 
-The source and candidate are each at most 1 MiB; existing strict UTF-8 CSV
+The source and candidate are each at most 1 MiB. Existing strict UTF-8 CSV
 parsing permits at most 20,000 data rows, 64 source columns, and 16,384 UTF-16
 units per field. Context must fit the executor protocol budget. Existing binding,
 path, expiry, saved-record and fingerprint checks apply. Reading/rechecking is
 not an atomic filesystem snapshot. The full result validates before output
-begins; output I/O failures may still leave partial files. Check exit status and
+begins. Output I/O failures may still leave partial files. Check exit status and
 use new output paths because shell redirection truncates before execution.
 Import formula-looking or precision-sensitive cells as text in spreadsheet tools.
 

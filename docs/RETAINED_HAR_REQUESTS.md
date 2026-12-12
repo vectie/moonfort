@@ -21,7 +21,7 @@ refuses. Check exit status before opening redirected CSV.
 
 ## Selection and inspection
 
-- Filters combine with AND. Method is an exact, case-sensitive string; omitted
+- Filters combine with AND. Method is an exact, case-sensitive string. Omitted
   or empty means all methods. Status is an exact integer in 0..999, including a
   recorded zero. No HTTP success/failure meaning is invented for zero.
 - `--minimum-ms` is an inclusive, finite nonnegative JSON number matching the
@@ -39,15 +39,15 @@ The 21 CSV columns include entry pointer, page reference, start label, method,
 URL, status, MIME type, declared duration, seven timing phases, known-phase sum,
 duration difference, unavailable phase count and request/response/content bytes.
 Open the CSV with a CSV-aware tool, then use a row's pointer with `json --value`
-to retrieve the exact scalar or subtree you need. The CSV is a local candidate;
-it does not become a new retained execution record automatically.
+to retrieve the exact scalar or subtree you need. The CSV is a local candidate.
+It does not become a new retained execution record automatically.
 
 ## Timing and size meaning
 
 The field meanings follow the [HAR 1.2 format](https://github.com/ahmadnassri/har-spec/blob/master/versions/1.2.md).
 Primary historical references are [Jan Odvarko's format description](https://www.softwareishard.com/blog/har-12-spec/)
 and the [Web Performance working draft](https://webperfwg.org/specs/HAR/Overview.html).
-The latter is explicitly abandoned and never became a W3C recommendation; this
+The latter is explicitly abandoned and never became a W3C recommendation. This
 reader claims only its declared projection subset, not standards conformance.
 Timing values are milliseconds. Missing optional blocked/DNS/connect/SSL values
 and permitted -1 values become blank cells, while measured zero stays zero.
@@ -60,13 +60,13 @@ values. `unavailable_phase_count` counts missing members of these six phases.
 This descriptive difference can be negative or reflect unreported time or
 rounding. It is not an acceptance threshold, diagnosis, recomputed total, page
 load time or proof that the capture is internally correct. Binary64 arithmetic
-can round small differences; non-finite inputs or an overflowing sum refuse.
+can round small differences. Non-finite inputs or an overflowing sum refuse.
 
 Request and response body sizes of -1 become blank. Content size is retained
 separately, without inferring compression or actual network traffic. Other size
 values must be exact nonnegative integers no greater than 9,007,199,254,740,991.
 Integer checks use the original decimal coefficient and exponent independently
-of binary64 rounding: `1.00` and `1e3` are exact integers; fractions such
+of binary64 rounding: `1.00` and `1e3` are exact integers. Fractions such
 as `1.00000000000000001` are refused. The -1 unavailable sentinel must also be
 exact. Mathematically negative nonzero inputs are refused even if binary64
 underflows them to negative zero. Source number spellings are preserved in
@@ -80,7 +80,7 @@ timings, request method/URL/bodySize, response status/bodySize/content and conte
 size/mimeType. Optional pageref is copied without resolving pages. Unselected
 metadata is not interpreted. The original remains available for deeper review.
 
-The file must be verified retained UTF-8, at most 1 MiB; an initial BOM is accepted.
+The file must be verified retained UTF-8, at most 1 MiB. An initial BOM is accepted.
 The existing JSON reader rejects duplicate keys anywhere, nesting above 64 and
 more than 20,000 values. There are at most 5,000 entries, 16,384 UTF-16 units per
 selected text cell and 1 MiB of CSV. Whichever limit is reached first applies.
@@ -91,8 +91,8 @@ bytes and missing files refuse through the existing reader.
 Headers, cookies, posted data, response bodies, page metadata and extension
 fields are omitted from the candidate. URLs remain verbatim, including private
 query strings, paths or embedded credentials. Neither the output nor the
-unchanged original is sanitized for sharing. CSV text is preserved rather than
-rewritten for spreadsheet formula handling; import text columns appropriately.
+unchanged original is sanitized for sharing. CSV text stays verbatim and is not
+rewritten for spreadsheet formula handling. Import text columns appropriately.
 No URL, body, script, browser, network request, backend execution or promotion
 is launched by this reader.
 
@@ -102,7 +102,7 @@ is launched by this reader.
 total (including 10 ms SSL within 20 ms connect), a 503 POST with 170 ms declared
 total and 160 ms known phases, and a cached 304 with explicit zero duration.
 The deliberately unequal total is preserved for inspection. Private-field
-markers demonstrate omission; they are not credentials.
+markers demonstrate omission. They are not credentials.
 
 Create a fresh disposable store with the included `.mbtx` example, an absolute
 external Moon target, and a new absolute destination directory:

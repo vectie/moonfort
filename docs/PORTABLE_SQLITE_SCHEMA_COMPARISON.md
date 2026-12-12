@@ -5,7 +5,7 @@ table, read its before/after column and foreign-key declarations, then inspect
 actual rows in either source using the existing `rows`, `related` and
 `referencing` commands. No database migration, payload execution, acceptance or
 promotion takes place. This is an inspection aid for the review steps in
-MOONFORT-W04/W06/B09; it does not close those authored acceptance requirements.
+MOONFORT-W04/W06/B09. It does not close those authored acceptance requirements.
 
 Requires Python 3.11+, SQLite 3.37+, and SQLite deserialize support. Use the
 existing version-1 unencrypted stored review ZIPs with standalone rollback-mode
@@ -42,7 +42,7 @@ python3 tools/sqlite_review.py before.zip --database results/review.sqlite compa
 `--after-database` defaults to `--database` if omitted. The tool validates all
 bundled artifacts, including unrelated files, and checks both selected database
 fingerprints before producing any candidate output. Historical expiry values
-are carried through; these supplied copies are not reauthorized or authenticated.
+are carried through. These supplied copies are not reauthorized or authenticated.
 
 ## Pick a table, inspect both schemas
 
@@ -88,13 +88,13 @@ with open('before-rows.json', 'wb') as out, open('before-rows.context.json', 'wb
 ```
 
 Repeat for `after` using `after.zip` and fresh filenames. Navigation carries
-`--expected-database-sha256`; a different database refuses before reading rows.
+`--expected-database-sha256`. A different database refuses before reading rows.
 The pin is database bytes, not an assertion that a particular receipt is genuine.
 The output also retains the bundle and manifest fingerprints and original
 receipt binding. Keep those for the review record.
 
 Use `has_more`/`next_offset` to continue with the same bundle, selection and pin.
-The default page is 100 rows; generated columns are excluded. Edit the returned
+The default page is 100 rows. Generated columns are excluded. Edit the returned
 selection to choose stored columns, typed filters and ordering supported by the
 [row reader](PORTABLE_SQLITE_REVIEW.md). Returned locators support the existing
 [outgoing](PORTABLE_SQLITE_RELATIONS.md) and
@@ -112,7 +112,7 @@ primary-key locator. Schema detail remains available when row browsing refuses.
 
 Comparison covers object kind, WITHOUT ROWID/strict flags, ordered column metadata
 and ordered foreign-key declarations including local IDs. Names match exactly
-and case-sensitively; a rename is an addition/removal. Declaration reordering can
+and case-sensitively. A rename is an addition/removal. Declaration reordering can
 be a change. Default SQL text is compared literally and never evaluated.
 
 This is not full SQL/schema equivalence. Indexes, triggers, CHECK expressions,
@@ -122,10 +122,10 @@ expression can change while listed metadata remains unchanged. `unchanged`
 means equal compared metadata, never equivalent schema or unchanged row values.
 No causal regression, backend qualification or release readiness is established.
 
-Inherited hard bounds remain: 20 MiB per ZIP; 1–200 artifacts and 16 MiB combined
-artifact bytes; 1 MiB per selected database and manifest; 64 KiB selection file;
-100 noninternal schema objects and 128 columns per object; 128 foreign keys per
-table and 128 columns per foreign key; 16 MiB final stdout. Each database
+Inherited hard bounds remain: 20 MiB per ZIP. 1–200 artifacts and 16 MiB combined
+artifact bytes. 1 MiB per selected database and manifest. 64 KiB selection file.
+100 noninternal schema objects and 128 columns per object. 128 foreign keys per
+table and 128 columns per foreign key. 16 MiB final stdout. Each database
 connection shares approximately five million SQLite VM instructions across its
 schema work. Navigation uses existing row bounds: 1–1,000 rows per page,
 0–1,000,000 offset, at most eight filters and eight ordering columns.
@@ -136,7 +136,7 @@ executed. No extraction or source writes occur. Malformed or WAL-mode snapshots,
 stale pins, unknown selections and resource violations refuse with exit 1 and no
 candidate stdout. Argument errors use exit 2. Success uses exit 0, JSON stdout,
 and JSON stderr context with the output hash/size. Check exit status and use fresh
-output paths; shell redirection and I/O errors can still leave empty/partial files.
+output paths. Shell redirection and I/O errors can still leave empty/partial files.
 
 ## Functional verification
 

@@ -63,13 +63,13 @@ the recipe, report, and stderr context together.
 ## Exact comparison semantics
 
 The recipe requires `before_database_sha256`, `after_database_sha256`, `table`,
-and `key_columns`; its only optional field is `columns`.
+and `key_columns`. Its only optional field is `columns`.
 
 - `key_columns` lists 1–8 distinct stored column names in explicit tuple order.
   Every component must be non-NULL, and each typed tuple must be unique within
   each side. A NULL or duplicate key refuses the entire comparison with the
   affected side and row locators. The tool never selects a first or last match.
-  Empty text, empty BLOB, whitespace, and zero are valid keys; deciding whether
+  Empty text, empty BLOB, whitespace, and zero are valid keys. Deciding whether
   they are useful domain identities remains the reviewer's responsibility.
 - Identity includes the SQLite storage class and its typed serialized value.
   Integer `1`, real `1.0`, text `"1"`, and BLOB `b"1"` are distinct. Text is exact
@@ -80,16 +80,16 @@ and `key_columns`; its only optional field is `columns`.
 - Omit `columns` to compare all stored columns in schema order. Their ordered
   names must match exactly on both sides. If schemas differ, inspect them and
   explicitly choose a nonempty shared `columns` projection. It must include
-  every key column. Projection order controls output values; omitted columns
+  every key column. Projection order controls output values. Omitted columns
   are outside the comparison. Generated columns cannot be chosen or used as
   keys. The tool compares stored values, not schema definitions or constraints.
-- A key present only after is `added`; one present only before is `removed`.
+- A key present only after is `added`. One present only before is `removed`.
   A shared key with any differing projected typed cell is `changed`. Otherwise
   it counts as `unchanged` and is omitted from the change entries. A key edit
   produces removal plus addition, not an inferred rename.
 - Row order and rowid changes alone do not create a change. Locators are exact
   drillback coordinates within each pinned database, not cross-run identities.
-  Rowid tables use an unshadowed rowid alias; WITHOUT ROWID tables use ordered
+  Rowid tables use an unshadowed rowid alias. WITHOUT ROWID tables use ordered
   primary-key columns. If no supported locator exists, comparison refuses.
 - The complete selected table is scanned on both sides. There are no filters,
   page limits, offsets, silent truncation, arbitrary SQL, inferred joins, table
@@ -106,8 +106,8 @@ artifact or that the database was a complete producer snapshot.
 Every change contains `change`, a typed `key` array, `changed_columns`, and a
 `before` and/or `after` row. Each present row has `locator` and ordered `values`
 arrays. Missing sides are omitted, distinct from a present row containing a
-SQL NULL typed cell. Added/removed entries list all compared columns as changed;
-other entries list only differing columns by name.
+SQL NULL typed cell. Added/removed entries list all compared columns as changed.
+Other entries list only differing columns by name.
 
 Both side contexts include the original receipt binding, historical source
 expiry, archive/manifest/database hashes, normalized projection, locator kind
@@ -125,8 +125,8 @@ A declaration is not proof of integrity, ownership, or causation.
 CSV exports one record per changed logical row, with these fields:
 `change`, `key_json`, `changed_columns_json`, `before_locator_json`,
 `after_locator_json`, `before_values_json`, and `after_values_json`.
-Every field ending in `_json` is JSON. Parse it to recover the exact arrays;
-an absent side is JSON `null`. Present SQL NULL cells remain typed objects
+Every field ending in `_json` is JSON. Parse it to recover the exact arrays.
+An absent side is JSON `null`. Present SQL NULL cells remain typed objects
 inside a present values array. Text/newlines, BLOB base64, and full signed
 64-bit integer strings are preserved. Import fields as text in a spreadsheet
 with formula interpretation disabled and keep its context sidecar.
@@ -141,12 +141,12 @@ per object, and an approximate five-million SQLite VM-instruction budget for
 schema/row queries. A comparison recipe is at most 64 KiB. Each side permits
 at most 10,000 selected rows and 16 MiB of compact serialized projected rows
 plus keys. The final JSON or CSV output is at most 16 MiB. Exceeding a bound
-refuses with no candidate output; there is no successful partial comparison.
+refuses with no candidate output. There is no successful partial comparison.
 This is bounded in-memory review, not streaming or a wall-clock guarantee.
 
 The existing reader validates every artifact in both ZIPs, including unrelated
 files, against manifest hashes. Selected database bytes are deserialized into
-separate query-only in-memory connections; no retained path, sidecar, extension,
+separate query-only in-memory connections. No retained path, sidecar, extension,
 view, or user-defined expression is executed. Only ordinary standalone
 rollback-journal SQLite databases are supported. WAL-mode files, unsupported
 locators, invalid text/nonfinite reals, generated selected fields, virtual
@@ -156,11 +156,11 @@ refuse. The database inspection runtime is not a sandbox qualification.
 Copy consistency is not authenticity, live execution state, current retrieval
 rights, complete source snapshots, schema equivalence, foreign-key integrity,
 or evidence that a change was caused by a particular code revision. Historical
-expiry does not erase a downloaded copy. No data is redacted; sharing requires
+expiry does not erase a downloaded copy. No data is redacted. Sharing requires
 its own authorization. Named acceptance and artifact promotion stay separate.
 
 Success exits 0 with output on stdout and JSON context on stderr. Validation or
-read failures exit 1 with a diagnostic and no candidate bytes; argument errors
+read failures exit 1 with a diagnostic and no candidate bytes. Argument errors
 exit 2. Output I/O failure can leave a partial file.
 
 ## Focused verification
@@ -179,10 +179,10 @@ readback, outgoing-reference drillback, typed and composite keys, lossless CSV,
 storage-class changes, schema projection, empty/unchanged results, key edits,
 missing/ambiguous keys, relocation and stale recipes, independent artifact paths,
 whole-ZIP validation, and complete scans through the 10,000-row boundary.
-Inputs and stdout/stderr remain in the printed evidence directory;
+Inputs and stdout/stderr remain in the printed evidence directory.
 `MOONFORT_COMPARISON_EVIDENCE` can choose a fresh directory.
 
 No native ZIP producer, original workload, execution backend, browser,
 local/AEN containment, provider, hardware, or full product is requalified by
 these tests. No Moon invocation or dependency installation is required.
-R50 remains the last fully verified cumulative checkpoint; R51–55 are separate.
+R50 remains the last fully verified cumulative checkpoint. R51–55 are separate.

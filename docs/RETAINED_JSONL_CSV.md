@@ -33,15 +33,15 @@ browse-retention jsonl-csv diagnostics.jsonl --mapping columns.json \
 
 The first CSV field is always `__source_line`, a one-based physical line number
 in the original file. The remaining fields follow the mapping order. Every
-nonblank input line becomes one row; no records are filtered or truncated.
+nonblank input line becomes one row. No records are filtered or truncated.
 A final LF terminates the final record and does not create an extra blank line.
-LF and CRLF are supported; the final record may have no newline.
+LF and CRLF are supported. The final record may have no newline.
 
 Blank or whitespace-only lines are errors by default. To handle a log that
 intentionally uses blank separators, add `--skip-blank-lines`. The context
 records this choice, the skipped count, and the total physical line count.
 Line numbers still include skipped lines. Only ASCII spaces, tabs and carriage
-returns count as blank; malformed records are never silently skipped.
+returns count as blank. Malformed records are never silently skipped.
 
 To reopen a record of interest, use the existing text browser with a literal
 field/value fragment and a cursor immediately before its source line:
@@ -57,9 +57,9 @@ excerpts, so use `export` when the full original record is needed.
 
 ## Mapping and scalar semantics
 
-The mapping has exactly `version` (literal integer `1`) and `columns`; there is
+The mapping has exactly `version` (literal integer `1`) and `columns`. There is
 no `rows` selector. Each column has exactly a unique nonempty `header` and a
-JSON `pointer` relative to one complete source-line value. Select 1–63 fields;
+JSON `pointer` relative to one complete source-line value. Select 1–63 fields.
 `__source_line` is reserved, keeping the final CSV within 64 columns. Unknown
 fields and duplicate decoded JSON keys are rejected.
 
@@ -77,11 +77,11 @@ zeros, exponents and negative zero. Unicode, whitespace, commas, quotes and
 formula-like strings remain unchanged. All cells are quoted and records use
 CRLF. CSV does not retain JSON types or distinguish missing/null/empty at the
 cell level. Import precision-sensitive or untrusted data as text in spreadsheet
-tools; formulas are neither evaluated nor neutralized here.
+tools. Formulas are neither evaluated nor neutralized here.
 
 ## Provenance and failure behavior
 
-On success stdout is complete CSV; stderr is one JSON context record containing
+On success stdout is complete CSV. Stderr is one JSON context record containing
 source receipt binding, source fingerprint/size, exact local mapping digest,
 ordered mapped columns, line/row/blank/missing/null counts, and candidate
 fingerprint/size. Keep the CSV, context and mapping together. Repeating with the
@@ -96,15 +96,15 @@ since shell redirection truncates destinations before invocation.
 This creates a derived candidate, not an execution receipt, accepted artifact
 or promotion. No workloads run, grants are consumed, original bytes are changed
 or durable destinations are written. It reuses the existing retained binding,
-lifetime and fingerprint checks; it is not an atomic filesystem snapshot.
+lifetime and fingerprint checks. It is not an atomic filesystem snapshot.
 
 ## Bounds and API
 
 - Retained source: at most 1 MiB, strict UTF-8, no BOM
 - At most 20,000 physical lines, counting explicit skipped blanks
 - At most 20,000 JSON values across all records, including containers, with
-  at most 64 levels per record; duplicate decoded object keys refuse
-- Local mapping: at most 64 KiB; pointers at most 4096 UTF-8 bytes
+  at most 64 levels per record. Duplicate decoded object keys refuse
+- Local mapping: at most 64 KiB. Pointers at most 4096 UTF-8 bytes
 - Headers/cells: at most 16,384 UTF-16 units, without NUL
 - Complete CSV: at most 1 MiB, including source-line column and final CRLF
 - Context: must fit the configured protocol budget

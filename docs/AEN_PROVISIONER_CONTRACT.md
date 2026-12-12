@@ -9,7 +9,7 @@ adapter.
 ## Provisioner API
 
 The provisioner authenticates MoonFort with `X-API-Key`. It owns the mapping
-from `workspaceID` to canonical host root; requests never contain a host path,
+from `workspaceID` to canonical host root. Requests never contain a host path,
 archive, registry credentials, executable, or shell text.
 
 `POST /v1/workspaces` accepts:
@@ -50,7 +50,7 @@ HMAC-SHA256 over these newline-separated values in exact order:
 10. `staging_cleanup_verified`
 11. receipt key ID
 
-The response includes `receipt_key_id`; callers compare it with the
+The response includes `receipt_key_id`. Callers compare it with the
 executor-owned key ID before checking the MAC. MoonFort rejects a bad MAC,
 mutable image reference, mismatched identity or key ID,
 oversized lease, or unverified staging cleanup before contacting AEN.
@@ -64,8 +64,8 @@ verify both this release and AEN VM deletion makes the final receipt refused.
 
 MoonFort calls `POST /sandboxes-cold` with:
 
-- an executor root image pinned by `@sha256:`;
-- exact CPU, memory, root disk, egress, and kill-on-TTL settings;
+- an executor root image pinned by `@sha256:`.
+- exact CPU, memory, root disk, egress, and kill-on-TTL settings.
 - one attached drive, ID `moonfort-workspace`, pinned to the provisioned image,
   `readOnly=true`, mounted at `guest_workspace`.
 
@@ -117,5 +117,5 @@ operate the AEN cluster, and publish the locally built immutable executor image.
 This repository contains the fixed helpers, digest-locking packager, and
 digest-only image definition. An exact AEN-compatible base image and registry
 publication remain deployment inputs. Until they are configured, the backend
-intentionally refuses; it never executes on the host as a fallback. See
+intentionally refuses. It never executes on the host as a fallback. See
 `AEN_PROVISIONER_DEPLOYMENT.md`.

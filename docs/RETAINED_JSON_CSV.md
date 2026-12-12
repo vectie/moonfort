@@ -36,17 +36,17 @@ On success stdout contains only CSV. Stderr contains one JSON context record
 with the receipt binding, original file size/hash, mapping hash, rows pointer,
 ordered columns, row count, missing/null cell counts and candidate size/hash.
 Keep the exact mapping, CSV and context together. The hashes describe a local
-projection; they do not create a new execution receipt or approve an artifact.
+projection. They do not create a new execution receipt or approve an artifact.
 
 Choose fresh output paths. Shell redirection creates or truncates them before
 the command runs. Check exit status: failure stderr is a diagnostic, not a
-context record; output I/O failure may leave partial files. Validation completes
+context record. Output I/O failure may leave partial files. Validation completes
 before any CSV is emitted. This command does not launch workloads, consume
 grants, change retained originals or promote files.
 
 ## Mapping and value rules
 
-- `version` must be the literal integer `1`; `rows` selects an array. Empty
+- `version` must be the literal integer `1`. `rows` selects an array. Empty
   `rows` selects a top-level array. All elements become rows in original order.
   An empty array produces the header record only.
 - `columns` is an ordered list of 1–64 objects with exactly `header` and
@@ -54,7 +54,7 @@ grants, change retained originals or promote files.
   Unknown fields and duplicate JSON keys are rejected.
 - Each column pointer is relative to one array element. An empty pointer
   selects that entire element, which is useful for an array of scalar values.
-  Nested object fields and array positions are supported; no automatic
+  Nested object fields and array positions are supported. No automatic
   flattening, wildcard expansion, filtering or numeric computation is performed.
 - JSON Pointer uses `/` separators, `~1` for `/` inside a key and `~0` for `~`.
   `/` selects an empty object key. Array indices are zero-based canonical
@@ -68,9 +68,9 @@ grants, change retained originals or promote files.
 - Strings preserve Unicode, whitespace, commas, quotes and embedded newlines.
   Numbers retain exact source tokens, including large integers, trailing zeros,
   exponent spelling and negative zero. Booleans become `true` or `false`.
-  CSV itself has no value types; import ID/precision-sensitive columns as text
-  in downstream tools. Spreadsheet formulas are not neutralized or evaluated;
-  inspect untrusted values and use the destination's safe text-import options.
+  CSV itself has no value types. Import ID/precision-sensitive columns as text
+  in downstream tools. Spreadsheet formulas are not neutralized or evaluated.
+  Inspect untrusted values and use the destination's safe text-import options.
 - Every cell is quoted, inner quotes are doubled, records use CRLF, and the
   last record ends with CRLF. Candidate size/hash include that final CRLF.
 
@@ -80,8 +80,8 @@ The local mapping is a regular UTF-8 JSON file of at most 64 KiB. The retained
 source is at most 1 MiB with the existing JSON reader's 64-container depth,
 20,000-value and duplicate-key restrictions. Each pointer is at most 4096 UTF-8
 bytes. Header/cell strings are at most 16,384 UTF-16 units and cannot contain
-NUL. The completed CSV is at most 1 MiB. Source and mapping decode strictly;
-no BOM or malformed UTF-8 input is accepted. Existing retention lifetime,
+NUL. The completed CSV is at most 1 MiB. Source and mapping decode strictly.
+No BOM or malformed UTF-8 input is accepted. Existing retention lifetime,
 binding and file-fingerprint checks apply. Context, including selected column
 metadata, must fit the configured protocol budget. No partial valid-looking
 CSV is returned when these limits fail.

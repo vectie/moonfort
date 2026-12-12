@@ -3,7 +3,7 @@
 `browse-retention bundle` exports a selected multi-file result as one ordinary
 ZIP. Open its CSV, JSON, Markdown, binary or Unicode-named files in familiar
 review tools without repeatedly retrieving each artifact. This extends the
-retained browser and PRD W04/W06 review handoff; it does not change any execution,
+retained browser and PRD W04/W06 review handoff. It does not change any execution,
 acceptance or promotion authority.
 
 Use the existing executor configuration and the same five-field receipt binding
@@ -18,8 +18,8 @@ browse-retention bundle --contains .csv < receipt-binding.json > csv-review.zip
 ```
 
 Filters are literal and case-sensitive. With no filters all retained manifest
-files are selected. The command collects all matching list pages automatically;
-there is no page limit option that silently drops files. No matches is an error.
+files are selected. The command collects all matching list pages automatically.
+There is no page limit option that silently drops files. No matches is an error.
 For an exact arbitrary selection, call the native public API
 `export_retained_bundle(binding, paths, config)` with distinct relative paths.
 
@@ -33,7 +33,7 @@ For an exact arbitrary selection, call the native public API
 
 The package contains no host storage paths, executor configuration, keys, grant,
 or execution authority. Its binding is identification, not a signed transferable
-attestation. Source expiry governs retrieval; a downloaded copy does not disappear
+attestation. Source expiry governs retrieval. A downloaded copy does not disappear
 at expiry. Treat the whole ZIP as potentially private output and review sharing
 separately. Extract into a fresh review directory using a trusted ZIP reader.
 Do not extract over a canonical workspace as a promotion shortcut.
@@ -47,14 +47,14 @@ approval, write retained state, or promote artifacts.
 
 ## Deliberate bounds
 
-1..200 files; at most 16 MiB combined artifact bytes and the configured disk
+1..200 files. At most 16 MiB combined artifact bytes and the configured disk
 limit, whichever is smaller. Relative path UTF-8 is at most 4096 bytes. Metadata
 and ZIP headers add modest bounded overhead. ZIP store method, UTF-8 names,
-fixed 1980-01-01 timestamps; no compression, directory entries, executable bits,
+fixed 1980-01-01 timestamps. No compression, directory entries, executable bits,
 symlinks or ZIP64. Output is deterministic for the same retained record/selection.
 A single invalid selection fails the whole operation, never silently skips files.
 
-The archive is assembled in memory before stdout. Check exit status; shell
+The archive is assembled in memory before stdout. Check exit status. Shell
 redirection may create/truncate the destination before a refusal and I/O failure
 may leave a partial file. Prefer a fresh temporary output name, then rename only
 on success. Retained output remains separate from reviewed promotion. This

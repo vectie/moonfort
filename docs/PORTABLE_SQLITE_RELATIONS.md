@@ -35,8 +35,8 @@ in this exact database, not stable relationships across revisions. Views and
 unsupported table kinds have no inspected declarations.
 
 After inspecting the first failed row, this example prepares its sole declared
-reference to `runs`. Change the table and relationship names to match the schema;
-review the selected row rather than assuming it represents all failures.
+reference to `runs`. Change the table and relationship names to match the schema.
+Review the selected row instead of assuming it represents all failures.
 
 ```sh
 python3 - <<'PY'
@@ -75,11 +75,11 @@ Optional `columns` and `order_by` select and sort **parent** stored columns usin
 the ordinary row recipe rules. There is no extra `where` in a reference recipe.
 Omit `columns` to show all stored parent fields. `--limit` (default 100) and
 `--offset` work as before. Keep the same recipe/ZIP and use `next_offset` to
-continue; `row_count` is the page size, not a total. Ordering uses BINARY selected
+continue. `row_count` is the page size, not a total. Ordering uses BINARY selected
 columns followed by a unique ascending locator, so duplicate matches are stable.
 To follow another hop, inspect the target table's declarations and use the target
 row's returned locator, table, and the same database digest in a fresh recipe.
-Traversal is explicit, one hop per invocation; cycles never trigger recursion.
+Traversal is explicit, one hop per invocation. Cycles never trigger recursion.
 
 ## Reference meaning and drillback
 
@@ -91,7 +91,7 @@ Each result and stderr context includes:
 - `reference_status`: `null-reference`, `no-matching-parent`, or
   `matching-parent-rows`
 - `relation_selection`: the exact recipe object and its original bytes' SHA-256
-  and size; `selection` describes the resulting parent projection
+  and size. `selection` describes the resulting parent projection
 - Parent rows and locators, pagination, original receipt binding, source expiry,
   and archive/manifest/database fingerprints
 - The exact candidate byte hash/size in the stderr sidecar
@@ -102,11 +102,11 @@ and a NOCASE parent can match differently cased child text. Both actual values
 remain visible. Any null child-key component returns `null-reference` with no
 rows. A non-null reference without a matching parent returns `no-matching-parent`.
 An offset beyond the last parent row can return an empty page while retaining
-`matching-parent-rows`; it does not relabel an existing reference as missing.
+`matching-parent-rows`. It does not relabel an existing reference as missing.
 
 A declaration is **not** evidence that SQLite enforced it or that its target key
 is unique. If multiple parent rows match a nonunique declared key, all remain
-available through pagination; the tool never picks one as authoritative. It does
+available through pagination. The tool never picks one as authoritative. It does
 not run `foreign_key_check`, certify referential integrity, or infer ownership or
 causal correctness. Only explicit stored-column declarations are followed. A
 missing/unsupported target, generated child/parent reference column, or implicit
@@ -136,7 +136,7 @@ A historical source expiry does not delete a previously downloaded copy. These
 checks establish copy consistency, not authenticity, live executor state, current
 retrieval rights, source snapshot completeness, or stronger containment. Nothing
 redacts private data or authorizes sharing. Retain the ZIP, recipe, output, and
-context together; acceptance and promotion still require their own review.
+context together. Acceptance and promotion still require their own review.
 
 ## Focused verification
 
@@ -152,15 +152,15 @@ CLI: failed sample → run → configuration, source/target readback, affinity a
 NOCASE lookup, implicit composite keys, null/missing references, duplicate parent
 pagination, multiple foreign keys, quoted names, typed CSV, relocation, changed
 fingerprint refusal, and unsupported targets. Inputs, recipes, and CLI outputs
-remain in the printed evidence directory; `MOONFORT_RELATIONS_EVIDENCE` can choose
+remain in the printed evidence directory. `MOONFORT_RELATIONS_EVIDENCE` can choose
 a new one. No native producer, original workload, real executor, browser,
 local/AEN containment, provider, hardware, or full product was requalified.
 No Moon command or dependency install is needed. R50 remains the last fully
-verified cumulative checkpoint; R51–55 are separate.
+verified cumulative checkpoint. R51–55 are separate.
 
 ## Optional interactive review
 
 The [fixed-copy local workbench](PORTABLE_SQLITE_WORKBENCH.md) provides table,
 typed-filter, paging, forward/reverse-reference and Back controls without manually
-copying locator JSON. It retains the same database reader and limits; its focused
+copying locator JSON. It retains the same database reader and limits. Its focused
 HTTP/DOM tests are not graphical-browser qualification.

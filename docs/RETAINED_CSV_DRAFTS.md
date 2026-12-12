@@ -47,7 +47,7 @@ their receipt, grants and durable workspaces remain unchanged.
    as the existing table export and retained CSV comparison engine.
 
 The candidate is a local file, not a newly retained run. Existing `table` and
-`compare-retained-csv` commands require valid retained bindings; pointing the old
+`compare-retained-csv` commands require valid retained bindings. Pointing the old
 binding at a candidate does not import it. Do not overwrite scratch or fabricate
 a retention record to reopen it. Later acceptance needs the destination owner's
 separate supported review workflow. No promotion is performed here, and the old
@@ -56,7 +56,7 @@ source fingerprint cannot authorize promotion of these changed bytes.
 ## Exact version-1 recipe semantics
 
 - The root contains exactly `version`, `source_fingerprint` and `operations`.
-  Version is literal integer `1`; fingerprint is exactly 64 lowercase hexadecimal
+  Version is literal integer `1`. Fingerprint is exactly 64 lowercase hexadecimal
   characters. A different inspected source refuses before deriving output.
 - There are 1–100 operations, applied in array order. Each operation sees the
   table produced by preceding operations. Removing row 2 makes the old row 3
@@ -68,12 +68,12 @@ source fingerprint cannot authorize promotion of these changed bytes.
 - `append-row` has exactly `op` and `cells`, an array of strings matching the
   existing header width. It appends after the last data row.
 - The header is never a data row and cannot be edited or removed. Blank and
-  duplicate header names remain intact; numeric columns stay unambiguous.
+  duplicate header names remain intact. Numeric columns stay unambiguous.
   Removing every data row and appending to a header-only table are supported.
 - Cells are exact strings, with no trimming, numeric conversion, date inference
   or formula evaluation. Empty cells, Unicode, quotes, embedded CR/LF, leading
   zeroes and large integer strings are retained. Formula-looking cells are not
-  neutralized; use appropriate care when opening any supplied data in a spreadsheet.
+  neutralized. Use appropriate care when opening any supplied data in a spreadsheet.
 - Unknown fields/operations, duplicate decoded JSON keys, malformed UTF-8/JSON,
   missing positions, invalid widths and all bounds failures reject the derivation.
   A valid first operation followed by a bad operation emits no partial candidate.
@@ -81,29 +81,29 @@ source fingerprint cannot authorize promotion of these changed bytes.
 ## Output and limits
 
 Success stdout contains only CSV, with every field quoted, embedded quotes doubled
-and CRLF record endings. The original BOM and CSV formatting are normalized; use
+and CRLF record endings. The original BOM and CSV formatting are normalized. Use
 `export` for original bytes. Header cell values are preserved exactly.
 
 Success stderr is one JSON context line containing the original binding and file
 fingerprint, `derived_candidate: true`, derivation `moonfort-csv-edits-v1`, exact
 recipe-byte digest/size, exact candidate-byte digest/size, operation count, source
 and candidate data-row counts, and sequential addressing semantics. It excludes
-candidate cells and local recipe paths. Context records a local transformation;
-it is not an executor attestation of the edits, a new receipt or reviewer approval.
+candidate cells and local recipe paths. Context records a local transformation.
+It is not an executor attestation of the edits, a new receipt or reviewer approval.
 
 Source and final candidate are each at most 1 MiB. The recipe is a regular local
 file of at most 64 KiB, with the existing retained-JSON parser's 64-container depth
-and 20,000-value limits. Tables have at most 20,000 data rows and 64 columns; each
+and 20,000-value limits. Tables have at most 20,000 data rows and 64 columns. Each
 cell is at most 16,384 UTF-16 units and contains no NUL. Every intermediate table
 must fit the row limit. Final byte size includes all quoting and CRLF endings.
 Context including LF must fit the configured protocol budget.
 
 Validation finishes before stdout output. Refusals return nonzero and write a
-diagnostic to stderr rather than context. I/O failure can still leave partial
+diagnostic to stderr instead of context. I/O failure can still leave partial
 redirected files, and shell redirection creates/truncates files before the CLI
 starts. Use only successful output and never redirect over inputs or valuable files.
 Expired, unavailable, changed or mismatched retained evidence uses the existing
-artifact-reader refusal behavior; editing does not extend retention.
+artifact-reader refusal behavior. Editing does not extend retention.
 
 ## Native API and verification
 

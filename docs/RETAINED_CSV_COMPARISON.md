@@ -21,7 +21,7 @@ compare-retained-csv reports/checks.csv --key-columns 1,2 --csv \
   < comparison.json > new-changes.csv 2> new-changes.context.json
 ```
 
-Column numbers are one-based. `--key-columns 1` matches an ID; `1,2` matches an
+Column numbers are one-based. `--key-columns 1` matches an ID. `1,2` matches an
 ID/platform pair. Choose the columns that actually identify a record. There
 is no automatic key inference, first/last duplicate selection or fuzzy match.
 Every key component must be nonempty, and each complete tuple must be unique
@@ -31,7 +31,7 @@ numbers (and the column for an empty key), so you can inspect the source with
 
 The first record is the header. Both ordered header arrays must match exactly.
 Blank and duplicate header names remain usable through column numbers.
-Reordered, added or renamed columns refuse; inspect schema changes with the
+Reordered, added or renamed columns refuse. Inspect schema changes with the
 existing text diff or exact export before preparing compatible reports.
 
 ## What the report means
@@ -49,7 +49,7 @@ existing text diff or exact export before preparing compatible reports.
 - Default JSON (or `--json`) includes both original bindings, exact file metadata
   and fingerprints, selected keys, headers, full row counts and each changed
   row's complete before/after values. Missing-side fields are omitted, distinct from a
-  present row with empty cells. `changed_columns` is one-based; added/removed
+  present row with empty cells. `changed_columns` is one-based. added/removed
   rows list every column.
 - `--csv` produces a complete long-form table with one record per differing
   cell, or every cell in an added/removed row. Columns are `change`, `key`,
@@ -62,7 +62,7 @@ existing text diff or exact export before preparing compatible reports.
 
 Keep CSV and its context together. Use fresh output filenames: shell redirection
 creates or truncates files before the command starts. Check the exit status
-before reading stderr as context. Failure stderr is a diagnostic; I/O failures
+before reading stderr as context. Failure stderr is a diagnostic. I/O failures
 can leave partial files. All fields are quoted, but spreadsheet formulas are
 preserved. Import untrusted output as text using your normal spreadsheet care.
 

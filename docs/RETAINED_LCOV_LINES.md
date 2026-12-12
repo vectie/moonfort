@@ -19,16 +19,16 @@ Each DA line becomes one CSV row in original order: one-based record number,
 one-based physical report line, TN test name, raw SF path, source line, hits,
 and optional checksum. A positive hit count is covered. `--uncovered` retains
 only zero-hit observations. Sidecar line and covered counts describe the whole
-report before filtering; row_count describes output. Use report_line to reopen
+report before filtering. row_count describes output. Use report_line to reopen
 the exact DA observation in the original exported report. SF paths (including
 Windows drive letters, commas and Unicode) are opaque, not resolved.
 
 Repeated TN/SF records are deliberately separate. A line missed in one test
-and covered in another remains two observations; filtering may show that first
+and covered in another remains two observations. Filtering may show that first
 observation. Counts are observations across records, not merged project coverage.
 No union, percentage, source comparison or checksum validation is inferred.
 An empty source record counts as a record but produces no line row. TN applies
-only to the immediately following SF record; omission means an empty test name.
+only to the immediately following SF record. Omission means an empty test name.
 
 ## Supported subset and limits
 
@@ -46,6 +46,6 @@ or a general LCOV validator. Newer extensions (for example FNL/FNA or MC/DC
 records) refuse as unsupported instead of being silently interpreted.
 
 Input and output each cap at 1 MiB, with at most 1,000 records and 10,000 DA
-observations. Limits apply before filtering; malformed later records refuse
+observations. Limits apply before filtering. Malformed later records refuse
 without emitting a partial CSV. Context must fit the configured protocol limit.
 The existing retention lifetime, file digest and binding checks still apply.

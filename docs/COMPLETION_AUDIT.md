@@ -3,7 +3,7 @@
 This file is the exit checklist for the MoonSuite execution boundary. A green
 package test is evidence for a row only when the named adversarial behavior is
 covered. `Complete` means the current implementation and verification prove
-the requirement; `In progress` and `External proof required` are not release
+the requirement. `In progress` and `External proof required` are not release
 claims.
 
 | Requirement | Current evidence | Status |
@@ -38,7 +38,7 @@ claims.
    directory, backend, backend config, tool binding, workspace, network, and
    each limit) and prove refusal before filesystem or network activity.
 4. Review and promote a selected changed file through the public promotion
-   controller; prove unselected files and a concurrently replaced destination
+   controller. Prove unselected files and a concurrently replaced destination
    remain unchanged.
 5. Run both static execution-boundary guards after adding a synthetic new
    package with a raw process import and confirm the guards fail.
