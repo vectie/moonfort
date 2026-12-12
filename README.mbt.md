@@ -1,5 +1,7 @@
 # MoonFort
 
+[中文文档](README_CN.md) | [Product Contract](docs/PRODUCT_CONTRACT.md)
+
 MoonFort is the execution-sandbox boundary for MoonSuite. It is deliberately
 separate from the MoonDesk virtual filesystem: the VFS describes and confines
 workspace paths, while MoonFort controls what a process may read, write, run,
