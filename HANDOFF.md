@@ -161,3 +161,18 @@
 - Evaluation evidence/report is in sibling MoonDesk:
   docs/MOONCODE_LIVE_EXECUTOR_BUGFIX_2026-11-06.md. Private run configuration and
   signing keys are outside Git at /Users/kq/mooncode-live2-20261106.
+
+## Portable reviews and offline browser tools
+
+Build the native reviewer from the repository root with
+`moon build tools/review --target native`. The CLI links system SQLite 3.37+
+with deserialize support. Some Apple SQLite builds omit extension loading.
+Keep the compile-option check when disabling extensions. Portable review
+ordering compares Unicode scalar sequences so a length-first string sort can
+change rows and receipts. The review XML path has its own bounded dialect.
+
+Browser source lives in the isolated `tools/browser` module. Regenerate the
+checked-in assets there before building the native reviewer, which embeds
+assets relative to its package. Embed the compiled app as text because the
+binary literal exceeds the compiler segment line limit. Rebuild and run the
+synthetic tests from the repository root as documented in `tools/review`.

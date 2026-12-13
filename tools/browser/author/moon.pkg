@@ -1,0 +1,13 @@
+import {
+  "vectie/moonfort-browser/form",
+  "vectie/moonfort-browser/dom",
+  "moonbit-community/rabbita/js",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

@@ -281,30 +281,74 @@ test "target cannot inherit supervisor or unrelated host descriptors" {
 }
 
 ///|
+extern "c" fn fixture_fork() -> Int32 = "fork"
+
+///|
+extern "c" fn fixture_setsid() -> Int32 = "setsid"
+
+///|
+extern "c" fn fixture_sleep(seconds : UInt32) -> UInt32 = "sleep"
+
+///|
+extern "c" fn fixture_pause(micros : UInt32) -> Int32 = "usleep"
+
+///|
+/// Re-enter only this white-box test executable, leaving the supervisor's
+/// production worker and its command surface unchanged.
+fn init {
+  guard @env.args() is [_, "--moonfort-session-fixture", owner] &&
+    owner.length() > 0 &&
+    owner.iter().all(c => c.is_ascii_digit()) else {
+    return
+  }
+  let path = "/tmp/moonfort-supervisor-setsid-\{owner}.pid"
+  let pid = fixture_fork()
+  if pid < 0 {
+    @env.exit(1)
+  }
+  if pid == 0 {
+    if fixture_setsid() < 0 {
+      @env.exit(2)
+    }
+    @fs.write_file(
+      path,
+      @utf8.encode(native_pid().to_string())[:],
+      create_mode=CreateNew,
+      permission=0o600,
+    ) catch {
+      _ => @env.exit(3)
+    }
+    ignore(fixture_sleep(2))
+    @env.exit(0)
+  }
+  // Do not let the leader exit until the new session actually exists.
+  let name = @utf8.encode(path)
+  for _ in 0..<100 {
+    if read_pid_file(name) == pid {
+      @env.exit(0)
+    }
+    ignore(fixture_pause(5000))
+  }
+  @env.exit(4)
+}
+
+///|
 test "setsid descendant retaining output cannot hang the supervisor" {
   let pid_path = "/tmp/moonfort-supervisor-setsid-\{native_pid()}.pid"
   let output_path = "/tmp/moonfort-supervisor-setsid-\{native_pid()}.log"
   unlink_file(@utf8.encode(pid_path))
   unlink_file(@utf8.encode(output_path))
-  let script =
-    #|import os, sys, time
-    #|read_fd, write_fd = os.pipe()
-    #|pid = os.fork()
-    #|if pid:
-    #|    os.close(write_fd)
-    #|    os.read(read_fd, 1)
-    #|    os.close(read_fd)
-    #|    os._exit(0)
-    #|os.close(read_fd)
-    #|os.setsid()
-    #|with open(sys.argv[1], "w") as pid_file:
-    #|    pid_file.write(str(os.getpid()))
-    #|os.write(write_fd, b"1")
-    #|os.close(write_fd)
-    #|time.sleep(2)
-    #|os._exit(0)
+  let exe = @env.args()[0]
+  let path = if exe.has_prefix("/") {
+    exe
+  } else {
+    @env.current_dir().unwrap() + "/" + exe
+  }
   let request = {
-    ..test_request(["/usr/bin/python3", "-c", script, pid_path], 5000L),
+    ..test_request(
+      [path, "--moonfort-session-fixture", native_pid().to_string()],
+      5000L,
+    ),
     output_path,
   }
   let result = run(request)

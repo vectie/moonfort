@@ -1,5 +1,12 @@
 # Query a retained SQLite copy
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 Use custom SQL when a question needs a join or a derived column beyond the
 existing row, group, histogram and crosstab commands. This uses the same verified
 retained ZIP reader and in-memory read-only connection, not a live database.
@@ -8,7 +15,7 @@ First inspect the retained schema and copy the exact database fingerprint from
 `source.source_file.fingerprint`:
 
 ```sh
-python3 -B tools/sqlite_review.py review.zip --database results/samples.sqlite schema
+"$review" sqlite review.zip --database results/samples.sqlite schema
 ```
 
 Write a UTF-8 file `question.sql`, using ordinary stored columns and explicit
@@ -36,8 +43,8 @@ Write `parameters.json` with the current fingerprint and positional typed values
 ```
 
 ```sh
-python3 -B tools/sqlite_review.py review.zip --database results/samples.sqlite query --sql question.sql --parameters parameters.json --max-rows 1000
-python3 -B tools/sqlite_review.py review.zip --database results/samples.sqlite query --sql question.sql --parameters parameters.json --format csv
+"$review" sqlite review.zip --database results/samples.sqlite query --sql question.sql --parameters parameters.json --max-rows 1000
+"$review" sqlite review.zip --database results/samples.sqlite query --sql question.sql --parameters parameters.json --format csv
 ```
 
 Use `?` placeholders; parameters are bound as data and never interpolated.
@@ -89,6 +96,4 @@ bytes change. This does not authenticate the archive, authorize execution or
 promotion, demonstrate sandbox containment, or qualify a host/full release.
 All previously blocked release requirements remain blocked.
 
-Tests: `python3 -B scripts/test-sqlite-query.py -v`. Set
-`MOONFORT_QUERY_EVIDENCE` to a fresh directory to retain the synthetic SQLite
-databases, real review ZIPs, SQL, typed parameters, commands and full outputs.
+The [portable review suite](../tools/review/README.md) retains synthetic review ZIPs, SQL, typed parameters, commands and outputs in a fresh directory.

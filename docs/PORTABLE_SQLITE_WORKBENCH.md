@@ -1,13 +1,20 @@
 # Inspect one retained SQLite review copy interactively
 
-The optional Python standard-library workbench removes handwritten selection JSON
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
+The native MoonBit workbench removes handwritten selection JSON
 and locator copying from a local review journey. It reads and validates one existing
 MoonFort review ZIP at startup, pins the verified database bytes in memory, and
 serves only on IPv4 loopback. It does not run an executor or promote a result.
 
-From this source root, with Python 3.11+, SQLite 3.37+ and deserialize support:
+From this source root, with SQLite 3.37+ and deserialize support:
 
-    PYTHONDONTWRITEBYTECODE=1 python3 tools/sqlite_workbench.py review.zip --database results/review.sqlite
+    "$review" workbench review.zip --database results/review.sqlite
 
 Open the printed 127.0.0.1 URL in your local browser. Its fragment contains a
 random per-process token; the page removes that fragment from the address bar
@@ -189,7 +196,7 @@ not redacted; review does not authorize sharing.
 
 ## Verification and limits
 
-    PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-sqlite-workbench.py
+    moon test tools/review --target native
 
 The test uses real retained-format ZIP fixtures, the real loopback server and
 production JavaScript through a minimal DOM harness in Node. It covers typed
@@ -198,13 +205,13 @@ NULL, literal hostile names, stale in-flight results, fixed-copy binding, write/
 ATTACH/unsafe-function refusals, request bounds, and Host/Origin/token checks.
 It also exercises crosstab controls, exact NULL/text/integer categories, typed
 filters, totals, exact original members, empty intersections and Back over the
-real HTTP server. Existing `scripts/test-sqlite-crosstab.py` covers the underlying
+real HTTP server. Existing `scripts/test-portable-reviews.mbtx` covers the underlying
 reader and CLI including real/BLOB categories and the category bound.
 Numeric-band tests cover explicit mixed integer/real boundaries, inclusive and
 exclusive edges, adjacent integers above JavaScript's safe range, filtered totals,
 excluded storage classes, original records, empty selections, invalid boundaries,
 Back, and stale replies after member/Back navigation. Existing
-`scripts/test-sqlite-histogram.py` also exercises the reader and retained-ZIP CLI.
+`scripts/test-portable-reviews.mbtx` also exercises the reader and retained-ZIP CLI.
 It is not a graphical browser, accessibility, real executor, provider, native
 producer, containment, hardware or full-product qualification.
 

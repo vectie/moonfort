@@ -1,0 +1,9 @@
+import {
+  "moonbit-community/rabbita/js",
+  "vectie/moonfort-browser/dom",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8",
+}
+
+supported_targets = "js"

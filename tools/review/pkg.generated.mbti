@@ -1,0 +1,70 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonfort/tools/review"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+type UsageError
+
+// Types and methods
+#derive(@json.ToJson)
+type Aggregate
+
+type Args
+
+type Bundle
+
+#derive(@json.ToJson)
+type Column
+
+type Comparison
+
+type Conditions
+
+type Coverage
+
+type Database
+
+type Extreme
+
+type ForeignKey
+
+type Group
+
+#derive(Compare, Eq, Hash)
+type Identity
+
+type Measure
+
+type Navigation
+
+type Observation
+
+type Output
+
+type Page
+
+type Policy
+
+type Reader
+
+type Selection
+
+type Snapshot
+
+#derive(@json.ToJson)
+type Table
+
+#derive(Eq, @debug.Debug)
+type Value
+
+type Workbench
+
+// Type aliases
+
+// Traits

@@ -1,5 +1,12 @@
 # Compare retained test outcomes offline
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 A reviewer can compare two already-exported `browse-retention bundle` ZIPs and
 see which reported testcase outcomes changed before deciding which exact output
 to inspect. This is distinct from retained file-inventory comparison, one-report
@@ -9,8 +16,8 @@ in MOONFORT-W04 without executing a workload or promoting artifacts.
 From the repository root, with two genuine previously exported bundles:
 
 ```sh
-python3 tools/junit_review.py before.zip after.zip --report reports/tests.xml > new-review.json 2> new-review.context.json
-python3 tools/junit_review.py before.zip after.zip --report reports/tests.xml --changes-only --format csv > new-changes.csv 2> new-changes.context.json
+"$review" junit before.zip after.zip --report reports/tests.xml > new-review.json 2> new-review.context.json
+"$review" junit before.zip after.zip --report reports/tests.xml --changes-only --format csv > new-changes.csv 2> new-changes.context.json
 ```
 
 Use fresh output names and check the exit status. `--after-report new/tests.xml`
@@ -73,13 +80,10 @@ rerun tests, certify a regression, approve execution, accept work or promote it.
 ## Verification
 
 ```sh
-python3 scripts/test-junit-review.py
-python3 scripts/test-coverage-review.py
+moon run scripts/test-portable-reviews.mbtx --target native -- "$PWD/_build/native/debug/build/tools/review/review.exe" "$PWD/tools/review/fixtures" /absolute/fresh-evidence
 ```
 
-The stdlib functional suite constructs real ZIPs in native producer manifest
+The native functional suite replays synthetic ZIPs in native producer manifest
 format, invokes the CLI, reopens JSON/CSV, verifies fingerprints/source drillback,
-and proves both inputs unchanged. Evidence stays in the printed directory;
-`MOONFORT_JUNIT_EVIDENCE` and `MOONFORT_COVERAGE_EVIDENCE` can choose separate new
-directories. This does not requalify the native producer, executor, backend,
-browser, provider, hardware or full product. No Moon or dependency install needed.
+and proves both inputs unchanged. The suite retains evidence in the specified directory. This does not requalify the native producer, executor, backend,
+browser, provider, hardware or full product.

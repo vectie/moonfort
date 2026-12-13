@@ -3,9 +3,12 @@ package "vectie/moonfort/internal/junit"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
+pub fn observations(String) -> Array[@json.Json] raise
+
 pub fn parse(String) -> Report raise
 
 // Errors

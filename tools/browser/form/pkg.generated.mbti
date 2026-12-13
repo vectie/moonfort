@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonfort-browser/form"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn mount(@js.Value, @js.Value) -> @js.Value
+
+pub fn runtime() -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

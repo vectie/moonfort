@@ -1,5 +1,12 @@
 # Cross two categories in retained SQLite results
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 MoonFort retains execution artifacts for inspection. Compare owners against
 statuses, suites against outcomes, or machines against error classes with a
 two-axis count matrix and directly inspect each intersection's original records.
@@ -16,7 +23,7 @@ and two distinct stored column names in a local recipe:
 From the repository root:
 
 ```
-python3 -B tools/sqlite_review.py review.zip --database results/samples.sqlite crosstab --selection axes.json > matrix.json 2> matrix-context.json
+"$review" sqlite review.zip --database results/samples.sqlite crosstab --selection axes.json > matrix.json 2> matrix-context.json
 ```
 
 `row_keys` and `column_keys` label the `counts` matrix. Every intersection is
@@ -32,7 +39,7 @@ produce empty axes and zero total. The complete bounded selection is scanned:
 at most 10000 rows, 64 categories per axis and 16 MiB projection/output.
 Exceeding a bound produces no partial stdout; narrow the recipe and rerun.
 
-Python 3.11+, SQLite 3.37+ with deserialize support, and standard library only.
-Run `python3 -B scripts/test-sqlite-crosstab.py -v`. Retain the original ZIP and
+Use SQLite 3.37+ with deserialize support.
+Follow the [portable review test instructions](../tools/review/README.md). Retain the original ZIP and
 recipe with the result. Production sandbox, host UI and release gates remain
 separate and are not qualified by this local retained-copy analysis.

@@ -1,5 +1,12 @@
 # Inspect retained SQLite result databases
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 A generated result can be a database rather than a text report. Open an existing
 MoonFort [retained review ZIP](RETAINED_REVIEW_BUNDLE.md), discover its table
 columns, select the relevant records, and export a reusable JSON or CSV page.
@@ -9,8 +16,7 @@ the original task, alter its output, approve it, or promote it.
 
 ## Discover, select, and export
 
-Requires Python 3.11+ with the standard-library sqlite3 module, SQLite 3.37+ and
-its deserialize support. No package installation or server is involved. Start
+Requires SQLite 3.37+ with deserialize support. Start
 with a previously downloaded product review ZIP containing a standalone SQLite
 artifact. The exact path must have been selected into that ZIP. The tool never
 contacts the executor or retrieves missing database sidecars.
@@ -18,7 +24,7 @@ contacts the executor or retrieves missing database sidecars.
 From this repository root:
 
 ```sh
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite schema > new-schema.json 2> new-schema.context.json
+"$review" sqlite review.zip --database results/review.sqlite schema > new-schema.json 2> new-schema.context.json
 ```
 
 The schema lists tables, column names and declared types, primary-key positions,
@@ -44,8 +50,8 @@ Create a local selection file, for example `failed-samples.json`:
 Then inspect a page or export a spreadsheet review copy:
 
 ```sh
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite rows --selection failed-samples.json --limit 100 > new-rows.json 2> new-rows.context.json
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite rows --selection failed-samples.json --limit 100 --format csv > new-rows.csv 2> new-csv.context.json
+"$review" sqlite review.zip --database results/review.sqlite rows --selection failed-samples.json --limit 100 > new-rows.json 2> new-rows.context.json
+"$review" sqlite review.zip --database results/review.sqlite rows --selection failed-samples.json --limit 100 --format csv > new-rows.csv 2> new-csv.context.json
 ```
 
 Keep the ZIP, selection file, output and stderr context together. Output contains
@@ -92,7 +98,7 @@ columns live in the context. Every cell is `{ "type": ..., "value": ... }`:
 - `null`: JSON null
 - `text`: exact text, including newlines and empty strings
 - `integer`: signed decimal string, preserving all 64 bits
-- `real`: finite Python/SQLite floating-point value represented as a string;
+- `real`: finite SQLite floating-point value represented as a string;
   original source spelling before insertion into SQLite cannot be recovered
 - `blob`: canonical base64 string, including the empty string for empty bytes
 
@@ -130,7 +136,7 @@ signature verification, current execution state, current retention rights or
 complete inclusion of all scratch artifacts. Historical copies remain reviewable
 after their recorded retrieval expiry. Nothing redacts potentially private data
 or grants permission to share it. SQLite parsing is not an arbitrary-code sandbox
-qualification; use a maintained Python/SQLite runtime.
+qualification; use a maintained SQLite runtime.
 
 ## Supported files and limits
 
@@ -152,28 +158,26 @@ instructions across schema and row reads. This is bounded in-memory inspection,
 not streaming, a wall-clock deadline, or complete database integrity certification.
 
 Success exits 0 with output on stdout and JSON context on stderr. Read/validation
-failures exit 1 with a stderr diagnostic and no candidate bytes; argparse errors
+failures exit 1 with a stderr diagnostic and no candidate bytes; argument errors
 exit 2. Use fresh output names and check exit status. Shell redirection can
 truncate files before the tool starts; output I/O failure can leave partial files.
 
 ## Focused verification
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-sqlite-review.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-coverage-review.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-junit-review.py
+moon run scripts/test-portable-reviews.mbtx --target native -- "$PWD/_build/native/debug/build/tools/review/review.exe" "$PWD/tools/review/fixtures" /absolute/fresh-evidence
 ```
 
-The SQLite tests create real standalone SQLite bytes inside native-format review
+The SQLite tests use standalone SQLite bytes inside native-format review
 ZIP fixtures, invoke the production CLI, discover schema, filter/sort/page, drill
 back by locators, reopen typed JSON/CSV, and verify input and output fingerprints.
 They cover empty selections, Unicode/quoted names, composite keys, generated
 column disclosure, relocation, and explicit unsupported input. Evidence is kept
-in the printed directory; `MOONFORT_SQLITE_EVIDENCE` selects a fresh one.
+in the specified directory.
 
 The native ZIP producer, original workload, real executor, local/AEN containment,
 browser, provider, hardware and full product are not executed or requalified.
-No Moon command or dependency install is needed. R50 remains the last fully
+R50 remains the last fully
 verified cumulative checkpoint; R51–55 are separate.
 # Custom questions
 

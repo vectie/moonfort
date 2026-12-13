@@ -1,0 +1,53 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonfort-browser/harness"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn argv(Int32) -> String
+
+pub fn blob(String) -> @js.Value
+
+pub fn create(String) -> Browser
+
+pub fn deferred() -> (@js.Value, (@js.Value) -> Unit)
+
+pub fn finish_run(async () -> Unit) -> Unit
+
+pub async fn fire(@js.Value, event? : String) -> Unit
+
+pub fn label(@js.Value) -> String
+
+pub fn read(String) -> String
+
+pub fn rejected(String) -> @js.Value
+
+pub fn resolved(@js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+pub struct Browser {
+  context : @js.Value
+  nodes : @js.Value
+  body : @js.Value
+  downloads : Array[(String, @js.Value)]
+  timers : Array[@js.Value]
+  revoked : Array[String]
+}
+pub async fn Browser::click(Self, String, event? : String) -> Unit
+pub fn Browser::content(Self, String) -> String
+pub fn Browser::disabled(Self, String) -> Bool
+pub async fn Browser::download(Self, String, String) -> String
+pub fn Browser::el(Self, String) -> @js.Value
+pub fn Browser::finish(Self) -> Unit raise
+pub fn Browser::input(Self, String, String) -> Unit
+pub fn Browser::load(Self, String) -> Unit
+pub fn Browser::require_text(Self, String, String) -> Unit raise
+pub fn Browser::start(Self, String, event? : String) -> @js.Value
+
+// Type aliases
+
+// Traits

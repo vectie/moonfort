@@ -1,5 +1,12 @@
 # Retained CSV SQL workbench (R801)
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 MoonFort is the retained-artifact reviewer. This extends MOONFORT-W04's output
 inspection lane: inspect a retained CSV with the existing SQL workbench before
 any separate promotion decision. It does not complete W04's broader acceptance
@@ -7,10 +14,10 @@ requirements or authorize execution or promotion.
 
 ## Open and explore
 
-Use Python 3.11+ with SQLite 3.37+ and the existing retained review ZIP format:
+Use SQLite 3.37+ and the existing retained review ZIP format:
 
 ```
-python3 tools/sqlite_workbench.py retained-review.zip --csv reports/results.csv
+"$review" workbench retained-review.zip --csv reports/results.csv
 ```
 
 The argument is the exact artifact path from the ZIP's manifest, not a host file.
@@ -51,8 +58,7 @@ runs merely because a worksheet is reopened.
 - UTF-8, optional initial UTF-8 BOM, comma-separated, first record is the header
 - Standard CSV quoting, LF or CRLF, quoted embedded line endings
 - 1–128 columns; all data records must have exactly the header width
-- Existing retained-artifact size limit: 1 MiB; Python CSV field limit applies
-  (131072 characters with the standard runtime default)
+- Existing retained-artifact size limit: 1 MiB; each CSV field may contain up to 131072 characters
 - Header-only CSV is a valid empty table; empty files or ragged records are refused
 - One selected CSV only; no delimiter guessing, headerless mode or cross-file join
 - Existing SQL authorizer, query runtime/result bounds and displayed-export scope apply
@@ -64,10 +70,10 @@ SQLite mode is unchanged.
 
 ## Validation
 
-`scripts/test-sqlite-workbench.py` covers real loopback HTTP, exact CSV strings,
+`moon test tools/review --target native` covers real loopback HTTP, exact CSV strings,
 duplicate/empty header mapping, header-only input, CASE and multiple numeric sums,
 original-byte preservation, and production JavaScript displayed CSV/JSON export.
 The existing SQLite workbench tests run in the same suite; the separate custom-SQL
 regression suite verifies the existing reader. UI execution uses a minimal DOM,
-not a full browser or layout qualification. No native build, deployment, live
+not a full browser or layout qualification. No deployment, live
 provider, microVM or promotion validation is claimed.

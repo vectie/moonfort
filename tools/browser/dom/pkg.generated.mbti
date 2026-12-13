@@ -1,0 +1,82 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonfort-browser/dom"
+
+import {
+  "moonbit-community/rabbita/js",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn absent(@js.Value) -> Bool
+
+pub fn append(@js.Value, @js.Value) -> Unit
+
+pub fn[T] arg(T) -> @js.Value
+
+pub fn array(@json.Json, String) -> Array[@json.Json]
+
+pub fn call(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn child(@js.Value, Int32) -> @js.Value
+
+pub fn children(@js.Value) -> Array[@js.Value]
+
+pub fn clear(@js.Value) -> Unit
+
+pub fn content(String, String) -> Unit
+
+pub fn disabled(String, Bool) -> Unit
+
+pub fn el(String) -> @js.Value
+
+pub fn field(@json.Json, String) -> String
+
+pub fn get(@json.Json, String) -> @json.Json
+
+pub fn global(String) -> @js.Value
+
+pub fn input(String) -> String
+
+pub fn invoke(@js.Value, String, FixedArray[@js.Value]) -> Unit
+
+pub fn items(@json.Json) -> Array[@json.Json]
+
+pub fn json(@json.Json) -> @js.Value
+
+pub fn merge(@json.Json, @json.Json) -> @json.Json
+
+pub fn message(Error) -> String
+
+pub fn node(String, label? : String) -> @js.Value
+
+pub fn number(@json.Json) -> Int32
+
+pub fn obj() -> @js.Value
+
+pub fn on_async(@js.Value, String, async () -> Unit) -> Unit
+
+pub fn pretty(@json.Json) -> String
+
+pub fn prop(@js.Value, String) -> @js.Value
+
+pub fn require(Bool, String) -> Unit raise
+
+pub fn[T] set(@js.Value, String, T) -> Unit
+
+pub fn str(@json.Json) -> String
+
+pub fn task(async () -> Unit) -> @js.Value
+
+pub fn text(@js.Value) -> String
+
+pub fn value(@js.Value) -> String
+
+pub async fn wait(@js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

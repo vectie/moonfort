@@ -15,6 +15,7 @@ priv struct XmlReader {
   mut position : Int32
   mut line : Int32
   mut nodes : Int32
+  review : Bool
 }
 
 ///|
@@ -239,7 +240,14 @@ fn XmlReader::misc(self : XmlReader) -> Unit raise {
 
 ///|
 fn XmlReader::element(self : XmlReader, depth : Int32) -> XmlElement raise {
-  guard depth <= 32 && self.nodes < 20_000 else {
+  guard (if self.review {
+    depth <= 64 && self.nodes < 262144
+  } else {
+    depth <= 32 && self.nodes < 20000
+  }) else {
+    if self.review {
+      fail("JUnit nesting exceeds 64 or XML element bound")
+    }
     fail("XML exceeds 32 levels or 20000 elements")
   }
   self.nodes += 1
@@ -284,11 +292,11 @@ fn XmlReader::element(self : XmlReader, depth : Int32) -> XmlElement raise {
 }
 
 ///|
-fn parse_xml(text : String) -> XmlElement raise {
+fn parse_xml(text : String, review~ : Bool = false) -> XmlElement raise {
   guard @utf8.encode(text).length() <= 1_048_576 else {
     fail("JUnit XML exceeds 1 MiB")
   }
-  guard !text.replace_all(old="\r\n", new="\n").contains("\r") else {
+  guard review || !text.replace_all(old="\r\n", new="\n").contains("\r") else {
     fail("JUnit XML requires LF or CRLF lines for source drillback")
   }
   let normalized = text
@@ -305,6 +313,7 @@ fn parse_xml(text : String) -> XmlElement raise {
     position: 0,
     line: 1,
     nodes: 0,
+    review,
   }
   if reader.starts("<?xml") {
     reader.expect("<?xml")

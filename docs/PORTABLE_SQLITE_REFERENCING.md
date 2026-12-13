@@ -1,5 +1,12 @@
 # Find the retained records that reference a reviewed row
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 When a retained database shows a particular run or configuration, a reviewer
 needs to see its samples or runs before deciding which output to inspect.
 `referencing` starts from that exact parent row, follows one declared incoming
@@ -14,13 +21,13 @@ original command, contact the executor, change retained data, or promote output.
 
 ## Discover a relationship and inspect a parent row
 
-Use the same standalone database copies, Python 3.11+ and SQLite 3.37+ with
+Use the same standalone database copies, SQLite 3.37+ with
 `deserialize` support as [ordinary SQLite review](PORTABLE_SQLITE_REVIEW.md).
-No dependency installation is required. From the repository root:
+From the repository root, after building the reviewer.
 
 ```sh
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite schema > new-schema.json 2> new-schema.context.json
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite rows --selection chosen-run.json > new-runs.json 2> new-runs.context.json
+"$review" sqlite review.zip --database results/review.sqlite schema > new-schema.json 2> new-schema.context.json
+"$review" sqlite review.zip --database results/review.sqlite rows --selection chosen-run.json > new-runs.json 2> new-runs.context.json
 ```
 
 For example, `chosen-run.json` can select a run with an exact stored name:
@@ -44,25 +51,9 @@ one incoming declaration from `samples`, instead of silently choosing a row or
 relationship. It creates a recipe pinned to the inspected database bytes:
 
 ```sh
-python3 - <<'PY'
-import json
-from pathlib import Path
-schema = json.loads(Path('new-schema.json').read_text())
-page = json.loads(Path('new-runs.json').read_text())
-assert schema['source'] == page['source'], 'Use the same retained database copy'
-assert len(page['rows']) == 1 and not page['has_more'], 'Inspect and select exactly one run'
-parent = next(item for item in schema['objects'] if item['name'] == 'runs')
-keys = [key for key in parent['incoming_foreign_keys'] if key['child_table'] == 'samples']
-assert len(keys) == 1, 'Choose a specific incoming declaration'
-recipe = {'database_sha256': page['source']['source_file']['fingerprint'],
-          'table': 'runs', 'locator': page['rows'][0]['locator'],
-          'child_table': keys[0]['child_table'], 'foreign_key': keys[0]['id'],
-          'where': [{'column': 'status', 'value': {'type': 'text', 'value': 'failed'}}]}
-with open('new-failed-children.json', 'x', encoding='utf-8') as output:
-    json.dump(recipe, output, ensure_ascii=False, indent=2)
-PY
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite referencing --selection new-failed-children.json --limit 100 > new-failures.json 2> new-failures.context.json
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite referencing --selection new-failed-children.json --limit 100 --format csv > new-failures.csv 2> new-failures-csv.context.json
+moon run scripts/review-selection.mbtx --target native -- referencing new-schema.json new-runs.json new-failed-children.json
+"$review" sqlite review.zip --database results/review.sqlite referencing --selection new-failed-children.json --limit 100 > new-failures.json 2> new-failures.context.json
+"$review" sqlite review.zip --database results/review.sqlite referencing --selection new-failed-children.json --limit 100 --format csv > new-failures.csv 2> new-failures-csv.context.json
 ```
 
 Check exit status before using a result. Use new output filenames: shell
@@ -148,11 +139,7 @@ Acceptance, named review, and promotion remain separate.
 ## Focused verification
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-sqlite-referencing.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-sqlite-relations.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-sqlite-review.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-coverage-review.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-junit-review.py
+moon run scripts/test-portable-reviews.mbtx --target native -- "$PWD/_build/native/debug/build/tools/review/review.exe" "$PWD/tools/review/fixtures" /absolute/fresh-evidence
 ```
 
 The new CLI journeys cover schema discovery, configuration → runs → filtered
@@ -161,10 +148,9 @@ child affinity, NOCASE, null and unused keys, duplicate parent keys, explicit
 multiple/self relationships, quoted identifiers, typed CSV reopen, unchanged
 source hashes, relocation, and stale selection refusal. An independent SQLite
 foreign-key constraint fixture checks the conflicting-affinity expectation.
-Inputs, recipes and outputs are retained in the printed evidence directory;
-`MOONFORT_REFERENCING_EVIDENCE` can specify a new directory.
+Inputs, recipes and outputs are retained in the specified evidence directory.
 
 These local tests do not qualify the native ZIP producer, original workload,
 executor, browser, host/AEN containment, providers, hardware, or full product.
-No Moon command or dependency installation is required. R50 remains the last
+R50 remains the last
 fully verified cumulative checkpoint; R51–55 are separate.

@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonfort-browser/workbench"
+
+// Values
+
+// Errors
+
+// Types and methods
+type State
+
+type View
+
+// Type aliases
+
+// Traits

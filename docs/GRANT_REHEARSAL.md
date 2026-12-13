@@ -36,7 +36,7 @@ closed. The result carries no trusted host paths or credentials.
 
 ## Bounded qualification
 
-`tests/grant-rehearsal-cli.mjs COMPILED-PUBLISHER` drives the real native CLI with
+`moon run tests/grant-rehearsal-cli.mbtx --target native -- ABSOLUTE-PUBLISHER NEW-ABSOLUTE-DIRECTORY` drives the real native CLI with
 owner-private disposable synthetic configuration, copies of tool binaries that
 are never executed, and synthetic grants. It checks correction/recheck, repeated
 read-only checks, changed command and trusted binding, expiry, missing review,
@@ -45,10 +45,5 @@ compatibility. Native tests in `executor/grant_rehearsal_wbtest.mbt` additionall
 cover changed limits, working directory and read-root policy. No real grants,
 credentials, backend executions, OS permission settings or account access change.
 
-The round's `run-focused.sh` verifies every compiled source and native-binary
-SHA-256 before reusing the exact built artifacts, then checks two emitted native
-test results and twelve CLI assertions. It accepts an alternate source root for
-replay verification. The retained build recipe uses the exact toolchain,
-`moonbitlang/async@0.20.4` and `moonbitlang/x@0.4.49`, an external target,
-private HOME/XDG and a serialized stripped native build. Full native/security,
+Full native/security,
 Firecracker/AEN, hostile-host and physical-runtime release gates remain unrun.

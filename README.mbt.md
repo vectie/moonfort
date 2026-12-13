@@ -219,8 +219,10 @@ analysis, compute effective severity, or promote artifacts.
 
 ## Compare coverage evidence offline
 
+Build the [native review tool](tools/review/README.md) with `moon build tools/review --target native` and set `review="$PWD/_build/native/debug/build/tools/review/review.exe"`.
+
 [Review line-coverage changes across retained review ZIPs](docs/PORTABLE_COVERAGE_REVIEW.md)
-with `python3 tools/coverage_review.py before.zip after.zip --report reports/coverage.info`.
+with `"$review" coverage before.zip after.zip --report reports/coverage.info`.
 Union repeated LCOV test observations, inspect changed coverage coordinates and
 checksum conflicts, and export JSON or CSV with original receipt/report-line
 provenance. This is local evidence review, not code-equivalent regression proof
@@ -229,7 +231,7 @@ or execution/promotion authority.
 ## Inspect retained database results
 
 [Explore SQLite tables from a retained review ZIP](docs/PORTABLE_SQLITE_REVIEW.md)
-with `python3 tools/sqlite_review.py review.zip --database results/review.sqlite schema`.
+with `"$review" sqlite review.zip --database results/review.sqlite schema`.
 Select stored columns, exact typed filters and ordering in a local JSON recipe;
 page records with source-row locators and export typed JSON/CSV with receipt,
 database, selection and output fingerprints. This inspects a self-contained

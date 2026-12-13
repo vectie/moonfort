@@ -1,5 +1,12 @@
 # Review coverage changes across retained ZIP copies
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 Compare LCOV line observations from two existing MoonFort review bundles without
 reopening the executor or rerunning the original commands. An operator can find
 lines that were reported covered before and unhit afterward, lines now covered,
@@ -14,7 +21,7 @@ does not modify the execution boundary, acceptance or promotion process.
 
 ## Workflow
 
-Use Python 3.9+ and its standard library. Start with two existing ZIPs produced
+Use the native MoonBit reviewer. Start with two existing ZIPs produced
 by the [retained review bundle](RETAINED_REVIEW_BUNDLE.md) workflow. If retrieving
 copies in a separately configured native environment, use the existing command:
 
@@ -23,12 +30,12 @@ browse-retention bundle --prefix reports/ < before-binding.json > before.zip
 browse-retention bundle --prefix reports/ < after-binding.json > after.zip
 ```
 
-The Python tool itself does not run these commands or need their configuration.
+The MoonBit tool itself does not run these commands or need their configuration.
 The exact LCOV path must be among the files selected into each ZIP:
 
 ```sh
-python3 tools/coverage_review.py before.zip after.zip --report reports/coverage.info > coverage-review.json 2> coverage-review.context.json
-python3 tools/coverage_review.py before.zip after.zip --report reports/coverage.info --changes-only --format csv > coverage-changes.csv 2> coverage-changes.context.json
+"$review" coverage before.zip after.zip --report reports/coverage.info > coverage-review.json 2> coverage-review.context.json
+"$review" coverage before.zip after.zip --report reports/coverage.info --changes-only --format csv > coverage-changes.csv 2> coverage-changes.context.json
 ```
 
 Use `--after-report renamed/coverage.info` if the second report has a different
@@ -124,19 +131,17 @@ bundle copies. No dependencies are installed or replaced.
 
 Success exits 0, writes a complete comparison to stdout and JSON context to
 stderr. Validation/read failures exit 1 with a stderr diagnostic and no partial
-comparison; argparse errors exit 2. Prepare new output paths and check exit
+comparison; argument errors exit 2. Prepare new output paths and check exit
 status. Shell redirection can truncate existing files before the program starts,
 and output I/O failure can still leave partial files. Both ZIPs remain unchanged.
 Retained evidence can be private; nothing redacts it or authorizes sharing.
 
 ## Focused qualification
 
-`python3 scripts/test-coverage-review.py` exercises real ZIP files in the native
+`scripts/test-portable-reviews.mbtx` exercises real ZIP files in the native
 producer's format, CRLF and LF LCOV, union by coordinate across test records,
 changed/missing/conflicting checksums, added/removed observations, renamed report
 paths, relocation/reopen, JSON/CSV readback, source-line drillback and bounded
-failure behavior. All synthetic inputs and subprocess outputs remain in the
-printed evidence directory; set `MOONFORT_COVERAGE_EVIDENCE` to a new directory
-when desired. The native bundle producer, browser, original tests, live executor,
+failure behavior. The suite retains synthetic inputs and subprocess outputs in the specified evidence directory. The native bundle producer, browser, original tests, live executor,
 local/AEN containment and full product suite are not rerun or qualified here.
 R50 remains the last fully verified cumulative checkpoint; R51–55 are separate.

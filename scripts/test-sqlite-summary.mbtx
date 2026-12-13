@@ -1,13 +1,16 @@
-///|
+----
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/async@0.20.2/fs",
-  "moonbitlang/async@0.20.2/process",
+  "moonbitlang/async@0.22.11/gzip",
+  "moonbitlang/x@0.5.9/codec/base64",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/x@0.4.49/crypto",
+  "moonbitlang/x@0.5.9/crypto",
 }
+----
 
 ///|
 fn field(value : Json, key : String) -> Json raise {
@@ -101,34 +104,33 @@ async fn main {
   let source = args[1]
   let evidence = args[2]
   @fs.mkdir(evidence, permission=0o700)
-  let extra_env = { "PYTHONDONTWRITEBYTECODE": "1" }
-  // Reuse the repository's existing fixture producers unchanged. New workflow
-  // orchestration and assertions are MoonBit; no Python automation is generated.
-  for
-    (suite, variable, folder) in [
-      ("test-sqlite-review.py", "MOONFORT_SQLITE_EVIDENCE", "reader"),
-      (
-        "test-sqlite-comparison.py", "MOONFORT_COMPARISON_EVIDENCE", "comparison",
-      ),
-    ] {
-    extra_env[variable] = evidence + "/" + folder
-    let (code, out, err) = @process.collect_output(
-      "/usr/bin/python3",
-      [source + "/scripts/" + suite],
-      extra_env~,
-    )
-    @fs.write_file(
-      evidence + "/" + folder + ".log",
-      out.text() + err.text(),
-      create_mode=CreateNew,
-    )
-    assert_eq(code, 0, msg=err.text())
+  let cli = source + "/_build/native/debug/build/tools/review/review.exe"
+  let fixture = evidence + "/fixture"
+  @fs.mkdir(fixture, permission=0o700)
+  let seeds = {
+    "31621940b8bb6459abc76355354c552468cf4b8107bbf4b7338e254029d5348f": "retained",
+    "e100ea43fe2a79454b26f61049609a684ea522672aa3b0ad9901253d76b89f47": "maximum",
+    "9fd8e02ce1392d18995c5c8ecc94ef26841c5a2270ea270ecaa96afde055b5f6": "excessive",
+    "58b8b2872120b574920132ed45bc1a046e7625afa7b0328b53237b03dc4a6616": "composite-before",
   }
-  let fixture = evidence +
-    "/reader/test_schema_discovers_ordinary_tables_and_marks_views"
+  let input = @fs.open(
+    source + "/tools/review/fixtures/files.b64.gz",
+    mode=ReadOnly,
+  )
+  defer input.close()
+  let records = @gzip.Decoder(input).read_all().text()
+  for line in records.split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    if seeds.get(line[:64].to_owned()) is Some(name) {
+      let data = @base64.decode(line[65:])
+      assert_eq(digest(data), line[:64].to_owned())
+      @fs.write_file(fixture + "/" + name + ".zip", data, create_mode=CreateNew)
+    }
+  }
   let archive = fixture + "/retained.zip"
-  let bytes = @fs.read_file(fixture + "/original.sqlite").binary()
-  let hash = digest(bytes)
+  let hash = "f8c4f8a9238e7bdecd489e46ef1882ca2330b85bbc93127e3703f46b5f4b3bb1"
   let original_zip = @fs.read_file(archive).binary()
   let recipe : Json = {
     "database_sha256": hash,
@@ -149,18 +151,12 @@ async fn main {
     @fs.write_file(recipe_path, raw, create_mode=CreateNew)
     let original = @fs.read_file(zip).binary()
     let (code, out, err) = @process.collect_output(
-      "/usr/bin/python3",
+      cli,
       [
-        source + "/tools/sqlite_review.py",
-        zip,
-        "--database",
-        "results/review.sqlite",
-        command,
-        "--selection",
+        "sqlite", zip, "--database", "results/review.sqlite", command, "--selection",
         recipe_path,
       ] +
       options,
-      extra_env~,
     )
     @fs.write_file(
       evidence + "/" + label + ".stdout",
@@ -182,16 +178,16 @@ async fn main {
     let context = @json.parse(err.text())
     assert_eq(
       field(context, "candidate_sha256"),
-      digest(out.binary()).to_json(),
+      ToJson::to_json(digest(out.binary())),
     )
     assert_eq(
       field(context, "candidate_size_bytes"),
-      out.binary().length().to_json(),
+      ToJson::to_json(out.binary().length()),
     )
-    assert_eq(field(context, "selection_sha256"), digest(raw).to_json())
+    assert_eq(field(context, "selection_sha256"), ToJson::to_json(digest(raw)))
     assert_eq(
       at(context, ["source", "bundle_sha256"]),
-      digest(original).to_json(),
+      ToJson::to_json(digest(original)),
     )
     assert_eq(
       at(context, ["source", "source_file", "fingerprint"]),
@@ -440,7 +436,7 @@ async fn main {
     (label, invalid, diagnostic) in [
       (
         "stale",
-        edit(recipe, "database_sha256", "0".repeat(64).to_json()),
+        edit(recipe, "database_sha256", ToJson::to_json("0".repeat(64))),
         "fingerprint",
       ),
       ("unknown-group", edit(recipe, "group_by", ["missing"]), "stored columns"),
@@ -504,16 +500,17 @@ async fn main {
     false,
   )
 
-  let boundary = evidence +
-    "/comparison/test_complete_scan_bound_never_silently_compares_first_page"
+  let boundary = fixture
   for
     (name, success, count) in [
       ("maximum", true, 10000),
       ("excessive", false, 10001),
     ] {
-    let pinned = digest(
-      @fs.read_file(boundary + "/" + name + ".sqlite").binary(),
-    )
+    let pinned = if success {
+      "6bf94f61652e4211b51e2f2ed0a734cbf537261a19d4e8280348206a438c7f89"
+    } else {
+      "dc9ae8d50df19a272ee7c5c42b99a8c4f254cf2c2f3b4e026d3b3e3cdcf6d036"
+    }
     let selection : Json = {
       "database_sha256": pinned,
       "table": "results",
@@ -529,7 +526,7 @@ async fn main {
       success,
     )
     if success {
-      assert_eq(field(ctx, "selected_row_count"), count.to_json())
+      assert_eq(field(ctx, "selected_row_count"), ToJson::to_json(count))
       let sum = at(array(field(@json.parse(value), "groups"))[0], [
         "measures", "key", "sum",
       ])
@@ -538,12 +535,9 @@ async fn main {
       assert_true(value.contains("no partial result"))
     }
   }
-  let composite = evidence +
-    "/comparison/test_composite_without_rowid_locators_and_quoted_names"
+  let composite = fixture
   let composite_recipe : Json = {
-    "database_sha256": digest(
-      @fs.read_file(composite + "/composite-before.sqlite").binary(),
-    ),
+    "database_sha256": "9958bf02af53542082a137ff633bc626d5691ac4e36964b6a5a539c165296599",
     "table": "月\"results",
     "group_by": ["part\"one"],
     "measures": ["slot"],
@@ -562,10 +556,10 @@ async fn main {
     2,
   )
   assert_eq(@fs.read_file(archive).binary(), original_zip)
-  assert_eq(@fs.read_file(fixture + "/original.sqlite").binary(), bytes)
+
   @fs.write_file(
     evidence + "/PASS.txt",
-    "SQLite grouped summary and paged drillback journeys passed, including exact rational measures, type distinctions, CSV, filters, stale input, composite locators and complete-scan bounds. Existing reader and comparison regressions passed.\n",
+    "SQLite grouped summary and paged drillback journeys passed, including exact rational measures, type distinctions, CSV, filters, stale input, composite locators and complete-scan bounds.\n",
     create_mode=CreateNew,
   )
   println(

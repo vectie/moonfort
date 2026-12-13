@@ -1,0 +1,6 @@
+import {
+  "moonbit-community/rabbita/js",
+  "vectie/moonfort-browser/dom",
+}
+
+supported_targets = "js"

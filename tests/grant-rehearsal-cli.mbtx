@@ -1,0 +1,247 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn empty(path : String) -> Unit {
+  let dir = @fs.opendir(path)
+  defer dir.close()
+  assert_true(dir.read_all(include_hidden=true).is_empty(), msg=path)
+}
+
+///|
+fn grant(
+  expiry : String,
+  memory~ : Int32 = 128,
+  args~ : Array[String] = [],
+  expires~ : String = expiry,
+  id~ : String = "synthetic-review",
+) -> Json {
+  {
+    "protocol_version": 3,
+    "approval_id": id,
+    "request_id": "synthetic-request",
+    "workspace_id": "demo",
+    "backend": "LocalOs",
+    "enforcement_requirement": "AllowDegraded",
+    "network": "Deny",
+    "allowed_egress": [],
+    "allowed_commands": ["true"],
+    "limits": {
+      "wall_clock_ms": 2000,
+      "cpu_seconds": 1,
+      "memory_mib": memory,
+      "disk_mib": 16,
+      "processes": 16,
+      "output_bytes": 8192,
+    },
+    "working_directory": "",
+    "command": ["Exec", { "tool": "true", "args": args }],
+    "backend_config_id": "local",
+    "expires_at_ms": expires,
+  }
+}
+
+///|
+async fn run(
+  binary : String,
+  root : String,
+  candidate : Json,
+  args : Array[String],
+  value~ : Json = candidate,
+  malformed~ : Bool = false,
+  pending~ : Bool = false,
+) -> Json {
+  let approval = root + "/approval"
+  let scratch = root + "/scratch"
+  let config = root + "/config.json"
+  let input = root + "/input.json"
+  let body : Json = { "protocol_version": 3, "grant": value }
+  @fs.write_file(
+    input,
+    if malformed {
+      "{"
+    } else {
+      body.stringify()
+    },
+    permission=0o600,
+  )
+  let (status, out, err) = @async.with_timeout(10000, () => {
+    @process.collect_output(
+      binary,
+      args,
+      extra_env={ "MOONFORT_EXECUTOR_CONFIG": config },
+      stdin=@process.redirect_from_file(input),
+    )
+  })
+  assert_eq(status, 0, msg=err.text())
+  if !pending {
+    empty(approval + "/pending")
+  }
+  empty(approval + "/consumed")
+  empty(scratch)
+  @json.parse(out.text())
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, binary, root] &&
+    binary.has_prefix("/") &&
+    root.has_prefix("/") else {
+    fail("absolute publisher executable and fresh absolute directory required")
+  }
+  @fs.mkdir(root, permission=0o700)
+  let approval = root + "/approval"
+  let workspace = root + "/workspace"
+  let scratch = root + "/scratch"
+  let retention = root + "/retention"
+  for
+    name in [
+      "approval", "approval/pending", "approval/consumed", "workspace", "scratch",
+      "retention", "retention/output-artifacts", "retention/live-output",
+    ] {
+    @fs.mkdir(root + "/" + name, permission=0o700)
+  }
+  for name in ["true", "false"] {
+    @fs.write_file(
+      root + "/" + name,
+      @fs.read_file("/usr/bin/" + name),
+      permission=0o700,
+      create_mode=CreateNew,
+    )
+  }
+  let config = root + "/config.json"
+  async fn save(name : String) -> Unit {
+    let data : Json = {
+      "approval_root": approval,
+      "scratch_root": scratch,
+      "retention_root": retention,
+      "artifact_key_id": "synthetic-only",
+      "artifact_signing_key": "synthetic-fixture-not-a-real-secret-0123456789",
+      "workspaces": {
+        "demo": {
+          "root": workspace,
+          "read_only_roots": [workspace],
+          "allowed_backends": ["LocalOs"],
+          "allowed_networks": ["Deny"],
+          "allowed_egress": [],
+          "allowed_commands": ["true"],
+          "allow_degraded": true,
+        },
+      },
+      "local_tools": { "true": root + "/" + name },
+      "aen_backends": {},
+      "limits": {
+        "max_protocol_bytes": 65536,
+        "max_wall_clock_ms": 5000,
+        "max_cpu_seconds": 2,
+        "max_memory_mib": 256,
+        "max_disk_mib": 32,
+        "max_processes": 32,
+        "max_output_bytes": 65536,
+        "max_model_output_bytes": 32768,
+        "max_command_args": 16,
+        "max_argument_bytes": 4096,
+        "max_changed_paths": 32,
+        "retention_ms": "60000",
+      },
+    }
+    @fs.write_file(config, data.stringify(), permission=0o600)
+  }
+  save("true")
+  let expiry = (@env.now() + 60000UL).to_string()
+  let candidate = grant(expiry)
+  let check = ["--check"]
+  let fix = run(
+    binary,
+    root,
+    candidate,
+    check,
+    value=grant(expiry, memory=1000),
+  )
+  assert_true(
+    fix
+    is {
+      "ready_for_review": false,
+      "correction": { "field": "limits.memory_mib", .. },
+      ..
+    },
+    msg=fix.stringify(),
+  )
+  let review = run(binary, root, candidate, check)
+  guard review
+    is {
+      "ready_for_review": true,
+      "review_digest": String(digest),
+      "candidate": saved,
+      ..
+    } else {
+    fail(review.stringify())
+  }
+  assert_eq(saved, candidate)
+  assert_eq(digest.length(), 64)
+  assert_true(
+    run(binary, root, candidate, check)
+    is { "review_digest": String(repeated), .. } &&
+    repeated == digest,
+  )
+  let publish = ["--publish-reviewed", digest]
+  assert_true(
+    run(binary, root, candidate, publish, value=grant(expiry, args=["changed"]))
+    is { "error": { "code": "review-stale", .. }, .. },
+  )
+  save("false")
+  assert_true(
+    run(binary, root, candidate, publish)
+    is { "error": { "code": "review-stale", .. }, .. },
+  )
+  save("true")
+  assert_true(
+    run(binary, root, candidate, ["--publish-reviewed", ""])
+    is { "published": false, .. },
+  )
+  assert_true(
+    run(binary, root, candidate, publish, value=grant(expiry, expires="1"))
+    is { "published": false, .. },
+  )
+  assert_true(
+    run(binary, root, candidate, ["--check", "typo"])
+    is { "published": false, .. },
+  )
+  assert_true(
+    run(binary, root, candidate, check, malformed=true)
+    is { "published": false, .. },
+  )
+  assert_true(
+    run(binary, root, candidate, publish, pending=true)
+    is { "published": true, .. },
+  )
+  assert_eq(
+    @json.parse(
+      @fs.read_file(approval + "/pending/synthetic-review.json").text(),
+    ),
+    candidate,
+  )
+  assert_true(
+    run(binary, root, candidate, publish, pending=true)
+    is { "error": { "code": "grant-conflict", .. }, .. },
+  )
+  assert_true(
+    run(
+      binary,
+      root,
+      candidate,
+      [],
+      value=grant(expiry, id="synthetic-direct"),
+      pending=true,
+    )
+    is { "published": true, .. },
+  )
+  println("PASS: 12 synthetic rehearsal and publication checks, no execution")
+}

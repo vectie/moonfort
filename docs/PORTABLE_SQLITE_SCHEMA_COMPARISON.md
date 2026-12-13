@@ -1,5 +1,12 @@
 # Compare retained SQLite schemas and inspect the changed table
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 The named artifact reviewer can compare two retained databases, pick a changed
 table, read its before/after column and foreign-key declarations, then inspect
 actual rows in either source using the existing `rows`, `related` and
@@ -7,36 +14,28 @@ actual rows in either source using the existing `rows`, `related` and
 promotion takes place. This is an inspection aid for the review steps in
 MOONFORT-W04/W06/B09; it does not close those authored acceptance requirements.
 
-Requires Python 3.11+, SQLite 3.37+, and SQLite deserialize support. Use the
+Requires SQLite 3.37+, and SQLite deserialize support. Use the
 existing version-1 unencrypted stored review ZIPs with standalone rollback-mode
-SQLite artifacts. No installation, native build, server or extractor is needed.
+SQLite artifacts. No server or extractor is needed.
 
 ## Discover and pin both inputs
 
 From this repository root, inspect each supplied copy:
 
 ```sh
-python3 tools/sqlite_review.py before.zip --database results/review.sqlite schema > before-schema.json 2> before-schema.context.json
-python3 tools/sqlite_review.py after.zip --database changed/review.sqlite schema > after-schema.json 2> after-schema.context.json
+"$review" sqlite before.zip --database results/review.sqlite schema > before-schema.json 2> before-schema.context.json
+"$review" sqlite after.zip --database changed/review.sqlite schema > after-schema.json 2> after-schema.context.json
 ```
 
 Check both exit statuses. Use `source.source_file.fingerprint` from each result
 to make a local comparison selection. For example:
 
-```python
-import json
-before = json.load(open('before-schema.json'))
-after = json.load(open('after-schema.json'))
-selection = {
-    'before_database_sha256': before['source']['source_file']['fingerprint'],
-    'after_database_sha256': after['source']['source_file']['fingerprint']
-}
-with open('schema-comparison.json', 'w') as stream:
-    json.dump(selection, stream)
+```sh
+moon run scripts/review-selection.mbtx --target native -- compare-schema before-schema.json after-schema.json schema-comparison.json
 ```
 
 ```sh
-python3 tools/sqlite_review.py before.zip --database results/review.sqlite compare-schema after.zip --after-database changed/review.sqlite --selection schema-comparison.json > comparison.json 2> comparison.context.json
+"$review" sqlite before.zip --database results/review.sqlite compare-schema after.zip --after-database changed/review.sqlite --selection schema-comparison.json > comparison.json 2> comparison.context.json
 ```
 
 `--after-database` defaults to `--database` if omitted. The tool validates all
@@ -71,20 +70,11 @@ selection as compact UTF-8 JSON. Replace `<saved-selection.json>` in the argumen
 array with that file and prepend the tool and the corresponding retained ZIP.
 Use an argument array, not shell interpolation of untrusted object names.
 
-For example, this executes the returned before-side navigation directly:
+Save the before-side selection and inspect the database digest and artifact path in `selected.row_navigation.before.argv_after_bundle`. Use the inspected values in the next command.
 
-```python
-import json, subprocess, sys
-result = json.load(open('comparison.json'))
-navigation = result['selected']['row_navigation']['before']
-assert navigation['available'], navigation.get('reason')
-with open('before-rows-selection.json', 'w', encoding='utf-8') as stream:
-    json.dump(navigation['selection'], stream, ensure_ascii=False, separators=(',', ':'))
-arguments = navigation['argv_after_bundle'].copy()
-arguments[arguments.index('--selection') + 1] = 'before-rows-selection.json'
-with open('before-rows.json', 'wb') as out, open('before-rows.context.json', 'wb') as err:
-    subprocess.run([sys.executable, 'tools/sqlite_review.py', 'before.zip', *arguments],
-                   stdout=out, stderr=err, check=True)
+```sh
+moon run scripts/review-selection.mbtx --target native -- before comparison.json before-rows-selection.json
+"$review" sqlite before.zip --database results/review.sqlite rows --selection before-rows-selection.json --expected-database-sha256 "$BEFORE_SHA256" > before-rows.json 2> before-rows.context.json
 ```
 
 Repeat for `after` using `after.zip` and fresh filenames. Navigation carries
@@ -141,13 +131,13 @@ output paths; shell redirection and I/O errors can still leave empty/partial fil
 ## Functional verification
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 MOONFORT_SCHEMA_EVIDENCE=/path/to/fresh-evidence python3 scripts/test-sqlite-schema-comparison.py -v
+moon run scripts/test-portable-reviews.mbtx --target native -- "$PWD/_build/native/debug/build/tools/review/review.exe" "$PWD/tools/review/fixtures" /absolute/fresh-evidence
 ```
 
-The nine test methods retain synthetic ZIP inputs, editable selections, CLI
+The comparison tests retain synthetic ZIP inputs, editable selections, CLI
 commands, stdout and stderr. They exercise the comparison index, changed-table
 details, real before/after row navigation and paging, foreign-key drillback in
 both directions, quoted composite locators, unsupported/missing objects, stale
 pins, whole-bundle tampering, WAL/size/object limits, and existing reader, typed
 filter, CSV, keyed-comparison, summary and member-drillback compatibility.
-These are source-level Python checks, not independent product acceptance.
+These are source-level MoonBit checks, not independent product acceptance.

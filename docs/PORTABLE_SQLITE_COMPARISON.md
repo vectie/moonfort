@@ -1,5 +1,12 @@
 # Compare retained database results by a stable key
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 A rerun can reorder a SQLite result table or allocate different rowids while
 changing only one result. The existing `rows`, `related`, and `referencing`
 commands inspect a single retained database. `compare` now matches two complete,
@@ -11,14 +18,12 @@ the inspection stage of W06. It does not run, accept, edit, or promote output.
 ## Inspect both schemas and select the actual record identity
 
 Use two already downloaded MoonFort [retained review ZIPs](RETAINED_REVIEW_BUNDLE.md)
-containing standalone SQLite artifacts. Requirements are unchanged: Python 3.11+
-with standard-library sqlite3, SQLite 3.37+, and deserialize support. No package
-install, executor connection, archive extraction, or database server is needed.
+containing standalone SQLite artifacts. Use SQLite 3.37+ with deserialize support. No executor connection, archive extraction or database server is needed.
 From this repository root:
 
 ```sh
-python3 tools/sqlite_review.py before.zip --database results/review.sqlite schema > new-before-schema.json 2> new-before-schema.context.json
-python3 tools/sqlite_review.py after.zip --database results/review.sqlite schema > new-after-schema.json 2> new-after-schema.context.json
+"$review" sqlite before.zip --database results/review.sqlite schema > new-before-schema.json 2> new-before-schema.context.json
+"$review" sqlite after.zip --database results/review.sqlite schema > new-after-schema.json 2> new-after-schema.context.json
 ```
 
 Review the two schemas and, if necessary, inspect example records with the
@@ -31,22 +36,9 @@ Create a local recipe that pins both inspected artifact digests. This example
 assumes both tables are called `results` and that you have reviewed the key:
 
 ```sh
-python3 - <<'PY'
-import json
-from pathlib import Path
-before = json.loads(Path('new-before-schema.json').read_text())
-after = json.loads(Path('new-after-schema.json').read_text())
-recipe = {
-    'before_database_sha256': before['source']['source_file']['fingerprint'],
-    'after_database_sha256': after['source']['source_file']['fingerprint'],
-    'table': 'results',
-    'key_columns': ['code', 'platform']
-}
-with open('new-comparison.json', 'x', encoding='utf-8') as output:
-    json.dump(recipe, output, ensure_ascii=False, indent=2)
-PY
-python3 tools/sqlite_review.py before.zip --database results/review.sqlite compare after.zip --selection new-comparison.json > new-changes.json 2> new-changes.context.json
-python3 tools/sqlite_review.py before.zip --database results/review.sqlite compare after.zip --selection new-comparison.json --format csv > new-changes.csv 2> new-changes-csv.context.json
+moon run scripts/review-selection.mbtx --target native -- compare new-before-schema.json new-after-schema.json new-comparison.json
+"$review" sqlite before.zip --database results/review.sqlite compare after.zip --selection new-comparison.json > new-changes.json 2> new-changes.context.json
+"$review" sqlite before.zip --database results/review.sqlite compare after.zip --selection new-comparison.json --format csv > new-changes.csv 2> new-changes-csv.context.json
 ```
 
 If the second artifact has a different retained path, add
@@ -75,7 +67,7 @@ and `key_columns`; its only optional field is `columns`.
   Integer `1`, real `1.0`, text `"1"`, and BLOB `b"1"` are distinct. Text is exact
   and case-sensitive even on NOCASE columns. There is no numeric coercion,
   declared affinity, collation matching, Unicode normalization, tolerance,
-  trimming, or fuzzy correspondence. Finite reals use Python's representation
+  trimming, or fuzzy correspondence. Finite reals use a shortest round-trip representation
   of the stored floating-point value, including a retained signed zero.
 - Omit `columns` to compare all stored columns in schema order. Their ordered
   names must match exactly on both sides. If schemas differ, inspect them and
@@ -166,12 +158,7 @@ exit 2. Output I/O failure can leave a partial file.
 ## Focused verification
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-sqlite-comparison.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-sqlite-referencing.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-sqlite-relations.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-sqlite-review.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-coverage-review.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-junit-review.py
+moon run scripts/test-portable-reviews.mbtx --target native -- "$PWD/_build/native/debug/build/tools/review/review.exe" "$PWD/tools/review/fixtures" /absolute/fresh-evidence
 ```
 
 Twelve new production-CLI journeys cover reordered rowids and exact database
@@ -179,10 +166,9 @@ readback, outgoing-reference drillback, typed and composite keys, lossless CSV,
 storage-class changes, schema projection, empty/unchanged results, key edits,
 missing/ambiguous keys, relocation and stale recipes, independent artifact paths,
 whole-ZIP validation, and complete scans through the 10,000-row boundary.
-Inputs and stdout/stderr remain in the printed evidence directory;
-`MOONFORT_COMPARISON_EVIDENCE` can choose a fresh directory.
+Inputs and stdout/stderr remain in the specified evidence directory.
 
 No native ZIP producer, original workload, execution backend, browser,
 local/AEN containment, provider, hardware, or full product is requalified by
-these tests. No Moon invocation or dependency installation is required.
+these tests.
 R50 remains the last fully verified cumulative checkpoint; R51–55 are separate.

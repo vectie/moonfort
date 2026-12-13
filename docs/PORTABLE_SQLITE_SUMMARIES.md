@@ -1,5 +1,12 @@
 # Find the important groups in a retained SQLite result
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 Before opening individual samples, find which owners, suites or statuses account
 for most results and how their numeric measurements differ. `summarize` reads a
 complete bounded selection from an existing retained review ZIP, groups exact
@@ -11,12 +18,11 @@ artifact inspection; it does not edit, execute, accept or promote output.
 ## Discover, summarize, drill into a group
 
 The existing [SQLite reader prerequisites](PORTABLE_SQLITE_REVIEW.md) apply:
-Python 3.11+, SQLite 3.37+ and deserialize support, using only the standard
-library. Begin with a downloaded [retained review ZIP](RETAINED_REVIEW_BUNDLE.md).
+SQLite 3.37+ with deserialize support. Begin with a downloaded [retained review ZIP](RETAINED_REVIEW_BUNDLE.md).
 From the repository root, inspect its actual table and column names:
 
 ```sh
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite schema > new-schema.json 2> new-schema.context.json
+"$review" sqlite review.zip --database results/review.sqlite schema > new-schema.json 2> new-schema.context.json
 ```
 
 Copy `source.source_file.fingerprint` from the schema output into a local recipe.
@@ -37,8 +43,8 @@ deliberately invalid digest placeholder; replace it only after inspecting your
 own ZIP. Choose exact stored column names from its schema. Then run:
 
 ```sh
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite summarize --selection owner-status.json > new-groups.json 2> new-groups.context.json
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite summarize --selection owner-status.json --format csv > new-groups.csv 2> new-groups-csv.context.json
+"$review" sqlite review.zip --database results/review.sqlite summarize --selection owner-status.json > new-groups.json 2> new-groups.context.json
+"$review" sqlite review.zip --database results/review.sqlite summarize --selection owner-status.json --format csv > new-groups.csv 2> new-groups-csv.context.json
 ```
 
 Groups are ordered by descending row count, then exact typed key. The result
@@ -56,7 +62,7 @@ measures and their storage counts. Copy one group's `key` array unchanged into
 Open that group's full stored rows, including columns not needed for aggregation:
 
 ```sh
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite group-rows --selection owner-status.json --group selected-group.json --limit 20 > new-members.json 2> new-members.context.json
+"$review" sqlite review.zip --database results/review.sqlite group-rows --selection owner-status.json --group selected-group.json --limit 20 > new-members.json 2> new-members.context.json
 ```
 
 If `has_more` is true, use its `next_offset` with `--offset` and the same ZIP,
@@ -157,8 +163,7 @@ Run the MoonBit functional journey with absolute paths and a fresh evidence dire
 moon --target-dir /absolute/external/test-target run --target native --strip -j 1 scripts/test-sqlite-summary.mbtx /absolute/moonfort /absolute/new-evidence
 ```
 
-It reuses the existing SQLite reader/comparison fixture suites unchanged, then
-exercises the actual Python CLI: grouped totals, exact rational means and sums
+It reuses SQLite reader and comparison fixtures to exercise the native CLI with grouped totals, exact rational means and sums
 beyond signed 64-bit, mixed storage classes, NULL and BLOB distinctions, extrema
 locators, repeat/relocation, filtered and unfiltered member pages, JSON/CSV,
 empty selections, composite quoted locators, stale/invalid recipes and the

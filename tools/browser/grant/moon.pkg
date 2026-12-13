@@ -1,0 +1,12 @@
+import {
+  "vectie/moonfort-browser/form",
+  "vectie/moonfort-browser/dom",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")
+
+options(
+  link: { "js": { "format": "iife" } },
+)

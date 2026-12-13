@@ -1,0 +1,13 @@
+import {
+  "vectie/moonfort-browser/dom",
+  "moonbit-community/rabbita/js",
+  "moonbitlang/core/json",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")
+
+options(
+  link: { "js": { "format": "iife" } },
+)

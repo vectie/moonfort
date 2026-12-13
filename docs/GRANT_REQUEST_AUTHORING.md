@@ -89,9 +89,9 @@ saved downloads and the original template remain the operator's responsibility.
 ## Bounded tests and evidence
 
 ```sh
-node tests/grant-request-form.mjs
-# Exact native closure verification must precede any retained binary test:
-# use the accompanying round run-focused.sh for the native check-only run.
+node tests/grant-request-form.cjs
+moon build cmd/grant-publisher --target native
+node tests/grant-request-form.cjs "$PWD/_build/native/debug/build/cmd/grant-publisher/grant-publisher.exe"
 ```
 
 The Node test executes the actual script emitted into the HTML against a small
@@ -104,18 +104,13 @@ preservation, repeated actions, failed replacements, stale asynchronous reads,
 reset and cancel. It does not qualify a full browser, file picker, download
 manager, CSP enforcement, accessibility tooling or browser history behavior.
 
-The round's focused runner first invokes the unchanged R579 `verify-build.mjs`
-against its `build-receipt.json`, then verifies all 193 recorded source files
-against the current source and permits only the two new noncompiled authoring
-and test modules. Both retained native artifacts are rehashed. No compilation
-or dependency copy is performed. The actual retained native publisher is then
-invoked with **only `--check`**, using private synthetic configuration and the
+The optional native test invokes the compiled publisher with **only `--check`**, using private synthetic configuration and the
 real form-handler download. It verifies exact candidate equality, repeated
 checks, resource correction/recheck, unknown workspace and expired request, plus exact original/download equality
 and identical native review digests for a CR/LF-containing directory.
 Approval stores, scratch, retention, workspace, configuration and synthetic tool
 are snapshot-compared after every check; a target-process sentinel must remain
-absent. Disposable fixtures are retained inside the round's private worker.
+absent. Disposable fixtures are retained under the test process temporary directory.
 
 These are development compatibility checks, not release, native containment,
 production AEN/Firecracker, hostile-host, full-browser, or physical-runtime

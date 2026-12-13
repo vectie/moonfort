@@ -1,5 +1,12 @@
 # Explore numeric bands in retained SQLite results
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 MoonFort retains execution artifacts for inspection. This extends its existing
 MOONFORT-W04/W06 artifact exploration: find latency, duration or score ranges
 that dominate a retained result, then inspect their original row identities.
@@ -15,7 +22,7 @@ Save a recipe such as:
 Run from the repository root:
 
 ```
-python3 -B tools/sqlite_review.py review.zip --database results/samples.sqlite histogram --selection bands.json > new-bands.json 2> new-context.json
+"$review" sqlite review.zip --database results/samples.sqlite histogram --selection bands.json > new-bands.json 2> new-context.json
 ```
 
 This produces bands below 0, from 0 inclusive to 10 exclusive, and at least 10.
@@ -34,6 +41,6 @@ The full bounded selection is scanned, not just a page: at most 10,000 rows and
 16 MiB projection/output. Exceeding a bound fails without partial stdout. Retain
 the original ZIP, recipe and output together. The input ZIP is never modified.
 
-Python standard library and existing SQLite reader requirements apply. This is
+The existing SQLite reader requirements apply. This is
 local retained-copy analysis, not live database access, execution approval,
 authenticity verification or release qualification. Native source is unchanged.

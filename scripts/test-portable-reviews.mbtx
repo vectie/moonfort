@@ -1,0 +1,227 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/gzip",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x@0.5.9/codec/base64",
+  "moonbitlang/x@0.5.9/crypto",
+}
+----
+
+///|
+fn sha(bytes : Bytes) -> String {
+  @crypto.bytes_to_hex_string(@crypto.sha256(bytes))
+}
+
+///|
+fn field(v : Json, key : String) -> Json raise {
+  guard v is Object(o) && o.get(key) is Some(value) else {
+    fail("missing " + key)
+  }
+  value
+}
+
+///|
+fn text(v : Json) -> String raise {
+  guard v is String(s) else { fail("expected string") }
+  s
+}
+
+///|
+fn normalized(value : Json) -> Json raise {
+  guard value is Object(fields) else { fail("expected object") }
+  if fields.contains("sqlite_version") {
+    let version = text(fields["sqlite_version"])
+    assert_true(version.has_prefix("3."))
+    fields.remove("sqlite_version")
+  }
+  value
+}
+
+///|
+async fn fixtures(path : String) -> Map[String, Bytes] {
+  let compressed = @fs.open(path, mode=ReadOnly)
+  defer compressed.close()
+  let reader = @gzip.Decoder(compressed)
+  let data = reader.read_all().text()
+  let files = Map([])
+  for line in data.split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    let key = line[:64].to_owned()
+    let bytes = @base64.decode(line[65:])
+    assert_eq(sha(bytes), key)
+    files[key] = bytes
+  }
+  files
+}
+
+///|
+async fn run(
+  cli : String,
+  folder : String,
+  files : Map[String, Bytes],
+  v : Json,
+  index : Int32,
+) -> Unit {
+  guard field(v, "args") is Array(items) && field(v, "inputs") is Object(inputs) else {
+    fail("invalid command")
+  }
+  let args = items.map(text)
+  for key, id in inputs {
+    let name = text(id)
+    let path = folder + "/" + name
+    args[@string.parse_int(key)] = path
+  }
+  let (status, out, err) = @async.with_timeout(30000, () => {
+    @process.collect_output(cli, args)
+  })
+  let prefix = folder + "/" + index.to_string()
+  let command : Json = { "args": args, "exit": status }
+  @fs.write_file(
+    prefix + ".json",
+    command.stringify(),
+    create_mode=CreateNew,
+    permission=0o600,
+  )
+  @fs.write_file(
+    prefix + ".stdout",
+    out.binary(),
+    create_mode=CreateNew,
+    permission=0o600,
+  )
+  @fs.write_file(
+    prefix + ".stderr",
+    err.binary(),
+    create_mode=CreateNew,
+    permission=0o600,
+  )
+  let expected = field(v, "success") == true
+  let label = text(field(v, "suite")) +
+    "/" +
+    text(field(v, "case")) +
+    " #" +
+    index.to_string()
+  assert_eq(
+    status,
+    if expected {
+      0
+    } else {
+      1
+    },
+    msg=label + " " + err.text()[:err.text().length().min(180)].to_owned(),
+  )
+  let expected_out = files[text(field(v, "stdout"))]
+  let expected_err = files[text(field(v, "stderr"))]
+  if expected {
+    let context = @json.parse(err.text())
+    assert_eq(
+      text(field(context, "candidate_sha256")),
+      sha(out.binary()),
+      msg=label,
+    )
+    assert_eq(
+      field(context, "candidate_size_bytes"),
+      Json::number(out.binary().length().to_double()),
+      msg=label,
+    )
+    let original = normalized(@json.parse(@utf8.decode(expected_err)))
+    let actual = normalized(context)
+    for key in ["candidate_sha256", "candidate_size_bytes"] {
+      if original is Object(map) {
+        map.remove(key)
+      }
+      if actual is Object(map) {
+        map.remove(key)
+      }
+    }
+    assert_true(actual == original, msg=label + " context")
+    if args.contains("csv") {
+      assert_true(expected_out == out.binary(), msg=label + " CSV")
+    } else {
+      let expected_data = normalized(@json.parse(@utf8.decode(expected_out)))
+      let actual_data = normalized(@json.parse(out.text()))
+      assert_true(actual_data == expected_data, msg=label + " output")
+    }
+  } else {
+    assert_eq(out.binary().length(), 0, msg=label)
+    assert_true(err.text().contains("review refused:"), msg=label)
+    let diagnostic = @utf8.decode(expected_err)
+    for
+      phrase in [
+        "fingerprint does not match", "exceeds 100 schema objects", "stored columns differ",
+        "key columns must be included", "after selection exceeds 10000 rows", "anchor table",
+        "exactly one", "duplicate typed key", "key contains NULL",
+      ] {
+      if diagnostic.contains(phrase) {
+        assert_true(
+          err.text().contains(phrase),
+          msg=label + " expected " + phrase,
+        )
+      }
+    }
+  }
+  for _, id in inputs {
+    let name = text(id)
+    assert_eq(sha(@fs.read_file(folder + "/" + name).binary()), name, msg=label)
+  }
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  guard args.length() >= 4 else {
+    fail(
+      "ABSOLUTE_REVIEW_EXECUTABLE FIXTURE_DIRECTORY FRESH_EVIDENCE_DIRECTORY [SUITES...]",
+    )
+  }
+  let folder = args[3]
+  @fs.mkdir(folder, permission=0o700)
+  let files = fixtures(args[2] + "/files.b64.gz")
+  let vectors = @fs.read_file(args[2] + "/reviews.jsonl").text()
+  let mut n = 0
+  let mut passed = 0
+  let mut failed = 0
+  let written = Set([])
+  for line in vectors.split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    n += 1
+    let v = @json.parse(line)
+    if args.length() > 4 && !args[4:].contains(text(field(v, "suite"))) {
+      continue
+    }
+    guard field(v, "inputs") is Object(inputs) else { fail("invalid inputs") }
+    for _, id in inputs {
+      let key = text(id)
+      guard files.contains(key) else { fail("invalid fixture digest") }
+      if !written.contains(key) {
+        @fs.write_file(
+          folder + "/" + key,
+          files[key],
+          create_mode=CreateNew,
+          permission=0o600,
+        )
+        written.insert(key)
+      }
+    }
+    try {
+      run(args[1], folder, files, v, n)
+      passed += 1
+    } catch {
+      error => {
+        println(error)
+        failed += 1
+      }
+    }
+  }
+  println("Portable review checks passed \{passed}, failed \{failed}")
+  assert_true(passed > 0 && failed == 0)
+}

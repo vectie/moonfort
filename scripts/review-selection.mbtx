@@ -1,0 +1,117 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Build the small pinned selections in the portable review walkthroughs.
+/// This reads JSON only. It never evaluates returned command arguments.
+fn get(j : Json, k : String) -> Json raise {
+  guard j is Object(o) && o.get(k) is Some(v) else { fail("Missing " + k) }
+  v
+}
+
+///|
+fn pin(j : Json) -> String raise {
+  guard get(get(get(j, "source"), "source_file"), "fingerprint") is String(s) &&
+    s.length() == 64 &&
+    s.iter().all(c => c is ('0'..<='9' | 'a'..<='f')) else {
+    fail("Expected a SHA-256 fingerprint")
+  }
+  s
+}
+
+///|
+fn unique(j : Json, k : String, v : String) -> Json raise {
+  guard j is Array(a) else { fail("Expected a list") }
+  let matches = a.filter(row => get(row, k) == Json::string(v))
+  guard matches is [only] else {
+    fail("Inspect the schema and choose exactly one declaration")
+  }
+  only
+}
+
+///|
+fn recipe(op : String, a : Json, b : Json) -> Json raise {
+  match op {
+    "compare-schema" =>
+      { "before_database_sha256": pin(a), "after_database_sha256": pin(b) }
+    "compare" =>
+      {
+        "before_database_sha256": pin(a),
+        "after_database_sha256": pin(b),
+        "table": "results",
+        "key_columns": ["code", "platform"],
+      }
+    "related" | "referencing" => {
+      assert_eq(get(a, "source"), get(b, "source"))
+      let reverse = op == "referencing"
+      let table = if reverse { "runs" } else { "samples" }
+      let schema = unique(get(a, "objects"), "name", table)
+      let fk = if reverse {
+        unique(get(schema, "incoming_foreign_keys"), "child_table", "samples")
+      } else {
+        unique(get(schema, "foreign_keys"), "referenced_table", "runs")
+      }
+      guard get(b, "rows") is Array(rows) && !rows.is_empty() else {
+        fail("Inspect and choose a retained row")
+      }
+      let locator = get(rows[0], "locator")
+      if reverse {
+        assert_eq(rows.length(), 1)
+        assert_eq(get(b, "has_more"), false)
+        {
+          "database_sha256": pin(b),
+          "table": table,
+          "locator": locator,
+          "child_table": "samples",
+          "foreign_key": get(fk, "id"),
+          "where": [
+            {
+              "column": "status",
+              "value": { "type": "text", "value": "failed" },
+            },
+          ],
+        }
+      } else {
+        {
+          "database_sha256": pin(b),
+          "table": table,
+          "locator": locator,
+          "foreign_key": get(fk, "id"),
+        }
+      }
+    }
+    "before" | "after" => {
+      let nav = get(get(get(a, "selected"), "row_navigation"), op)
+      assert_eq(get(nav, "available"), true)
+      get(nav, "selection")
+    }
+    _ => fail("Unknown recipe")
+  }
+}
+
+///|
+async fn read(path : String) -> Json {
+  @json.parse(@fs.read_file(path).text(), reject_duplicate_keys=true)
+}
+
+///|
+async fn main {
+  let (request, path) = match @env.args() {
+    [_, "before" | "after" as side, comparison, path] =>
+      (recipe(side, read(comparison), null), path)
+    [_, op, first, second, path] =>
+      (recipe(op, read(first), read(second)), path)
+    _ => fail("OPERATION RESULT [SECOND_RESULT] NEW_SELECTION")
+  }
+  @fs.write_file(
+    path,
+    request.stringify(),
+    create_mode=CreateNew,
+    permission=0o600,
+  )
+}

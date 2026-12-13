@@ -1,5 +1,12 @@
 # Follow retained database references before review
 
+Build the [native review tool](../tools/review/README.md) from the repository root before running these examples.
+
+```sh
+moon build tools/review --target native
+review="$PWD/_build/native/debug/build/tools/review/review.exe"
+```
+
 A failed result often names a run, configuration, or input in another table.
 The existing retained SQLite `rows` workflow can show the failed result but
 cannot explain those references. `related` follows one declared outgoing foreign
@@ -11,14 +18,13 @@ review. It does not execute work, validate a constraint, or promote output.
 
 Use the same already-exported MoonFort review ZIP and supported standalone
 SQLite artifact as [ordinary database review](PORTABLE_SQLITE_REVIEW.md).
-Python 3.11+, SQLite 3.37+, and deserialize support are required. No dependency
-installation, server, extraction, or executor connection is needed.
+Use SQLite 3.37+ with deserialize support. No server, extraction or executor connection is needed.
 
 From the repository root, discover the schema and inspect the desired rows:
 
 ```sh
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite schema > new-schema.json 2> new-schema.context.json
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite rows --selection failed-samples.json > new-failed.json 2> new-failed.context.json
+"$review" sqlite review.zip --database results/review.sqlite schema > new-schema.json 2> new-schema.context.json
+"$review" sqlite review.zip --database results/review.sqlite rows --selection failed-samples.json > new-failed.json 2> new-failed.context.json
 ```
 
 For example, `failed-samples.json` selects `samples` whose `status` is failed:
@@ -39,23 +45,9 @@ reference to `runs`. Change the table and relationship names to match the schema
 review the selected row rather than assuming it represents all failures.
 
 ```sh
-python3 - <<'PY'
-import json
-from pathlib import Path
-schema = json.loads(Path('new-schema.json').read_text())
-page = json.loads(Path('new-failed.json').read_text())
-assert schema['source'] == page['source'], 'Use the same retained database copy'
-table = next(item for item in schema['objects'] if item['name'] == 'samples')
-keys = [key for key in table['foreign_keys'] if key['referenced_table'] == 'runs']
-assert len(keys) == 1 and page['rows'], 'Inspect the schema and choose a specific row/reference'
-selection = {'database_sha256': page['source']['source_file']['fingerprint'],
-             'table': 'samples', 'locator': page['rows'][0]['locator'],
-             'foreign_key': keys[0]['id']}
-with open('new-reference.json', 'x', encoding='utf-8') as output:
-    json.dump(selection, output, ensure_ascii=False, indent=2)
-PY
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite related --selection new-reference.json > new-run.json 2> new-run.context.json
-python3 tools/sqlite_review.py review.zip --database results/review.sqlite related --selection new-reference.json --format csv > new-run.csv 2> new-run-csv.context.json
+moon run scripts/review-selection.mbtx --target native -- related new-schema.json new-failed.json new-reference.json
+"$review" sqlite review.zip --database results/review.sqlite related --selection new-reference.json > new-run.json 2> new-run.context.json
+"$review" sqlite review.zip --database results/review.sqlite related --selection new-reference.json --format csv > new-run.csv 2> new-run-csv.context.json
 ```
 
 Check every command's exit status. Use new destination names: shell redirection
@@ -141,21 +133,17 @@ context together; acceptance and promotion still require their own review.
 ## Focused verification
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-sqlite-relations.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-sqlite-review.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-coverage-review.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-junit-review.py
+moon run scripts/test-portable-reviews.mbtx --target native -- "$PWD/_build/native/debug/build/tools/review/review.exe" "$PWD/tools/review/fixtures" /absolute/fresh-evidence
 ```
 
 The relationship cases exercise real native-format ZIP fixtures and the production
 CLI: failed sample → run → configuration, source/target readback, affinity and
 NOCASE lookup, implicit composite keys, null/missing references, duplicate parent
 pagination, multiple foreign keys, quoted names, typed CSV, relocation, changed
-fingerprint refusal, and unsupported targets. Inputs, recipes, and CLI outputs
-remain in the printed evidence directory; `MOONFORT_RELATIONS_EVIDENCE` can choose
-a new one. No native producer, original workload, real executor, browser,
+fingerprint refusal, and unsupported targets. Inputs, recipes and CLI outputs remain
+in the specified evidence directory. No native producer, original workload, real executor, browser,
 local/AEN containment, provider, hardware, or full product was requalified.
-No Moon command or dependency install is needed. R50 remains the last fully
+R50 remains the last fully
 verified cumulative checkpoint; R51–55 are separate.
 
 ## Optional interactive review

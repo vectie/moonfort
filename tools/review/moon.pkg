@@ -1,0 +1,61 @@
+import {
+  "moonbitlang/async/stdio",
+  "moonbitlang/async",
+  "moonbitlang/async/socket",
+  "moonbitlang/async/http",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/bigint",
+  "moonbitlang/x/crypto",
+  "moonbitlang/x/codec/base64",
+  "moonbitlang/x/fs",
+  "vectie/moonfort/internal/junit",
+}
+
+import {
+  "moonbitlang/async/process",
+} for "wbtest"
+
+supported_targets = "+native"
+
+pkgtype(kind: "executable")
+
+options(
+  "native-stub": [ "sqlite.c" ],
+  link: { "native": { "cc-link-flags": "-lsqlite3" } },
+)
+
+rule(
+  name: "embed-index",
+  command: ":embed -i $input -o $output --name workbench_index --binary",
+)
+
+dev_build(
+  rule: "embed-index",
+  input: "../sqlite_workbench/index.html",
+  output: "index.generated.mbt",
+)
+
+rule(
+  name: "embed-app",
+  command: ":embed -i $input -o $output --name workbench_app --text",
+)
+
+dev_build(
+  rule: "embed-app",
+  input: "../sqlite_workbench/app.js",
+  output: "app.generated.mbt",
+)
+
+rule(
+  name: "embed-style",
+  command: ":embed -i $input -o $output --name workbench_style --binary",
+)
+
+dev_build(
+  rule: "embed-style",
+  input: "../sqlite_workbench/style.css",
+  output: "style.generated.mbt",
+)

@@ -1,6 +1,6 @@
 # Retained SQLite typed filters
 
-The existing `tools/sqlite_review.py` CLI accepts the same `where` filters in
+The existing `review sqlite` CLI accepts the same `where` filters in
 `rows`, `summarize`, and `group-rows` selections. Filters are ANDed (maximum 8).
 There is no SQL expression, implicit numeric conversion, regular expression,
 wildcard syntax, OR expression, or locale-sensitive matching.

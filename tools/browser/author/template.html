@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MoonFort · Author a command request</title><style>__STYLE__</style></head><body>
+<h1>Author a bounded command request</h1>
+<p><strong>A REQUEST is not approval or a grant.</strong> This offline page edits one ordinary v3 request. It cannot check trusted policy, publish a grant, run a command, or qualify enforcement.</p>
+<section aria-label="Open request template"><label for="template-file">Choose an existing v3 REQUEST JSON template (64 KiB maximum)</label>
+<input id="template-file" type="file" accept=".json,application/json"><button id="open" type="button">Open template</button><button id="cancel" type="button">Cancel and clear</button>
+<small>Only the selected file is read, after Open template. No network, browser storage, directory scanning, or automatic downloads. Never open protected executor configuration or credential files here.</small></section>
+<p id="status" role="status" aria-live="polite"></p>
+<fieldset id="editor" disabled><legend>Requested scope</legend>
+<p>Workspace is an opaque registered ID. Working directory is one JSON string, including quotes, relative to that workspace; "" means its root. Escapes preserve exact directory characters. Expiry is epoch milliseconds as an exact decimal string. Resource limits are requests subject to trusted ceilings.</p>
+<div id="fields"></div>
+<h2>Fixed template policy</h2><p>These explicit backend, enforcement, network and capability fields are preserved. A trusted operator must supply a different template to request another policy. They do not establish authority.</p><pre id="authority"></pre>
+<h2>Individual command arguments</h2><p>Each box is one JSON string, including quotes: "two words" stays one argument; "" is an empty argument; "\n" is a newline. No shell parsing, splitting or joining occurs.</p>
+<div id="arguments"></div><button id="add-argument" type="button">Add empty argument</button>
+<button id="preview" type="button">Preview exact REQUEST</button></fieldset>
+<button id="reset" type="button" disabled>Reset to opened template</button>
+<section aria-label="Exact request preview"><h2>Exact download preview</h2><p>Every edit or reset clears this preview. Expiry is checked again at download. Review all fields and argument boundaries.</p><pre id="preview-json"></pre><button id="download" type="button" disabled>Download REQUEST JSON</button></section>
+<p>Next: the trusted operator separately runs grant-publisher --check against protected configuration, reviews the exact candidate and host bindings with the named approver, and follows the existing approval process. Passing that check still does not certify backend containment.</p>
+<script>__SCRIPT__</script></body></html>

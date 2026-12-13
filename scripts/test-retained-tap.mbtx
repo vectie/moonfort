@@ -1,0 +1,371 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x@0.5.9/crypto",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn sha(bytes : Bytes) -> String {
+  @crypto.bytes_to_hex_string(@crypto.sha256(bytes))
+}
+
+///|
+async fn write(path : String, data : Bytes) -> Unit {
+  @fs.write_file(path, data, permission=0o600, create_mode=CreateNew)
+}
+
+///|
+async fn fixture(
+  root : String,
+  name : String,
+  data : Bytes,
+  changed~ : Bool = false,
+) -> String {
+  let dir = root + "/" + name
+  @fs.mkdir(dir, permission=0o700)
+  for
+    sub in [
+      "approvals", "approvals/pending", "approvals/consumed", "scratch", "scratch/tap-report",
+      "retention", "retention/output-artifacts", "retention/live-output",
+    ] {
+    @fs.mkdir(dir + "/" + sub, permission=0o700)
+  }
+  write(dir + "/scratch/tap-report/results.tap", data)
+  let binding : Json = {
+    "protocol_version": 1,
+    "retention_id": "tap-report",
+    "workspace_id": "demo",
+    "approval_digest": "b".repeat(64),
+    "command_digest": "c".repeat(64),
+  }
+  let record : Json = {
+    "retention_id": "tap-report",
+    "scratch_path": dir + "/scratch/tap-report",
+    "expires_at_ms": (@env.now() + 86400000UL).to_string(),
+    "workspace_id": "demo",
+    "profile_digest": "a".repeat(64),
+    "approval_digest": "b".repeat(64),
+    "command_digest": "c".repeat(64),
+    "reviewable_files": [
+      {
+        "relative_path": "results.tap",
+        "kind": "RegularFile",
+        "size_bytes": data.length().to_string(),
+        "fingerprint": if changed {
+          "0".repeat(64)
+        } else {
+          sha(data)
+        },
+      },
+    ],
+  }
+  let config : Json = {
+    "approval_root": dir + "/approvals",
+    "scratch_root": dir + "/scratch",
+    "retention_root": dir + "/retention",
+    "artifact_key_id": "synthetic-key",
+    "artifact_signing_key": "synthetic-example-only-01234567890123456789",
+    "workspaces": {},
+    "local_tools": {},
+    "aen_backends": {},
+    "limits": {
+      "max_protocol_bytes": 65536,
+      "max_wall_clock_ms": 5000,
+      "max_cpu_seconds": 2,
+      "max_memory_mib": 256,
+      "max_disk_mib": 32,
+      "max_processes": 32,
+      "max_output_bytes": 65536,
+      "max_model_output_bytes": 32768,
+      "max_command_args": 16,
+      "max_argument_bytes": 4096,
+      "max_changed_paths": 32,
+      "retention_ms": "86400000",
+    },
+  }
+  for
+    (path, val) in [
+      ("config.json", config),
+      ("binding.json", binding),
+      ("retention/tap-report.json", record),
+    ] {
+    write(dir + "/" + path, @utf8.encode(val.stringify()))
+  }
+  dir
+}
+
+///|
+async fn snapshot(path : String, digests : Map[String, String]) -> Unit {
+  let dir = @fs.opendir(path)
+  defer dir.close()
+  while dir.next(include_hidden=true) is Some(entry) {
+    let child = path + "/" + entry.name
+    if entry.is_dir {
+      snapshot(child, digests)
+    } else {
+      digests[child] = sha(@fs.read_file(child).binary())
+    }
+  }
+}
+
+///|
+async fn state(dir : String) -> Map[String, String] {
+  let digests = Map([])
+  for sub in ["scratch", "retention", "approvals"] {
+    snapshot(dir + "/" + sub, digests)
+  }
+  let consumed = @fs.opendir(dir + "/approvals/consumed")
+  defer consumed.close()
+  assert_true(consumed.read_all(include_hidden=true).is_empty())
+  digests
+}
+
+///|
+fn csv(rows : Array[Array[String]]) -> Bytes {
+  let header = [
+    "test_number", "report_line", "status", "description", "directive", "reason",
+    "diagnostics",
+  ]
+  @utf8.encode(
+    ([header] + rows)
+    .map(r => {
+      r.map(x => "\"" + x.replace_all(old="\"", new="\"\"") + "\"").join(",") +
+      "\r\n"
+    })
+    .join(""),
+  )
+}
+
+///|
+async fn run(
+  cli : String,
+  dir : String,
+  label : String,
+  args~ : Array[String] = ["tap-csv", "results.tap"],
+  success~ : Bool = true,
+  rows~ : Array[Array[String]] = [],
+) -> Json {
+  let before = state(dir)
+  let input = dir + "/binding.json"
+  let path = if label == "wrong-binding" {
+    let wrong = dir + "/wrong.json"
+    write(
+      wrong,
+      @utf8.encode(
+        @fs.read_file(input)
+        .text()
+        .replace_all(old="c".repeat(64), new="d".repeat(64)),
+      ),
+    )
+    wrong
+  } else {
+    input
+  }
+  let (status, out, err) = @async.with_timeout(30000, () => {
+    @process.collect_output(
+      cli,
+      args,
+      extra_env={ "MOONFORT_EXECUTOR_CONFIG": dir + "/config.json" },
+      stdin=@process.redirect_from_file(path),
+    )
+  })
+  write(dir + "/" + label + ".csv", out.binary())
+  write(dir + "/" + label + ".context.json", err.binary())
+  write(dir + "/" + label + ".exit", @utf8.encode(status.to_string()))
+  assert_eq(before, state(dir))
+  if !success {
+    assert_true(
+      status != 0 &&
+      out.binary().is_empty() &&
+      err.text().contains("Artifact browse refused"),
+      msg=label,
+    )
+    return null
+  }
+  assert_eq(status, 0, msg=err.text())
+  let sidecar = @json.parse(err.text())
+  let data = @fs.read_file(dir + "/scratch/tap-report/results.tap").binary()
+  guard sidecar
+    is {
+      "source_file": {
+        "fingerprint": String(fingerprint),
+        "size_bytes": size,
+        ..
+      },
+      "candidate_fingerprint": String(digest),
+      "candidate_size_bytes": length,
+      "binding": binding,
+      "row_count": count,
+      ..
+    } else {
+    fail(err.text())
+  }
+  assert_eq(fingerprint, sha(data))
+  assert_true(
+    size == Json::number(data.length().to_double()) ||
+    size == Json::string(data.length().to_string()),
+  )
+  assert_eq(digest, sha(out.binary()))
+  assert_eq(length, Json::number(out.binary().length().to_double()))
+  assert_eq(binding, @json.parse(@fs.read_file(input).text()))
+  assert_eq(count, Json::number(rows.length().to_double()))
+  assert_eq(out.text(), @utf8.decode(csv(rows)))
+  sidecar
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, cli, root] &&
+    cli.has_prefix("/") &&
+    root.has_prefix("/") else {
+    fail(
+      "absolute browse-retention executable and fresh absolute evidence directory required",
+    )
+  }
+  @fs.mkdir(root, permission=0o700)
+  let source = "TAP version 13\r\n# preamble\r\n1..5\r\nok 1 - Unicode 月,\"cart\"\r\nnot ok 2 - total\r\n  ---\r\n  message: \"wrong total\"\r\n  got: 3\r\n  ...\r\n# expected four\r\nok 3 - optional # skip no database\r\nnot ok 4 - rounding # ToDo implement\r\nok 5 - fixed # TODO verify\r\n"
+  let dir = fixture(root, "mixed", @utf8.encode(source))
+  let rows = [
+    ["1", "4", "passed", "Unicode 月,\"cart\"", "", "", ""],
+    [
+      "2", "5", "failed", "total", "", "", "  ---\n  message: \"wrong total\"\n  got: 3\n  ...\n# expected four",
+    ],
+    ["3", "11", "skipped", "optional", "SKIP", "no database", ""],
+    ["4", "12", "todo", "rounding", "TODO", "implement", ""],
+    ["5", "13", "unexpected-pass", "fixed", "TODO", "verify", ""],
+  ]
+  let context = run(cli, dir, "all", rows~)
+  assert_true(
+    context
+    is {
+      "plan_count": 5,
+      "test_count": 5,
+      "plan_satisfied": true,
+      "status_counts": {
+        "passed": 1,
+        "failed": 1,
+        "skipped": 1,
+        "todo": 1,
+        "unexpected-pass": 1,
+        ..
+      },
+      ..
+    },
+  )
+  let args = ["tap-csv", "results.tap", "--failures"]
+  let failures = run(cli, dir, "failures", args~, rows=[rows[1]])
+  assert_true(failures is { "failures_only": true, "test_count": 5, .. })
+  assert_eq(failures, run(cli, dir, "repeated", args~, rows=[rows[1]]))
+  assert_eq(
+    @fs.read_file(dir + "/failures.context.json").binary(),
+    @fs.read_file(dir + "/repeated.context.json").binary(),
+  )
+  for
+    (label, options) in [
+      ("duplicate-option", args + ["--failures"]),
+      ("missing-file", ["tap-csv", "missing.tap"]),
+      ("missing-path", ["tap-csv"]),
+      ("wrong-binding", ["tap-csv", "results.tap"]),
+    ] {
+    ignore(run(cli, dir, label, args=options, success=false))
+  }
+  let skipped = run(
+    cli,
+    fixture(root, "skipped", b"TAP version 13\n1..0 # SKIP not installed\n"),
+    "all",
+  )
+  assert_true(
+    skipped
+    is {
+      "test_count": 0,
+      "plan_count": 0,
+      "plan_satisfied": true,
+      "skip_reason": "not installed",
+      "bailout": Null,
+      ..
+    },
+  )
+  let bailed = run(
+    cli,
+    fixture(root, "bailed", b"1..9\nnot ok 1 - setup\nBail out! unavailable\n"),
+    "all",
+    rows=[["1", "2", "failed", "setup", "", "", ""]],
+  )
+  assert_true(
+    bailed
+    is {
+      "test_count": 1,
+      "plan_count": 9,
+      "plan_satisfied": false,
+      "bailout": "unavailable",
+      "bailout_line": 3,
+      ..
+    },
+  )
+  let pair = [
+    ["1", "1", "passed", "first", "", "", ""],
+    ["2", "2", "failed", "", "", "", ""],
+  ]
+  let no_plan = run(
+    cli,
+    fixture(root, "unplanned", b"ok - first\nnot ok\n"),
+    "all",
+    rows=pair,
+  )
+  assert_true(
+    no_plan
+    is {
+      "test_count": 2,
+      "plan_count": Null,
+      "plan_satisfied": false,
+      "bailout": Null,
+      ..
+    },
+  )
+  let trailing = run(
+    cli,
+    fixture(root, "trailing-plan", b"ok - first\nnot ok\n1..2\n"),
+    "all",
+    rows=pair,
+  )
+  assert_true(
+    trailing
+    is {
+      "test_count": 2,
+      "plan_count": 2,
+      "plan_satisfied": true,
+      "bailout": Null,
+      ..
+    },
+  )
+  for
+    (name, data) in [
+      ("late-invalid", b"ok 1 - first\nnot ok 2 - later\n1..3\n"),
+      ("nested", b"# Subtest: child\n    ok 1\nok 1 - child\n1..1\n"),
+      ("invalid-utf8", b"ok 1 - \xff\n1..1\n"),
+      (
+        "output-bound",
+        @utf8.encode("ok 1 - " + "\"".repeat(530000) + "\n1..1\n"),
+      ),
+      ("input-bound", @utf8.encode("#".repeat(1048577))),
+      ("changed-source", b"ok 1\n1..1\n"),
+    ] {
+    ignore(
+      run(
+        cli,
+        fixture(root, name, data, changed=name == "changed-source"),
+        "refused",
+        success=false,
+      ),
+    )
+  }
+  println(
+    "PASS: retained TAP exact rows, CSV bytes, source digests, evidence immutability, repeatability and bounded refusals",
+  )
+}
