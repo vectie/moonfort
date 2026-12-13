@@ -1,5 +1,7 @@
 # MoonFort
 
+[中文文档](README_CN.md) | [Product Contract](docs/PRODUCT_CONTRACT.md)
+
 MoonFort is the execution-sandbox boundary for MoonSuite. It is deliberately
 separate from the MoonDesk virtual filesystem: the VFS describes and confines
 workspace paths, while MoonFort controls what a process may read, write, run,
@@ -51,7 +53,7 @@ continue logical-row pages and export a reusable CSV selection or provenance JSO
 
 To find the most frequent diagnostic groups, [summarize retained CSV rows](docs/RETAINED_CSV_SUMMARIES.md)
 with `browse-retention summarize-csv checks.csv --group-by 2,3`. Export exact-key
-counts with source-row drillback and candidate provenance; optional filtering
+counts with source-row drillback and candidate provenance. Optional filtering
 can isolate errors before grouping.
 
 To add ownership, labels or other reference fields, [enrich retained CSV with a local lookup](docs/RETAINED_CSV_ENRICHMENT.md)
@@ -61,13 +63,13 @@ fingerprints, preserving every source row without changing retained evidence.
 
 To combine partitioned reports, [consolidate retained CSV shards](docs/RETAINED_CSV_STACKS.md)
 with an explicit fingerprint-bound manifest. Matching schemas produce one reusable
-CSV with original file/row locators; duplicate observations remain intact. Original
+CSV with original file/row locators, keeping duplicate observations intact. Original
 artifacts stay unchanged and the candidate carries separate derivation context.
 
 To correct a generated report before review, [edit retained CSV into a local candidate](docs/RETAINED_CSV_DRAFTS.md)
 with `browse-retention edit-csv PATH --recipe local-edits.json`. Correct cells,
 remove data rows or append a row using explicit sequential positions. The recipe
-pins the inspected source fingerprint; original headers and retained bytes stay
+pins the inspected source fingerprint. Original headers and retained bytes stay
 unchanged, and the exported CSV carries separate recipe/candidate context.
 
 To find diagnostic or review lines within one file, [search verified retained text](docs/RETAINED_TEXT_SEARCH.md)
@@ -93,12 +95,12 @@ and export selected bytes. Comparison does not execute or promote artifacts.
 - Commands are pre-tokenized `Exec` values by default. Shell text is a separate
   compatibility capability and must be allow-listed explicitly.
 - The local backend canonicalizes roots and executable bindings immediately
-  before launch. macOS starts from `(deny default)` under `sandbox-exec`; Linux
+  before launch. macOS starts from `(deny default)` under `sandbox-exec`. Linux
   uses bubblewrap user/mount/PID/network namespaces, drops every capability,
   disables nested user namespaces, and mounts no host root. Both expose a
   private workspace copy, deny network access, and keep persistent writes under
   disjoint scratch.
-- Availability is behaviorally probed rather than inferred from a binary:
+- Availability is behaviorally probed instead of inferred from a binary:
   scratch must be writable, the canonical workspace must be unreadable and
   unwritable, and the Linux namespace must have no host network route.
 - A native supervisor creates a new session/process group, applies per-process
@@ -106,17 +108,17 @@ and export selected bytes. Comparison does not execute or promote artifacts.
   same-process-group count and aggregate scratch bytes, uses a monotonic
   deadline, caps merged output, and kills same-session descendants even after
   the direct child exits. A descendant that escapes with `setsid` cannot hang
-  the monitor; the run becomes `Refused` with cleanup unverified. Local receipts
+  the monitor, and the run becomes `Refused` with cleanup unverified. Local receipts
   explicitly list the aggregate CPU/memory, hard disk/process quota, inode
   quota guarantees that the shared-kernel backends cannot verify. macOS also
   names detached descendants and, when the native launcher is already above a
   requested virtual-memory ceiling, per-process address space as unverified.
-  Linux counts the complete `/proc` descendant tree rather than only a process
+  Linux counts the complete `/proc` descendant tree instead of a single process
   group, so a child calling `setsid` does not evade the sampled process ceiling.
-- Scratch is inventoried without following links; changed paths are relative
+- Scratch is inventoried without following links. Changed paths are relative
   and explicit promotion revalidates fingerprints before atomic per-file
   rename. Canonical MoonBook files are never bulk-copied back.
-- Missing enforcement always returns `Refused`; there is no host-process
+- Missing enforcement always returns `Refused`, with no host-process
   fallback. Local runs still report `Degraded` and require explicit opt-in
   because both `sandbox-exec` and bubblewrap share the host kernel and remain
   best-effort boundaries.
@@ -125,7 +127,7 @@ and export selected bytes. Comparison does not execute or promote artifacts.
   immutable executor image and read-only workspace drive, fixed in-guest
   overlay/tool/limit attestation and supervision, structured scratch changes,
   verified lease/VM cleanup, and full lifecycle operations. Missing deployment
-  components refuse rather than falling back or overclaiming enforcement.
+  components refuse instead of falling back or overclaiming enforcement.
 - `executor/` owns bounded IPC, trusted workspace/tool/backend registries,
   single-use grants, complete approval/command digests, private scratch, and
   opaque TTL retention. Native ownership and permission checks reject unsafe
@@ -141,7 +143,7 @@ and export selected bytes. Comparison does not execute or promote artifacts.
   MoonClaw. Caller-supplied profiles and backend configuration are rejected by
   construction. `cmd/grant-publisher` is the narrow validated publication
   boundary, so MoonClaw does not need direct approval-store write access.
-  `cmd/promote-retention` is the digest-bound reviewed promotion boundary;
+  `cmd/promote-retention` is the digest-bound reviewed promotion boundary, and
   `cmd/main` prints the contract surface for integration checks.
 - `cmd/read-command-output` retrieves signed completed-output artifacts through
   bounded resumable JSON byte pages, or `--export` writes the verified complete
@@ -158,13 +160,13 @@ and export selected bytes. Comparison does not execute or promote artifacts.
   provisioner and immutable guest-helper deployment contract.
 - `docs/COMPLETION_AUDIT.md` is the requirement-by-requirement release gate.
   A package test or fake transport does not close a row unless it proves the
-  named adversarial behavior; real local-host and AEN deployment exercises are
+  named adversarial behavior. Real local-host and AEN deployment exercises are
   mandatory before a production-complete claim.
 - `docs/PROMOTION_RECOVERY_INSPECTION.md` specifies the bounded, read-only
   operator evidence contract for locked promotion claims.
 - `scripts/audit-moonclaw-execution-boundary.sh` is the CI enforcement gate
   that rejects raw process authority in every first-party MoonClaw production
-  package. The integrated checkout currently passes; see
+  package. The integrated checkout currently passes. See
   `docs/EXECUTION_BOUNDARY_GUARD.md` for its narrow infrastructure allowlist
   and semantic-bypass categories.
 
@@ -214,7 +216,7 @@ unchanged. Candidate creation is separate from review and promotion.
 exports receipt-bound SARIF 2.1.0 findings across runs as CSV, resolving driver
 rule and artifact indexes and retaining JSON Pointers for source drillback.
 See [retained SARIF reports](docs/RETAINED_SARIF_REPORTS.md) for output, supported
-inline subset and limits. This interprets existing reports; it does not execute
+inline subset and limits. This interprets existing reports and does not execute
 analysis, compute effective severity, or promote artifacts.
 
 ## Compare coverage evidence offline
@@ -247,17 +249,17 @@ original records with receipt-bound locators. JSON and CSV remain local review c
 with the same tool's `related --selection reference.json` command. Discover
 declared outgoing foreign keys in `schema`, pin the inspected database digest
 and row locator, then inspect a failed sample's run or configuration. JSON/CSV
-pages preserve parent locators, child reference values, and receipt context;
+pages preserve parent locators, child reference values, and receipt context, and
 NULL and unmatched references remain explicit. This is read-only review.
 
 [Inspect the records that reference a retained run or configuration](docs/PORTABLE_SQLITE_REFERENCING.md)
 with `referencing --selection children.json`. Discover incoming declarations in
 `schema`, select an exact parent row, filter and page its child records, and export
 typed JSON/CSV with source and candidate fingerprints. Parent affinity and
-collation are preserved; this is one-hop evidence inspection, not impact proof.
+collation are preserved. This is one-hop evidence inspection, not impact proof.
 
 [Compare two retained SQLite result snapshots by typed business key](docs/PORTABLE_SQLITE_COMPARISON.md)
 with `compare after.zip --selection comparison.json`. Pin both inspected database
 digests, choose stable key columns, and export complete bounded added/removed/
-changed records as JSON or CSV. Reordered rowids do not create changes; both
+changed records as JSON or CSV. Reordered rowids do not create changes, and both
 sides retain exact source locators and receipts for further inspection.

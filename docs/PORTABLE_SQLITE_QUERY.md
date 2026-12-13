@@ -47,11 +47,11 @@ Write `parameters.json` with the current fingerprint and positional typed values
 "$review" sqlite review.zip --database results/samples.sqlite query --sql question.sql --parameters parameters.json --format csv
 ```
 
-Use `?` placeholders; parameters are bound as data and never interpolated.
+Use `?` placeholders. Parameters are bound as data and never interpolated.
 Even a query with no placeholders requires the fingerprint file and an empty
 `parameters` array. Null uses JSON null. Text, canonical base64 BLOB, signed
 64-bit integer and finite real use strings, matching the existing typed filters.
-SQLite's normal expression and affinity semantics apply to SQL; use `typeof`
+SQLite's normal expression and affinity semantics apply to SQL. Use `typeof`
 and explicit predicates when exact storage-class distinctions matter.
 
 ## Result and limits
@@ -69,11 +69,11 @@ pagination or truncation. Default maximum is 1000 rows, configurable from 1 to
 10000. Exceeding it refuses the entire output. SQL `LIMIT` intentionally defines
 the requested result and does not certify that all matching source rows were
 returned. No order is guaranteed without SQL `ORDER BY`. Derived/joined rows do
-not acquire fabricated source row locators; select original keys explicitly
+not acquire fabricated source row locators. Select original keys explicitly
 when needed.
 
-The retained database remains at most 1 MiB; SQL and parameter files each at
-most 64 KiB; at most 128 parameters and 256 result columns; at most 16 MiB typed
+The retained database remains at most 1 MiB. SQL and parameter files each at
+most 64 KiB. At most 128 parameters and 256 result columns. At most 16 MiB typed
 projection and encoded output. The existing SQLite length bound and roughly
 5-million-instruction progress budget apply. Bounds, malformed SQL, binding
 errors, nonfinite results and stale fingerprints produce an error with empty

@@ -15,7 +15,7 @@ records are combined for line coverage while every original observation remains
 available for drillback.
 
 This extends the retained artifact review in PRD MOONFORT-W04/W06/B09. The
-existing `lcov-csv` exports separate observations; this workflow performs a union
+existing `lcov-csv` exports separate observations. This workflow performs a union
 and before/after comparison on portable `browse-retention bundle` outputs. It
 does not modify the execution boundary, acceptance or promotion process.
 
@@ -39,9 +39,9 @@ The exact LCOV path must be among the files selected into each ZIP:
 ```
 
 Use `--after-report renamed/coverage.info` if the second report has a different
-artifact path. Source-code paths inside LCOV are still compared literally; they
+artifact path. Source-code paths inside LCOV are still compared literally. They
 are not renamed, normalized, opened or fetched. Keep the ZIPs and both output
-files. JSON is directly readable; CSV is for a spreadsheet's text-import dialog.
+files. JSON is directly readable. CSV is for a spreadsheet's text-import dialog.
 Import all text columns as text with formula interpretation disabled. The CSV
 preserves formula-looking source paths and does not claim spreadsheet safety.
 
@@ -56,7 +56,7 @@ or repository-wide coverage denominator.
 
 Statuses:
 
-- `covered-to-uncovered`: before has a positive observation; after has none
+- `covered-to-uncovered`: before has a positive observation. After has none
 - `uncovered-to-covered`: the reverse
 - `still-covered`, `still-uncovered`: same union result on both sides
 - `added-covered`, `added-uncovered`: coordinate exists only after
@@ -65,8 +65,8 @@ Statuses:
 - `checksum-conflict`: one side reports multiple different checksums at a coordinate
 
 Checksum conflict/change takes precedence over coverage-change labels. A missing
-coordinate is never treated as zero hits. Added/removed observations need review;
-they are not automatically regressions, fixes or deleted code. An empty source
+coordinate is never treated as zero hits. Added/removed observations need review.
+They are not automatically regressions, fixes or deleted code. An empty source
 record contributes to record counts but has no line observations to compare.
 
 `comparison_basis` is `coordinate-only` whenever either side or any contributing
@@ -86,7 +86,7 @@ an artifact back to scratch.
 
 `--changes-only` omits only the two `still-*` categories. Status counts always
 cover the entire coordinate union, before filtering. A no-change CSV contains
-its header; a no-change JSON has an empty `rows` list. All source validation and
+its header. A no-change JSON has an empty `rows` list. All source validation and
 bounds apply before filtering.
 
 ## Verification and provenance
@@ -99,7 +99,7 @@ No extraction occurs. The manifest's native Int64 decimal-string sizes/expiry
 and integer values are supported. Both original receipt bindings, source expiry,
 selected report metadata, archive SHA-256 and exact manifest SHA-256 are copied
 into context. The complete candidate SHA-256 and byte size are added to the
-stderr sidecar. JSON includes context and rows; CSV puts each side's observation
+stderr sidecar. JSON includes context and rows. CSV puts each side's observation
 object in `before_json`/`after_json`, using JSON `null` when the side is missing.
 
 These checks prove consistency of a supplied copy, not authenticity, current
@@ -108,7 +108,7 @@ contains only its export selection. The copied source expiry is historical:
 already downloaded review copies remain readable after that time. The tool does
 not contact the executor, bypass live retrieval expiry or validate that the
 original receipt remains available. It reads each whole ZIP into memory, so its
-fingerprint describes exactly the bytes consumed; reading two copies is not a
+fingerprint describes exactly the bytes consumed. Reading two copies is not a
 simultaneous snapshot of an actively changing executor.
 
 ## Supported LCOV and bounds
@@ -126,7 +126,7 @@ Bounds per input: ZIP at most 20 MiB, manifest/report at most 1 MiB, 1–200
 artifacts and 16 MiB total uncompressed artifact bytes, 1,000 LCOV records,
 10,000 DA observations and 16,384 characters per LCOV physical line. Completed
 JSON/CSV is at most 16 MiB. This is bounded in-memory review, not live streaming.
-Other compressed/general-purpose ZIPs are unsupported; use original product
+Other compressed/general-purpose ZIPs are unsupported. Use original product
 bundle copies. No dependencies are installed or replaced.
 
 Success exits 0, writes a complete comparison to stdout and JSON context to
@@ -134,7 +134,7 @@ stderr. Validation/read failures exit 1 with a stderr diagnostic and no partial
 comparison; argument errors exit 2. Prepare new output paths and check exit
 status. Shell redirection can truncate existing files before the program starts,
 and output I/O failure can still leave partial files. Both ZIPs remain unchanged.
-Retained evidence can be private; nothing redacts it or authorizes sharing.
+Retained evidence can be private. Nothing redacts it or authorizes sharing.
 
 ## Focused qualification
 
@@ -144,4 +144,4 @@ changed/missing/conflicting checksums, added/removed observations, renamed repor
 paths, relocation/reopen, JSON/CSV readback, source-line drillback and bounded
 failure behavior. The suite retains synthetic inputs and subprocess outputs in the specified evidence directory. The native bundle producer, browser, original tests, live executor,
 local/AEN containment and full product suite are not rerun or qualified here.
-R50 remains the last fully verified cumulative checkpoint; R51–55 are separate.
+R50 remains the last fully verified cumulative checkpoint. R51–55 are separate.

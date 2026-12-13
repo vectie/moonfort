@@ -52,8 +52,8 @@ the original columns. For example:
 ```
 
 To inspect the original behind the second row, use its path and one less than
-its `__source_row` as `--after-row`. Rows are one-based logical data records;
-the header and embedded newlines do not increment data-row numbers:
+its `__source_row` as `--after-row`. Rows are one-based logical data records.
+The header and embedded newlines do not increment data-row numbers:
 
 ```sh
 browse-retention table logs/east.csv --after-row 0 --limit 1 --json \
@@ -65,14 +65,14 @@ columns remain exact strings, ready for an explicitly chosen aggregation. The
 compiled journey tests reopen the actual saved output and reuse Fort's existing
 internal numeric aggregation engine to sum `seconds` by `area` across shards.
 The `aggregate-csv`, `table`, and `compare-retained-csv` CLIs still require real
-retained artifacts; this command does not import a candidate or fabricate a new
+retained artifacts. This command does not import a candidate or fabricate a new
 retention record. Source locators always refer to the original receipt.
 
 ## Data contract
 
 - Ordered headers must match exactly across every selected file, including a
   header-only shard. Reordered, renamed, missing, extra or whitespace-different
-  columns refuse. The native API identifies the affected source path; the CLI
+  columns refuse. The native API identifies the affected source path. The CLI
   retains its existing generic refusal diagnostic. Inspect each source with
   `table` when resolving a schema mismatch. No schema mapping is inferred.
 - Between 1 and 62 source columns, so the candidate fits the existing 64-column
@@ -89,11 +89,11 @@ retention record. Source locators always refer to the original receipt.
   doubled quote escapes, LF/CRLF/CR record endings, and consistent row widths.
   Exact strings, whitespace, leading zeros, Unicode and embedded newlines are
   preserved. Output is fully quoted CRLF CSV without BOM. No formulas are
-  executed, converted or neutralized; import untrusted CSV as text in spreadsheets.
+  executed, converted or neutralized. Import untrusted CSV as text in spreadsheets.
 
 ## Bounds, context and failure
 
-Each source is at most 1 MiB; all selected source bytes together at most 4 MiB.
+Each source is at most 1 MiB. All selected source bytes together at most 4 MiB.
 The complete candidate is at most 1 MiB and 20,000 data rows. Each original cell
 is at most 16,384 UTF-16 units. The manifest is at most 64 KiB. Existing receipt,
 expiry, configuration, path, disk, fingerprint and protocol budgets still apply.
@@ -107,9 +107,9 @@ and context together. Context is local derivation metadata, not a signature,
 new execution receipt, permission or acceptance.
 
 A missing, expired, changed, malformed or incompatible selected source refuses
-the complete export; no best-effort omission or partial CSV is emitted on a
+the complete export. No best-effort omission or partial CSV is emitted on a
 validation error. Output I/O failures may still leave partial files. Use new
-filenames because shell redirection truncates before execution; check exit status
+filenames because shell redirection truncates before execution. Check exit status
 before treating stderr as context. When a result exceeds these bounds, use the
 existing verified raw export and a separate data tool.
 
@@ -121,7 +121,7 @@ and local filesystem paths. Its public types round-trip through JSON.
 
 The self-contained source examples under `examples/csv-stack/` contain synthetic
 shards and their exact manifest, with no receipt or configuration secrets. They
-demonstrate the portable data contract; copying them does not create an active
+demonstrate the portable data contract. Copying them does not create an active
 retained run. The native test `executor/retention_csv_stack_wbtest.mbt` creates
 fresh synthetic retained evidence, invokes the compiled CLI for inventory,
 consolidation and source-row drillback, and reopens the saved candidate. Set

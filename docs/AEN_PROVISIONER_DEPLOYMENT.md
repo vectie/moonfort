@@ -28,8 +28,8 @@ mutable tag. Blob garbage collection may run only after it proves that no JSON
 record in `lease_root` references the manifest.
 
 This separation deliberately keeps registry credentials and arbitrary registry
-URLs out of the request protocol. The provisioner accepts only a workspace ID;
-it never accepts a path, archive, executable, command, image name, or credential.
+URLs out of the request protocol. The provisioner accepts only a workspace ID.
+It never accepts a path, archive, executable, command, image name, or credential.
 
 ## Configuration
 
@@ -69,7 +69,7 @@ MoonBit represents `Int64` values as decimal JSON strings.
 Inject `MOONFORT_AEN_PROVISIONER_CONFIG` with the protected absolute path and
 run the release binary. The server intentionally accepts only an IPv4 loopback
 bind. Put an authenticated, bounded reverse proxy in front when the executor is
-on another host; terminate TLS there and preserve `X-API-Key`. Restrict the
+on another host. Terminate TLS there and preserve `X-API-Key`. Restrict the
 proxy route to `POST /v1/workspaces` and `DELETE /v1/workspaces/<leaseID>` and
 apply a request body ceiling no larger than `max_request_bytes`.
 
@@ -91,7 +91,7 @@ reference, counts, cleanup result, and receipt key ID.
 Rotate `api_key` independently from `receipt_key`. During receipt-key rotation,
 deploy the new key ID and secret to both provisioner and MoonFort executor as one
 configuration transaction. Keep old keys only for validating already-issued
-leases; do not let callers choose a key ID.
+leases. Do not let callers choose a key ID.
 
 ## Startup and health gates
 

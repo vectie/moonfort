@@ -13,7 +13,7 @@ node tools/grant-request-form.mjs > /private/output/grant-request-form.html
 Open that local HTML file in a modern browser. No server, package installation,
 network, browser storage, executor configuration or credentials are needed.
 The generator accepts no template or output-path arguments and emits only HTML
-to standard output. Select the output directory yourself; do not overwrite a
+to standard output. Select the output directory yourself. Do not overwrite a
 protected file. The generated page contains no template until you open one.
 
 ## Operator journey
@@ -25,7 +25,7 @@ protected file. The generated page contains no template until you open one.
 2. Edit `approval_id`, `request_id`, the opaque registered `workspace_id`, safe
    workspace-relative `working_directory` as one JSON string (including quotes),
    exact decimal-string expiry, and
-   any of the six resource limits. Limits remain requested values; the page
+   any of the six resource limits. Limits remain requested values. The page
    does not know deployment ceilings or workspace mappings. Use `""` for the
    workspace root, `"src/check"` for a normal relative directory, and escaped
    `"src\r\nreview"` if CR/LF are genuinely part of the directory name. This
@@ -69,14 +69,14 @@ Only the exact v3 wrapper `{ "protocol_version": 3, "grant": ... }` and its
 known fields are accepted. Missing or extra fields are rejected. The command
 must be the existing `Exec` tuple with a tool and an argument array. `Shell`
 and `shell-compat` authoring are excluded. `LocalOs` and `MicroVm` templates
-are accepted, with explicit `AllowDegraded` or `RequireEnforced`; this does not
+are accepted, with explicit `AllowDegraded` or `RequireEnforced`. This does not
 claim either combination will pass native policy or execution-time checks.
 
 The page is deliberately bounded to 64 KiB input and pretty-printed output,
 256 arguments, positive Int32 resource values, valid Unicode without NUL,
 128-character safe IDs and a 4096-byte relative directory. Expiry remains an
 exact nonnegative Int64 decimal string, including values above JavaScript's
-safe-number range; it must be in the future at preview and download. The native
+safe-number range. It must be in the future at preview and download. The native
 publisher may impose tighter deployment limits and remains authoritative.
 An expired template can be opened so its expiry can be corrected.
 

@@ -2,8 +2,8 @@
 
 Build deployed CLI executables with `moon build --target native --release` and
 register the corresponding `_build/native/release/build/cmd/.../*.exe` paths.
-Debug executors make full snapshot hashing expensive even for a tiny command;
-snapshot preparation and result collection also consume the caller's transport
+Debug executors make full snapshot hashing expensive even for a tiny command.
+Snapshot preparation and result collection also consume the caller's transport
 time. Retention rechecks the published file manifest, without a third whole-tree
 inventory after the execution boundary has already collected it.
 
@@ -11,7 +11,7 @@ After verifying those files, retention removes everything outside that manifest
 and its ancestor directories from the private execution snapshot. Retaining a
 small change such as `.git/index` therefore keeps that file, not another whole
 workspace until TTL expiry. Original workspace files and separately retained
-command-output artifacts are untouched; artifact browsing and promotion still
+command-output artifacts are untouched. Artifact browsing and promotion still
 use the same verified manifest and retention record.
 
 `cmd/executor` requires `MOONFORT_EXECUTOR_CONFIG` to name a canonical regular
@@ -26,7 +26,7 @@ chains. These paths are deployment-controlled, not writable by MoonDesk,
 agents, plugins, or sandboxed children.
 
 `cmd/grant-publisher` uses the same protected configuration. Deploy it as a
-narrow local broker reachable only by MoonClaw's approval controller; do not
+narrow local broker reachable only by MoonClaw's approval controller. Do not
 grant MoonClaw, MoonDesk, or agent tools direct filesystem write access to the
 approval root.
 
@@ -103,8 +103,8 @@ Generate the actual file from typed configuration and validate it during
 deployment. AEN, provisioner, and `artifact_signing_key` secrets should normally come from a protected secret
 materialization at service start, with the resulting config file mode
 0600 and never included in logs, crash reports, grants, or receipts. Executor
-and provisioned workspace images must use immutable `@sha256:` references;
-mutable tags are rejected.
+and provisioned workspace images must use immutable `@sha256:` references.
+Mutable tags are rejected.
 
 `workspace_registry_repository` is the exact repository name without a tag or
 digest. A lease is accepted only when its image is precisely this repository
@@ -113,7 +113,7 @@ SHA-256 values emitted by the rootfs packager and are included in the trusted
 backend/command binding digest.
 
 MoonBit's JSON encoding represents `Int64` fields such as `retention_ms` and a
-grant's `expires_at_ms` and `max_workspace_bytes` as decimal strings; other integer fields above are
+grant's `expires_at_ms` and `max_workspace_bytes` as decimal strings. Other integer fields above are
 ordinary JSON numbers.
 
 The executor applies independent hard maxima even to trusted configuration.
@@ -121,8 +121,8 @@ Local runs accept only deny-network profiles and always report `Degraded`.
 On macOS, registering `/Library/Developer/CommandLineTools` as a trusted read
 root also selects it through the child's `DEVELOPER_DIR`. This avoids requiring
 an environment prefix on each build when the system-selected Xcode is outside
-the registered roots. It does not modify the system's `xcode-select` setting;
-without that explicit CLT read root, the existing selection is unchanged.
+the registered roots. It does not modify the system's `xcode-select` setting.
+Without that explicit CLT read root, the existing selection is unchanged.
 Production untrusted work should authorize only `MicroVm` and
 `RequireEnforced`.
 
@@ -143,13 +143,13 @@ It does not inherit the host environment or grant additional directory reads.
 Custom compiler selection can still use existing Shell assignments, local to
 that invocation. The local policy also allows metadata access
 to the ancestors of those trusted roots, needed by clang's executable-path
-resolution; it does not require granting the entire `/Library` tree.
+resolution. It does not require granting the entire `/Library` tree.
 
 Tests must honor the private temporary directory. MoonLib's existing
-`fsx.mkdtemp` plus `os.tmpdir` and `with_temporary_directory` do so; the tested
+`fsx.mkdtemp` plus `os.tmpdir` and `with_temporary_directory` do so. The tested
 async/fs version's tmpdir helper uses the host `/tmp` even with TMPDIR set.
 Fix affected test fixtures instead of opening host `/tmp`. For an actual cold
-compile, choose a new target directory inside scratch; copied build artifacts
+compile, choose a new target directory inside scratch. Copied build artifacts
 must not be mistaken for toolchain validation.
 
 `max_output_bytes` is the hard per-command merged-output ceiling. The native
@@ -170,13 +170,13 @@ child starts, MoonFort creates a `running` manifest and binds its opaque stream
 ID into the immutable sandbox profile. The native supervisor appends merged
 stdout/stderr directly to the corresponding executor-private blob while the
 process runs. `cmd/read-live-output` accepts only an approval ID, cursor, and
-bounded byte count; it returns base64 data plus monotonic offsets and never a
+bounded byte count. It returns base64 data plus monotonic offsets and never a
 host path. Every read revalidates the signed manifest, approval/run binding,
-private regular-file identity, cursor bounds, and—after termination—the exact
+private regular-file identity, cursor bounds, and (after termination) the exact
 size and SHA-256. Terminal execution replaces the running manifest atomically
 with a signed `exited`, `killed`, or `failed` reference. Expired streams are
 swept with the normal executor maintenance pass. MicroVM live streaming is not
-claimed until AEN supplies an equivalently attested channel; those runs still
+claimed until AEN supplies an equivalently attested channel. Those runs still
 return their terminal receipt normally.
 
 For a successful changed microVM run, `scratch_root/<opaque-id>` is also the
@@ -192,15 +192,15 @@ special files, and removals are never materialized or promotable.
 Each promotion request currently accepts exactly one file and requires every
 destination parent directory to already exist. This keeps the canonical write
 to one atomic rename/exchange. A proven pre-mutation refusal restores the
-retention; a native I/O outcome that may be post-mutation returns
+retention. A native I/O outcome that may be post-mutation returns
 `promotion-recovery-required` and leaves the `.promoting` record plus its
 exact, synced `.claim` sidecar locked for
 operator inspection. Its response has `destination_outcome` set to
-`recovery-required` and names the exact reviewed path in `uncertain_paths`;
-an empty `promoted_paths` therefore never falsely claims that no write may
+`recovery-required` and names the exact reviewed path in `uncertain_paths`.
+An empty `promoted_paths` therefore never falsely claims that no write may
 have occurred. Expiration sweeping never deletes locked claims.
 
-The promotion request/response wire protocol is version `4`; execution grants
+The promotion request/response wire protocol is version `4`. Execution grants
 and executor invocations remain version `3`. Promotion consumers must require
 version `4` so an older consumer cannot silently miss the three-state
 destination outcome. Pre-rename claim setup failures remove their sidecar only

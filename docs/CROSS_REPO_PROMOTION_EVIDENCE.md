@@ -13,7 +13,7 @@ private temporary roots:
 - `allocate_scratch` and `retain_scratch` retained one reviewed regular file
   with its exact size and SHA-256 fingerprint.
 - Substituting a valid-shaped command digest returned protocol-v4
-  `not-applied`; the canonical destination remained absent and the retention
+  `not-applied`. The canonical destination remained absent and the retention
   remained available for a safe retry.
 - Retrying the exact request applied one file durably. Its canonical bytes
   matched the retained artifact, and the scratch directory, retention record,
@@ -50,8 +50,8 @@ claimed as an observed post-rename native failure.
 
 The focused qualification passed:
 
-- MoonFort rehearsal 1/1 and promotion slice 3/3;
-- MoonClaw rehearsal 1/1 and promotion contract 6/6;
+- MoonFort rehearsal 1/1 and promotion slice 3/3.
+- MoonClaw rehearsal 1/1 and promotion contract 6/6.
 - MoonDesk rehearsal 1/1, broker 3/3, shared core 2/2, and UI 5/5.
 
 This supersedes the earlier protocol-v3 two-file rehearsal. Protocol v4 accepts

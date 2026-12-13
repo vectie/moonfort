@@ -28,7 +28,7 @@ Run from the repository root:
 This produces bands below 0, from 0 inclusive to 10 exclusive, and at least 10.
 Every band includes its count, exact typed values and original row locators,
 including empty bands. NULL, text and BLOB values have separate excluded groups
-with their own counts and locators; numeric-looking text is never coerced.
+with their own counts and locators. Numeric-looking text is never coerced.
 Each member also includes the complete stored record in `values`, aligned with
 the output's `columns` list. This lets you inspect a band's records directly,
 including tables whose hidden rowid cannot be used in the ordinary row filters.
@@ -37,7 +37,7 @@ Supply 1–32 strictly increasing typed integer or real boundaries. Comparison i
 exact for stored signed 64-bit integers and IEEE binary reals, including integers
 beyond JavaScript's safe range. Real strings are parsed as binary floating-point,
 not exact decimal fractions. Optional `where` uses existing typed SQLite filters.
-The full bounded selection is scanned, not just a page: at most 10,000 rows and
+The scanner reads the full bounded selection (never a single page): at most 10,000 rows and
 16 MiB projection/output. Exceeding a bound fails without partial stdout. Retain
 the original ZIP, recipe and output together. The input ZIP is never modified.
 

@@ -4,7 +4,7 @@ When a command's screen output is shortened, the execution receipt can contain
 an `output_artifact`. The new trusted `cmd/read-command-output` controller lets
 an operator save the complete retained output or lets a host read resumable byte
 chunks. It does not run the command again. Small inline-only results need no
-reader; their complete output is already in the receipt.
+reader. Their complete output is already in the receipt.
 
 This release provides a CLI and typed MoonFort API. It does not add a MoonClaw or
 MoonDesk download button, install a reader automatically, or map a spool artifact
@@ -15,7 +15,7 @@ deployment and retain the originating receipt's bindings.
 
 Copy the unchanged `output_artifact`, `run_id`, `approval_digest`, and
 `command_digest` from the same execution receipt. The request is a closed JSON
-object; extra fields, host paths, and commands are rejected. Example shape:
+object. Extra fields, host paths, and commands are rejected. Example shape:
 
 ```json
 {
@@ -60,8 +60,8 @@ read-command-output --export < output-request.json > command-output.txt
 
 For a source checkout, `moon build cmd/read-command-output --target native
 --frozen` produces
-`_build/native/debug/build/cmd/read-command-output/read-command-output.exe`;
-use that explicit executable path in place of `read-command-output`. The
+`_build/native/debug/build/cmd/read-command-output/read-command-output.exe`.
+Use that explicit executable path in place of `read-command-output`. The
 trusted `MOONFORT_EXECUTOR_CONFIG` environment must already be configured.
 
 `--export` validates the full retained object exactly once and writes its exact
@@ -87,12 +87,12 @@ Ask for a page, append decoded bytes only after validating the returned identity
 and cursor, then retain `next_offset`. Repeating the same cursor returns the same
 bytes while the artifact remains valid. A host must replace a repeated range,
 not append it twice. Reading exactly at end returns an empty successful page
-with `eof: true`; a cursor beyond end is refused.
+with `eof: true`. A cursor beyond end is refused.
 
 Pages are capped at 32 KiB and reduced further to fit the trusted protocol
 budget. Every page reuses the existing full-object signature, binding, expiry,
-regular-file, size, and SHA-256 verifier. This costs a full read/hash per page;
-prefer `--export` or `export_command_output` for a complete multi-megabyte file.
+regular-file, size, and SHA-256 verifier. This costs a full read/hash per page.
+Prefer `--export` or `export_command_output` for a complete multi-megabyte file.
 There is no verification cache and no weaker partial-range integrity path.
 
 Expired or missing output remains unavailable. Changed bytes, forged references,

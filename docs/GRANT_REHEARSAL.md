@@ -3,7 +3,7 @@
 The existing trusted `grant-publisher` now has a nonpublishing `--check` mode.
 Use the same protected `MOONFORT_EXECUTOR_CONFIG` and v3 publication-request JSON
 as the existing operator integration. To prepare that ordinary request, use the
-[offline request-authoring form](GRANT_REQUEST_AUTHORING.md); its preview and
+[offline request-authoring form](GRANT_REQUEST_AUTHORING.md). Its preview and
 download convey no approval or grant authority.
 
 1. `grant-publisher --check < candidate.json`
@@ -19,16 +19,16 @@ download convey no approval or grant authority.
 5. An unchanged permitted candidate publishes through the existing atomic
    single-use grant store. A changed candidate, workspace policy, executable or
    backend binding, missing digest, or expired grant refuses with `review-stale`.
-   Recheck and obtain fresh approval; do not blindly retry publication.
+   Recheck and obtain fresh approval. Do not blindly retry publication.
 
 The digest detects stale review. It is **not** an approval signature, a token,
 proof of identity, or a new permission boundary. These modes are only for the
 already-trusted publisher caller. The no-argument v3 publisher remains compatible
-with existing trusted hosts; its previous approval requirements still apply.
+with existing trusted hosts. Its previous approval requirements still apply.
 
 `--check` never publishes/consumes a grant, creates scratch, runs a process or
-probes a backend. It checks candidate policy, not grant-store availability;
-publication may still refuse a duplicate ID, unavailable store or changed state.
+probes a backend. It checks candidate policy, not grant-store availability.
+Publication may still refuse a duplicate ID, unavailable store or changed state.
 A passing rehearsal never certifies enforcement. Actual backend availability,
 containment, cleanup, task receipt delivery and reviewed artifact promotion
 retain their existing separate gates. Unknown flags and malformed input fail

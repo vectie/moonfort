@@ -8,7 +8,7 @@ candidate, with a separate machine-readable provenance record.
 
 This is local data integration after inspection. It does not run a workload,
 modify either input, change a receipt, consume a grant, accept knowledge, or
-promote files. The local lookup is supplied reference data; its digest is not
+promote files. The local lookup is supplied reference data. Its digest is not
 an executor attestation or evidence that its contents are correct.
 
 ## Command
@@ -36,7 +36,7 @@ browse-retention enrich-csv checks.csv \
 Source rows are left-joined by exact, case-sensitive string equality. There is
 no trimming, normalization or numeric coercion: `01`, `1`, `A`, `a`, and ` A`
 are distinct keys. Repeated source keys reuse the same lookup values. Lookup
-keys must be nonempty and unique; duplicate keys refuse instead of choosing one
+keys must be nonempty and unique. Duplicate keys refuse instead of choosing one
 row or multiplying the source rows. Missing and empty source keys append empty
 cells. An empty lookup table is allowed if its header supplies selected columns.
 An empty source table produces only the enriched header.
@@ -44,7 +44,7 @@ An empty source table produces only the enriched header.
 Headers may be blank or duplicated, including collisions introduced by a prefix.
 Columns remain unambiguous by their numeric positions, matching the retained CSV
 browser. Missing matches and matched empty lookup values both produce empty
-cells; context counts distinguish the overall match coverage, not individual
+cells. Context counts distinguish the overall match coverage, not individual
 empty cells. To distinguish them per row, explicitly include the nonempty lookup
 key among `--lookup-columns`.
 
@@ -72,7 +72,7 @@ even when parsed cells and resulting candidate are identical.
 
 On failure exit status is nonzero and stderr is a diagnostic, not context.
 All validation completes before output starts. I/O failure can still leave
-partial redirected output; check status before using either file. Choose new
+partial redirected output. Check status before using either file. Choose new
 output paths: the shell creates/truncates them before the command starts.
 Separate review and the destination's supported acceptance workflow are still
 required. A derived candidate does not inherit the original artifact's digest.
@@ -88,7 +88,7 @@ refusal behavior. Context must fit the configured protocol byte budget.
 
 `enrich_retained_csv(binding, path, config, lookup, source_key~, lookup_key~,
 lookup_columns?, prefix?)` returns `RetentionCsvEnrichment`. Its `csv` is the
-candidate; `context()` returns provenance without candidate content or local
+candidate. `context()` returns provenance without candidate content or local
 lookup path. The function reuses verified artifact retrieval and rechecks the
 bound retained record. It writes no files. Callers must supply the exact lookup
 bytes and retain them independently if future reproduction is needed.

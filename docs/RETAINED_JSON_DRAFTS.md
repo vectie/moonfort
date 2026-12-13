@@ -45,7 +45,7 @@ never redirect to an original input or existing valuable file.
 The retained source fingerprint describes the original execution output. It
 does not describe the edited candidate. Context is local derivation metadata,
 not a new execution receipt, reviewer approval, or evidence that the edits are
-correct. Keep the exact recipe bytes with it; their digest changes if the recipe
+correct. Keep the exact recipe bytes with it. Their digest changes if the recipe
 is reformatted. A candidate does not become a retained artifact and cannot be
 promoted under its source's old fingerprint. Any later durable acceptance needs
 the destination owner's separate supported review/authorization workflow.
@@ -53,19 +53,19 @@ the destination owner's separate supported review/authorization workflow.
 ## Version-1 recipe semantics
 
 The root has exactly `version` and `operations`. Version must be the literal
-JSON integer `1`. There must be 1–100 operations. Each has exactly `op` and `pointer`; `set`
+JSON integer `1`. There must be 1–100 operations. Each has exactly `op` and `pointer`. `set`
 also requires `value` (including an explicit null), while `remove` forbids it.
 Unknown operations or extra keys refuse. This is a small MoonFort recipe format,
 not JSON Patch or JSON Merge Patch.
 
 - Operations run in order against the result of the preceding operation.
-- Pointers use `/`-separated keys; `~1` denotes `/` and `~0` denotes `~`.
+- Pointers use `/`-separated keys. `~1` denotes `/` and `~0` denotes `~`.
   Empty pointer selects the entire document. `/` selects an empty object key.
 - `set` replaces any existing value, or creates a final object key. All parent
   containers must already exist. It does not infer containers from key names.
 - For arrays, `set` replaces an existing canonical zero-based decimal index.
   `set` at a final `/-` appends one value, even to an empty array. Index equal to
-  length is not an append; use `/-`. Leading-zero, negative and fractional array
+  length is not an append. Use `/-`. Leading-zero, negative and fractional array
   indexes refuse. Object keys such as `01` and `-` remain literal keys.
 - `remove` requires an existing object key or array element. Removing an array
   element shifts later indexes, so later operations see the new positions.
@@ -75,7 +75,7 @@ not JSON Patch or JSON Merge Patch.
   the entire derivation. No partial candidate is emitted by validation failures.
 - Original and recipe number tokens remain exact, including large integers,
   exponent spelling and negative zero. No numerical arithmetic is performed.
-  Whitespace and string escaping may change; use `export` for original bytes.
+  Whitespace and string escaping may change. Use `export` for original bytes.
 - Duplicate decoded object keys refuse in both source and recipe. Unicode keys
   and values work. URI-fragment pointers, filters, wildcard operations and
   implicit array insertion are not supported.
@@ -85,9 +85,9 @@ not JSON Patch or JSON Merge Patch.
 Source: at most 1 MiB, valid UTF-8 JSON, at most 64 nested containers and 20,000
 values. Recipe: regular local file, at most 64 KiB with the same JSON parser
 limits. Pointer: at most 4096 UTF-8 bytes. Candidate: at most 1 MiB including the
-final LF; aggregate nesting and value limits are rechecked after every operation.
-Context including its LF must fit the configured protocol budget. Edits are
-read-only with respect to existing files; there is no network or workload run.
+final LF. Aggregate nesting and value limits are rechecked after every operation.
+Context including its LF must fit the configured protocol budget. Edits never
+modify existing files, and there is no network or workload run.
 
 Native callers can use:
 
@@ -101,7 +101,7 @@ draft.value.stringify() + "\n" -> candidate bytes before UTF-8 encoding
 The result includes `binding`, `file`, `recipe_fingerprint`,
 `candidate_fingerprint`, `candidate_size_bytes`, `operation_count` and `value`.
 The API takes bytes so the recorded recipe fingerprint is exact. The existing
-JSON explorer remains useful for discovering pointers; editing is a separate
+JSON explorer remains useful for discovering pointers. Editing is a separate
 command and cannot be combined with explorer paging or formatting switches.
 
 ## Focused native verification

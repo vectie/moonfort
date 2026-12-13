@@ -17,7 +17,7 @@ From this source root, with SQLite 3.37+ and deserialize support:
     "$review" workbench review.zip --database results/review.sqlite
 
 Open the printed 127.0.0.1 URL in your local browser. Its fragment contains a
-random per-process token; the page removes that fragment from the address bar
+random per-process token. The page removes that fragment from the address bar
 and retains the token only in page memory. Do not share the launch URL. Reloading
 the sanitized URL requires reopening the original printed URL. Ctrl-C ends the
 session. The server does not open a browser automatically or install anything.
@@ -32,7 +32,7 @@ Do not expose this server through a proxy, tunnel, or port forwarding.
 3. Use Next/Previous to page. Click a row's outgoing “To” or incoming “From” FK
    button to follow one declared relationship. Each step uses the exact typed row
    locator and pinned digest. Back restores the previous successful result and
-   recipe, including page position; it does not alter the table/filter editor.
+   recipe, including page position. It does not alter the table/filter editor.
 4. Enter one read-only SQL statement with positional ? placeholders. Add typed
    parameters in placeholder order and select the complete-result row bound.
    Exceeding that bound refuses the whole query. SQL ordering is only the supplied
@@ -42,13 +42,13 @@ Do not expose this server through a proxy, tunnel, or port forwarding.
    independently of page size and ordering. The matrix shows all intersections,
    row/column totals and the complete matching-row count. Click any count,
    including zero, to inspect its exact original member records. Back restores
-   the matrix without rereading or changing its filters; another Back restores
+   the matrix without rereading or changing its filters. Another Back restores
    the preceding successful view. Editing controls does not change an existing
    matrix until Explore crosstab is pressed again.
 6. For a numeric distribution, choose a stored Numeric column and enter 1–32
    typed integer or real boundaries in increasing order, then Explore numeric
-   bands. The default boundary is integer 0. Add/remove boundaries as needed;
-   mixed-storage columns are allowed. This uses the table and typed filters,
+   bands. The default boundary is integer 0. Add/remove boundaries as needed.
+   Mixed-storage columns are allowed. This uses the table and typed filters,
    independently of page size and ordering. Each band shows its count, with
    separate excluded NULL/text/BLOB counts and a complete matching-row total.
    Click any band or excluded count, including zero, for its original records.
@@ -68,8 +68,8 @@ Lower boundaries are inclusive, upper boundaries exclusive, and the tails are
 unbounded. Signed Int64 boundary strings and original integer cells never pass
 through JavaScript Number. Real strings use IEEE binary floating-point, and the
 reader compares stored integers/reals exactly as rational values. Numeric-looking
-text is excluded rather than coerced. Full original records and their locators
-remain bound to the distribution; member inspection performs no new query.
+text is excluded instead of coerced. Full original records and their locators
+remain bound to the distribution. Member inspection performs no new query.
 The same 10,000-row scan and 16 MiB projection/output limits refuse an oversized
 result without partial totals. Empty selections retain all zero-count bands and
 excluded groups. Numeric bands are an inspection aid, not a statistical model.
@@ -96,14 +96,14 @@ produce CSV headers or an empty JSON rows array.
 
 CSV is UTF-8, uses quoted fields and CRLF record separators, and retains column
 order, duplicate labels, exact integer strings and original cell text. NULL is
-an empty CSV field; BLOB values are base64. Storage classes and the distinction
+an empty CSV field. BLOB values are base64. Storage classes and the distinction
 between NULL and empty text are available in **typed JSON**, along with original
 row locators where applicable, database/source context and page or member scope.
 Query-derived rows have no inferred original locator. Member exports omit other
 matrix cells and bands. No session token is included in either format.
 
 CSV does not neutralize formula-like text or stop spreadsheet type inference.
-Import it as text in spreadsheet software; use typed JSON when exact storage
+Import it as text in spreadsheet software. Use typed JSON when exact storage
 types matter. Downloads use fixed filenames and the browser's ordinary download
 handling. Keep downloaded data private unless sharing is separately authorized.
 No source is modified, command executed, or artifact promoted.
@@ -121,13 +121,13 @@ row-bound editor text. It saves the draft you are editing, independently of any
 last successful query. Integer and real strings are not converted to JavaScript
 numbers. Empty text, BLOB base64, and even text temporarily hidden by a NULL
 parameter's disabled input are preserved. An unfinished SQL or parameter draft
-can be saved; only **Run read-only query** asks the reader to validate and run it.
+can be saved. Only **Run read-only query** asks the reader to validate and run it.
 
 In the same session, or after restarting the workbench with the original retained
 ZIP and database artifact, choose the file under **Reopen SQL worksheet**. The
 local file is read in the browser and must match the exact database SHA-256,
 bundle SHA-256, manifest SHA-256 and artifact path. The manifest hash binds its
-origin receipt; a different receipt/bundle refuses even if database bytes match.
+origin receipt. A different receipt/bundle refuses even if database bytes match.
 Repacking a ZIP changes its bundle identity, so use the original retained ZIP.
 No pathname from the worksheet is opened by the server.
 
@@ -135,7 +135,7 @@ Reopening replaces the actual SQL/parameter editors, clears old results and Back
 history, and cancels older in-flight results. Review or change the restored draft,
 then explicitly press **Run read-only query**. Reopening sends no API request and
 never runs SQL. The fresh session's current token and session identity are used
-only when you later Run; they are never read from the worksheet. The existing
+only when you later Run. They are never read from the worksheet. The existing
 SQLite read-only authorizer, request limits and query bounds still apply.
 
 The worksheet contains no results, session identifier or token, but its SQL and
@@ -145,12 +145,12 @@ execution authority, accept output or promote an artifact. This is not encrypted
 storage, autosave, cross-database migration or a complete workbench-session file.
 
 The versioned JSON envelope rejects unknown fields and malformed shapes before
-changing any editor. Files are limited to 256 KiB and must be valid UTF-8 JSON;
+changing any editor. Files are limited to 256 KiB and must be valid UTF-8 JSON.
 SQL and the parameter-editor JSON are each limited to 64 KiB, with at most 128
-parameters. SQL uses the textarea's LF line endings; individual parameter inputs
+parameters. SQL uses the textarea's LF line endings. Individual parameter inputs
 are single-line strings. The numeric row-bound input is saved as its exact string
 (or empty for an unfinished draft), limited to 32 characters. These checks guard
-the editor representation; they do not approve a query or its typed values.
+the editor representation. They do not approve a query or its typed values.
 
 Cancelling, unreadable files, foreign identities or malformed/oversized files
 leave the previous editor and displayed result untouched. If you edit while a
@@ -171,7 +171,7 @@ dialog, input rendering, accessibility, or installed-host lifecycle.
 All supplied artifact bytes are verified against the existing bundle manifest
 before serving. Replacing the archive at its original path does not alter this
 session. Start a new process to inspect a new revision. Every exploration request
-must supply the process session and database digest; stale values refuse. Late UI
+must supply the process session and database digest. Stale values refuse. Late UI
 responses cannot overwrite a newer navigation or Back action.
 
 The server accepts exact Host and Origin values and a per-process random header
@@ -179,7 +179,7 @@ token. The bootstrap call also needs that token. There is no CORS allowance,
 cookie-based session, arbitrary host-file endpoint, archive-switch endpoint,
 external dependency, or outbound network request. CSP denies inline scripts,
 framing and third-party resources. HTTP connections time out after five seconds.
-These checks reduce browser cross-origin and rebinding risk; they are not a
+These checks reduce browser cross-origin and rebinding risk. They are not a
 sandbox against an already-compromised local account or a production web service.
 The single-threaded server can be stalled by local connections until timeout.
 
@@ -192,7 +192,7 @@ are capped at 192 KiB and responses at 16 MiB. Existing limits include 20 MiB ZI
 1 MiB database, 64 KiB row recipe, page sizes 1–1000, offset up to 1,000,000, query
 result bound 1–10,000, and approximately five million SQLite VM instructions per
 operation. These are bounds, not a wall-clock guarantee. Source/private data is
-not redacted; review does not authorize sharing.
+not redacted. Review does not authorize sharing.
 
 ## Verification and limits
 

@@ -14,7 +14,7 @@ browse-retention junit-csv reports/tests.xml \
 Use the existing trusted `MOONFORT_EXECUTOR_CONFIG` and the original full
 `RetentionArtifactBinding`. The API is
 `tabulate_retained_junit(binding, path, config) -> RetentionJunitTable`.
-The result has CSV, testcase counts, source metadata and candidate fingerprint;
+The result has CSV, testcase counts, source metadata and candidate fingerprint.
 `context()` emits that provenance without the CSV payload.
 
 ## Read the output
@@ -25,7 +25,7 @@ Rows remain in document order. Duplicate test names are preserved. Columns are:
 - `suite`: nested suite names joined by ` / ` for display
 - `classname`, `name`: decoded testcase attributes
 - `outcome`: `passed`, `failed`, `error`, or `skipped`
-- `time`, `file`, `line`: original decoded attribute strings; missing is blank
+- `time`, `file`, `line`: original decoded attribute strings. Missing is blank
 - `message`: outcome message attributes joined with LF in source order
 - `details`: outcome kind/type labels and full decoded diagnostic text
 - `failure_count`, `error_count`, `skipped_count`: numbers of those child elements
@@ -33,13 +33,13 @@ Rows remain in document order. Duplicate test names are preserved. Columns are:
 Error takes precedence over failure when both appear. A skipped and failing
 combination refuses as contradictory. With no outcome children, a case is
 classified passed unless its supported status/result attributes indicate it did
-not run. `status` accepts absent/empty, `run`, or `notrun`; `result` accepts
+not run. `status` accepts absent/empty, `run`, or `notrun`. `result` accepts
 absent/empty, `completed`, `suppressed`, or `skipped`. `notrun` with `completed`
-refuses. Unknown values refuse rather than being called a pass. A not-run case
+refuses. Unknown values refuse instead of passing. A not-run case
 can be skipped with a zero `skipped_count` because no skipped element exists.
 
 Counts in context are computed from actual testcase rows. Declared suite totals
-are deliberately not used; a report declaring 99 tests but containing six cases
+are deliberately not used. A report declaring 99 tests but containing six cases
 exports six rows. Empty suites produce a header-only CSV. These are reported test
 outcomes, not evidence that MoonFort executed tests or qualified containment.
 
@@ -61,7 +61,7 @@ browse-retention search reports/tests.xml --query 'name="checkout"' \
 ```
 
 Check the returned line and fingerprint against context. A testcase's start tag
-can span multiple lines; searching its later attribute text can return a later
+can span multiple lines. Searching its later attribute text can return a later
 line. Multiple cases can also begin on one line. Export or preview the original
 XML when the full element is needed. Derived source-line labels do not authorize
 artifact promotion or preserve retention past its original expiry.
@@ -70,15 +70,15 @@ artifact promotion or preserve retention past its original expiry.
 
 The input is UTF-8 XML 1.0 with LF or CRLF lines, optionally beginning with a BOM
 and an XML declaration. `testsuite` or `testsuites` is the root. Suites may nest
-and contain testcases. Testcases support `failure`, `error`, and `skipped` text;
-multiple failures/errors are kept. XML comments, predefined named entities,
+and contain testcases. Testcases support `failure`, `error`, and `skipped` text.
+Multiple failures/errors are kept. XML comments, predefined named entities,
 valid decimal/hexadecimal character references, quoted attributes and CDATA are
 supported. XML literal line endings and attribute whitespace normalize according
-to XML conventions; numeric character references preserve the referenced value.
+to XML conventions. Numeric character references preserve the referenced value.
 
 `properties`/`property`, `system-out`, and `system-err` validate but are omitted
 from the table at suite and testcase level. Their full bytes remain available
-in the original artifact. Unknown attributes are allowed as metadata; unknown
+in the original artifact. Unknown attributes are allowed as metadata. Unknown
 child elements refuse so an unsupported outcome is never silently discarded.
 
 This is a bounded JUnit intake format, not a general XML processor. Namespaces,
@@ -92,7 +92,7 @@ require conversion upstream before this command can summarize them.
 Limits: 1 MiB original UTF-8 bytes, 32 XML levels, 20,000 elements, 64 attributes
 per element, 10,000 testcase rows, 16,384 UTF-16 units per output cell, 1 MiB CSV,
 and the existing executor protocol budget for context. The entire document and
-candidate validate before the CLI writes CSV; a bad later element emits no
+candidate validate before the CLI writes CSV. A bad later element emits no
 partial CSV. It still matters to check exit status and use new output paths:
 shell redirection and output I/O failures can leave files empty or truncated.
 

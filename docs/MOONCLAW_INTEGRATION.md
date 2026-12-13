@@ -1,7 +1,7 @@
 # MoonClaw executor integration
 
 MoonFort's production boundary is `cmd/executor`. Its stdout is exactly one
-JSON `ExecutorResponse`; child stdout and stderr occur only inside its receipt.
+JSON `ExecutorResponse`. Child stdout and stderr occur only inside its receipt.
 It never accepts an executable profile from an IPC caller.
 
 ## Trust split
@@ -9,7 +9,7 @@ It never accepts an executable profile from an IPC caller.
 MoonClaw's approval controller sends a short-lived `ExecutionGrant` to
 `cmd/grant-publisher`. The publisher validates it against executor-owned
 registries and ceilings, then atomically creates the 0600 record under
-`approval_root/pending`; MoonClaw never receives general write access to that
+`approval_root/pending`. MoonClaw never receives general write access to that
 directory. The executor atomically moves the file to `consumed` before parsing
 or validating it, making approvals single-use even when malformed or expired.
 An untrusted executor caller may submit only:
@@ -21,10 +21,10 @@ An untrusted executor caller may submit only:
 The executor loads `MOONFORT_EXECUTOR_CONFIG` from a canonical regular file.
 That trusted configuration owns:
 
-- canonical MoonBook workspace IDs and read roots;
-- local capability-to-executable bindings;
-- AEN origins, credentials, snapshots, and guest tool bindings;
-- approval, scratch, and retention roots; and
+- canonical MoonBook workspace IDs and read roots.
+- local capability-to-executable bindings.
+- AEN origins, credentials, snapshots, and guest tool bindings.
+- approval, scratch, and retention roots, and
 - deployment maxima for protocol, command, CPU, memory, disk, output, and TTL.
 
 Never put a profile, host path, executable path, AEN URL, API key, or resource
@@ -44,7 +44,7 @@ MoonClaw must publish the grant only after its existing approval decision. It
 must use a cryptographically random approval ID, a unique request ID, a short
 expiry, and an exact canonical digest persisted with the approval context. The
 MoonFort publisher owns `CreateNew`/0600 staging and atomic rename into
-`pending`. The executor consumes each ID once; retries require a new approval.
+`pending`. The executor consumes each ID once. Retries require a new approval.
 
 ## Required MoonClaw migration
 
@@ -61,7 +61,7 @@ Migrate at least these paths before enabling production sandbox claims:
    subprocesses.
 3. Legacy `tools/execute_command`, installed pack executors, local analysis
    agents, ACP/gateway/robot/provider runners, and any job isolation fallback.
-4. Worktree/snapshot setup must fail closed; it may not silently use the shared
+4. Worktree/snapshot setup must fail closed. It may not silently use the shared
    canonical workspace.
 
 Raw process APIs should be forbidden by CI in production agent/tool packages.
@@ -78,7 +78,7 @@ profile digest, terminal status, and cleanup state.
 
 For `Exited` and `Killed` results, require a non-null `output_artifact` whenever
 `output_truncated` is true. Otherwise a null reference means the small complete
-output stayed inline without artifact I/O; a present reference means the inline
+output stayed inline without artifact I/O. A present reference means the inline
 `output` is only the executor-configured model projection. Required spill
 failure changes the executor result to `Failed`, so a terminal success never
 silently drops oversized output.
@@ -92,7 +92,7 @@ and SHA-256. It must never construct or expose a host path from that ID.
 For local executions the response may also contain a signed `live_output`
 reference. MoonClaw may poll only the fixed `cmd/read-live-output` deployment
 using the same approval ID and the returned monotonic cursor. The reader owns
-all filesystem and signature verification; callers must not derive a blob or
+all filesystem and signature verification. Callers must not derive a blob or
 manifest path from the stream ID. Ordinary MoonDesk progress should expose
 only bounded byte counts and terminal state. Raw command content remains a
 developer/tool result and must not be copied into user-facing status events,
@@ -106,7 +106,7 @@ are safely swept without following links. AEN changed regular files are
 exported through the fixed digest-bound guest helper into the same private
 retention model before verified VM deletion and workspace-lease release.
 MoonDesk receives only relative changed paths and
-declared artifacts; promotion uses MoonFort's reviewed per-file promotion API.
+declared artifacts. Promotion uses MoonFort's reviewed per-file promotion API.
 The production `cmd/promote-retention` controller accepts a bounded request
 using promotion protocol version `4` and containing exactly one explicit file
 mapping, the opaque retention ID,
@@ -134,7 +134,7 @@ automatic fallback. See `PROMOTION_RECOVERY_INSPECTION.md`.
   duplicate capabilities are refused.
 - AEN failure/cancellation after create proves VM deletion, or reports
   unverified cleanup and never claims terminal enforcement.
-- A real command write appears in the diff; noisy child output still produces
+- A real command write appears in the diff. Noisy child output still produces
   exactly one parseable protocol JSON object.
 - A repository-wide guard proves no agent-controlled raw process path remains.
 

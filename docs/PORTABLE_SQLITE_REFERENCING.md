@@ -16,7 +16,7 @@ copying key values. This is the reverse direction of the existing `related`
 child-to-parent workflow, not a recursive dependency or impact analysis.
 
 This extends MOONFORT-W04/B09 retained-artifact inspection and prepares W06
-review. Input is an existing MoonFort retained-review ZIP; it does not rerun the
+review. Input is an existing MoonFort retained-review ZIP. It does not rerun the
 original command, contact the executor, change retained data, or promote output.
 
 ## Discover a relationship and inspect a parent row
@@ -42,7 +42,7 @@ it. `id` is the declaration ID within that child table, `columns` are child
 reference columns, and `referenced_table`/`referenced_columns` name the parent.
 Names in declarations resolve using SQLite's ASCII case-insensitive rules.
 Discovery does not certify that the declaration is usable or enforced. Missing
-parents have no schema object to list their incoming declaration; they remain
+parents have no schema object to list their incoming declaration. They remain
 visible on the child's outgoing `foreign_keys`.
 
 Inspect `new-runs.json`, choose a specific row, and select a specific incoming
@@ -67,7 +67,7 @@ matching children.
 ## Selection and exact identity
 
 The required recipe fields are `database_sha256`, `table`, `locator`,
-`child_table`, and `foreign_key`. `table` names the inspected parent; the child
+`child_table`, and `foreign_key`. `table` names the inspected parent. The child
 must declare the selected foreign key pointing to that parent. The locator
 copies a prior `rows`, `related`, or `referencing` result's typed values in its
 `locator.columns` order. It is an unshadowed rowid alias, or an ordered primary
@@ -78,7 +78,7 @@ Moving an unchanged ZIP or recipe does not change its identity.
 
 Optional `columns`, `where`, and `order_by` all apply to the **child** table,
 using the ordinary row-selection rules. Omit `columns` to see all stored child
-columns. `where` has up to eight AND-combined exact typed filters; it does not
+columns. `where` has up to eight AND-combined exact typed filters. It does not
 inherit the parent's affinity or collation. `order_by` has up to eight fields,
 with BINARY ordering followed by an ascending unique child locator for ties.
 Returned child locators can be used in a fresh `related` recipe to inspect the
@@ -88,7 +88,7 @@ Self-references and cycles stay one hop per invocation.
 ## Matching meaning and provenance
 
 Parent-key affinity and collation determine relationship matching. A parent
-INTEGER key 7 can match a child TEXT value `"007"`; a parent TEXT key `"007"`
+INTEGER key 7 can match a child TEXT value `"007"`. A parent TEXT key `"007"`
 does not match child INTEGER 7. The child's declared affinity must not override
 the parent's comparison. A NOCASE parent can match differently cased child text.
 Actual original values remain visible. A composite relationship must match every
@@ -100,7 +100,7 @@ key containing NULL returns `null-parent-key` and no child rows.
 filters and are independent of page offset. Empty filtered output is not proof
 that no other children reference the parent. Duplicate parent keys do not
 multiply child rows. If an unenforced declaration targets duplicate parent keys,
-each such parent can yield the same children; this is not unique ownership.
+each such parent can yield the same children. This is not unique ownership.
 
 Each result and stderr context retain:
 
@@ -121,8 +121,8 @@ spreadsheet formula interpretation disabled. Keep the context sidecar.
 The existing 20 MiB ZIP, 1 MiB database, 64 KiB recipe, 16 MiB output, 100 schema
 object, 128 columns per object, 128 foreign keys per table, and 128 components per
 foreign key bounds still apply. Page offsets are 0–1,000,000. The existing shared
-approximate five-million SQLite VM-instruction budget includes incoming lookup;
-large unindexed child scans can refuse. There is no wall-clock guarantee,
+approximate five-million SQLite VM-instruction budget includes incoming lookup.
+Large unindexed child scans can refuse. There is no wall-clock guarantee,
 streaming export, arbitrary SQL, inferred relationship, cross-database query,
 recursive traversal, or mutation. Generated relationship columns, unsupported
 table kinds, or unavailable custom collations refuse on use. Implicit parent

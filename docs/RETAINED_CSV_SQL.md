@@ -25,8 +25,8 @@ Open the printed loopback URL. The workbench shows a CSV column mapping and an
 initial `SELECT * FROM csv_data ORDER BY rowid` query. Press **Run read-only query**,
 or browse `csv_data` with the existing table filters and pagination.
 
-One CSV becomes one in-memory table. Columns are `c1`, `c2`, etc. in source order;
-the original header for every position is displayed, including repeated and empty
+One CSV becomes one in-memory table. Columns are `c1`, `c2`, etc. in source order.
+The original header for every position is displayed, including repeated and empty
 headers. Every field is TEXT, preserving leading zeros, whitespace, quoted commas,
 embedded newlines, Unicode and empty strings. `rowid` is the 1-based data-record
 position (excluding the header), not the physical line number for multiline data.
@@ -48,7 +48,7 @@ uses SQLite semantics: invalid integer text casts to zero and fractional text
 casts to INTEGER by truncation, so inspect the source values before casting.
 Numeric-band exploration excludes CSV TEXT unless a SQL query explicitly casts it.
 
-**Download displayed rows CSV** exports the successful query result;
+**Download displayed rows CSV** exports the successful query result.
 **Download displayed rows typed JSON** also retains source identity, mapping and
 types. SQL worksheets can be saved/reopened using the existing controls. No query
 runs merely because a worksheet is reopened.
@@ -73,7 +73,7 @@ SQLite mode is unchanged.
 `moon test tools/review --target native` covers real loopback HTTP, exact CSV strings,
 duplicate/empty header mapping, header-only input, CASE and multiple numeric sums,
 original-byte preservation, and production JavaScript displayed CSV/JSON export.
-The existing SQLite workbench tests run in the same suite; the separate custom-SQL
+The existing SQLite workbench tests run in the same suite. The separate custom-SQL
 regression suite verifies the existing reader. UI execution uses a minimal DOM,
 not a full browser or layout qualification. No deployment, live
 provider, microVM or promotion validation is claimed.

@@ -3,10 +3,10 @@
 The local executor E2E has two modes:
 
 - ordinary development runs accept a structured fail-closed refusal when the
-  host enforcement primitive is unavailable;
+  host enforcement primitive is unavailable.
 - release and CI runs set `MOONFORT_REQUIRE_LOCAL_E2E=1`, which turns any such
   refusal into a test failure. A green strict run therefore proves the positive
-  execution branch rather than only proving fallback denial.
+  execution branch instead of proving only fallback denial.
 
 ## macOS
 
@@ -30,7 +30,7 @@ behavioral probe instead of silently passing.
 
 `.github/workflows/local-sandbox.yml` runs the same strict test on clean macOS
 and Linux GitHub-hosted runners. Linux installs the fixed `/usr/bin/bwrap`
-backend; absence of usable user/mount/network namespaces is a hard test failure.
+backend. Absence of usable user/mount/network namespaces is a hard test failure.
 The job never changes policy to make a failing kernel probe appear successful.
 
 GitHub Actions run `31592306809` passed both strict jobs on revision
@@ -50,7 +50,7 @@ begin namespace setup but denies the route-netlink operation used to initialize
 its isolated loopback device (`RTM_NEWADDR`). MoonFort recognizes that as
 enforcement unavailable and refuses the run. Operators on 24.04 must provide a
 narrow policy for the fixed system `/usr/bin/bwrap` path, or select the AEN
-backend; disabling AppArmor globally is not part of the supported setup.
+backend. Disabling AppArmor globally is not part of the supported setup.
 
 The local backends intentionally remain `Degraded`, not `Enforced`: they share
 the host kernel and disclose every limit that cannot be authoritatively

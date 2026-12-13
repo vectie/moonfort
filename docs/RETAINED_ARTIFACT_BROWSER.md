@@ -10,7 +10,7 @@ and the receipt's path list is not enough to inspect the result. The separate
 
 The workflow is: copy one receipt's identity → list/filter its generated files
 → preview a file → export that exact file for inspection. This is a local CLI
-and typed API; there is no new MoonClaw or MoonDesk panel.
+and typed API. There is no new MoonClaw or MoonDesk panel.
 
 ## Use an existing execution result
 
@@ -49,12 +49,12 @@ browse-retention export reports/checks.csv < receipt-binding.json > new-checks.c
 ```
 
 Paths are literal, case-sensitive, relative to this run's retained scratch.
-`--prefix` and `--contains` combine with AND. List order is lexical by path;
-repeat the same filters with the returned `next_after` to fetch another page.
-`total_files`/`total_bytes` describe the whole manifest;
+`--prefix` and `--contains` combine with AND. List order is lexical by path.
+Repeat the same filters with the returned `next_after` to fetch another page.
+`total_files`/`total_bytes` describe the whole manifest.
 `matched_files`/`matched_bytes` describe all matching files, including later pages.
-An empty filter result succeeds with zero matches. Default page size is 50;
-maximum is 200, reduced further when the protocol byte budget requires it.
+An empty filter result succeeds with zero matches. Default page size is 50.
+Maximum is 200, reduced further when the protocol byte budget requires it.
 
 Listing describes the saved manifest, not a new verification of every file.
 The preview/export step reads the selected regular file without following
@@ -69,7 +69,7 @@ or split UTF-8 page asks you to use JSON or export instead of corrupting it.
 JSON previews return `content_base64`, `offset`, `next_offset`, and `eof` plus
 the bound identity and saved file metadata. Offsets count bytes, not characters.
 Concatenate decoded pages before decoding UTF-8. Repeated cursors return the
-same saved revision while it remains available; replace a retried range rather
+same saved revision while it remains available. Replace a retried range rather
 than appending it twice. `--bytes` defaults to 4096 and is capped at 32768.
 
 Export verifies one complete file before emitting its exact bytes to stdout,
@@ -80,13 +80,13 @@ use a new filename and check exit status before using the file.
 
 Preview and export are bounded to the smaller of 16 MiB and the configured
 scratch disk allowance. Larger files remain listable and are labeled as over
-the export limit. Each preview page rereads and hashes the full file; prefer
+the export limit. Each preview page rereads and hashes the full file. Prefer
 export for a complete download. This reader does not stream very large files.
 
 Expiry, consumed/claimed retention, unknown paths, changed bytes, wrong receipt
 bindings, and unavailable files refuse. Reading never extends retention,
 consumes grants, launches a command, or changes the workspace. Export is an
-inspection copy, not a promotion or acceptance receipt; use the existing
+inspection copy, not a promotion or acceptance receipt. Use the existing
 reviewed promotion workflow for durable canonical changes.
 
 ## Disposable six-file example
@@ -105,8 +105,8 @@ cmp /tmp/maple-checks-copy.csv examples/retention-browser/files/reports/checks.c
 ```
 
 The demo uses exact script dependencies async 0.22.4 and x 0.5.5, independent
-of the unchanged product graph. Its synthetic record expires after 24 hours;
-create a new demo directory when needed. Do not install its fixture config as
+of the unchanged product graph. Its synthetic record expires after 24 hours.
+Create a new demo directory when needed. Do not install its fixture config as
 a real executor deployment or infer execution/containment from it.
 
 ## Tests and scope
@@ -116,7 +116,7 @@ pagination, byte previews across Unicode boundaries, binary/empty exports,
 and an exact 100,000-row CSV export through both the API and compiled CLI,
 receipt selection, limits, and unavailable revisions. Set
 `MOONFORT_ARTIFACT_READER_CLI` to the freshly built executable to enable the
-compiled CLI journey in `executor/retention_browser_cli_wbtest.mbt`; optionally
+compiled CLI journey in `executor/retention_browser_cli_wbtest.mbt`. Optionally
 set `MOONFORT_ARTIFACT_EVIDENCE` to save its readback outputs. Run:
 
 ```sh
