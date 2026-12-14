@@ -7,7 +7,7 @@ moon build tools/review --target native
 review="$PWD/_build/native/debug/build/tools/review/review.exe"
 ```
 
-A generated result can be a database rather than a text report. Open an existing
+A generated result can be a database instead of a text report. Open an existing
 MoonFort [retained review ZIP](RETAINED_REVIEW_BUNDLE.md), discover its table
 columns, select the relevant records, and export a reusable JSON or CSV page.
 The database stays bound to its original receipt and fingerprint. This adds a
