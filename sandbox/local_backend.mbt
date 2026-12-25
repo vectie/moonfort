@@ -469,6 +469,13 @@ fn local_sbpl_profile(profile : SandboxProfile, executable : String) -> String {
     if root != profile.workspace_root {
       policy <+
         $|(allow file-read* (subpath "\{sbpl_escape(root)}"))
+      if root.has_suffix(".app/Contents/Developer") {
+        let contents = root[:root.length() - "/Developer".length()].to_owned()
+        policy <+
+          $|(allow file-read* (literal "\{sbpl_escape(contents + "/Info.plist")}"))
+          $|(allow file-read* (subpath "\{sbpl_escape(contents + "/SharedFrameworks")}"))
+          $|(allow file-read* (subpath "\{sbpl_escape(contents + "/Frameworks")}"))
+      }
     }
   }
   policy <+
