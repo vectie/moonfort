@@ -1,3 +1,5 @@
+<img align="right" src="assets/moonfort.svg" width="88" height="88" alt="MoonFort" />
+
 # MoonFort
 
 [中文文档](README_CN.md) | [Product Contract](docs/PRODUCT_CONTRACT.md)
