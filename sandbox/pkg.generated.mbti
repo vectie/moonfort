@@ -37,7 +37,7 @@ pub async fn local_backend_readiness() -> SandboxBackendReadiness
 
 pub fn local_profile(String, String, String) -> SandboxProfile
 
-pub async fn materialize_workspace_snapshot(String, String, disk_limit_bytes? : Int64) -> Result[ScratchInventory, SandboxStorageRefusal]
+pub async fn materialize_workspace_snapshot(String, String, disk_limit_bytes? : Int64, excludes? : Array[String]) -> Result[ScratchInventory, SandboxStorageRefusal]
 
 pub fn network_label(SandboxNetworkMode) -> String
 

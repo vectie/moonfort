@@ -58,6 +58,35 @@ async test "materialization refuses workspace symlinks" {
 }
 
 ///|
+async test "materialization preserves verified intra-workspace relative symlinks and excludes paths" {
+  let workspace = @fs.realpath(@fs.tmpdir(prefix="moonfort-rel-link-"))
+  let scratch = @fs.realpath(@fs.tmpdir(prefix="moonfort-rel-copy-"))
+  @fs.write_file("\{workspace}/README.mbt.md", "hello", create_mode=CreateNew)
+  @fs.symlink("\{workspace}/README.md", target="README.mbt.md")
+  @fs.mkdir("\{workspace}/_build", permission=0o700)
+  @fs.write_file(
+    "\{workspace}/_build/ignored.txt",
+    "skip",
+    create_mode=CreateNew,
+  )
+  let result = @sandbox.materialize_workspace_snapshot(workspace, scratch, excludes=[
+    "_build",
+  ])
+  guard result is Ok(inventory) else {
+    fail("expected intra-workspace relative symlink to materialize cleanly")
+  }
+  assert_true(
+    inventory.entries.any(e => {
+      e.relative_path == "README.md" && e.kind == SymbolicLink
+    }),
+  )
+  assert_false(inventory.entries.any(e => e.relative_path.has_prefix("_build")))
+  assert_eq(@fs.read_file("\{scratch}/README.md").text(), "hello")
+  ignore(@fs.rmdir(workspace, recursive=true) catch { _ => () })
+  ignore(@fs.rmdir(scratch, recursive=true) catch { _ => () })
+}
+
+///|
 async test "lifecycle materializes, diffs, snapshots, stops, and resets" {
   let workspace = @fs.realpath(@fs.tmpdir(prefix="moonfort-workspace-"))
   let scratch = @fs.realpath(@fs.tmpdir(prefix="moonfort-scratch-"))

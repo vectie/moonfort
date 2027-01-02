@@ -2,6 +2,88 @@
 extern "c" fn snapshot_execute_bits(fd : Int32) -> Int32 = "moonfort_snapshot_execute_bits"
 
 ///|
+#borrow(path, out)
+extern "c" fn snapshot_readlink_native(
+  path : Bytes,
+  path_len : Int32,
+  out : FixedArray[Byte],
+  out_cap : Int32,
+) -> Int32 = "moonfort_readlink"
+
+///|
+#borrow(src, dst)
+extern "c" fn snapshot_try_clone_file_native(
+  src : Bytes,
+  src_len : Int32,
+  dst : Bytes,
+  dst_len : Int32,
+  mode : Int32,
+) -> Int32 = "moonfort_try_clone_file"
+
+///|
+fn read_symlink_target(path : String) -> String? {
+  let encoded = @utf8.encode(path)
+  let buf : FixedArray[Byte] = FixedArray::make(4096, b'\x00')
+  let n = snapshot_readlink_native(encoded, encoded.length(), buf, buf.length())
+  if n <= 0 {
+    return None
+  }
+  let bytes = Bytes::from_array(buf[:n])
+  Some(@utf8.decode(bytes)) catch {
+    _ => None
+  }
+}
+
+///|
+fn try_clone_snapshot_file(
+  source_path : String,
+  destination_path : String,
+  mode : Int32,
+) -> Bool {
+  let src = @utf8.encode(source_path)
+  let dst = @utf8.encode(destination_path)
+  snapshot_try_clone_file_native(src, src.length(), dst, dst.length(), mode) ==
+  0
+}
+
+///|
+async fn copy_snapshot_symlink(
+  workspace_root : String,
+  source_path : String,
+  destination_path : String,
+  relative_path : String,
+) -> Unit {
+  guard read_symlink_target(source_path) is Some(target) else {
+    raise ScratchScanFailure(
+      UnsupportedEntry(path=relative_path, kind="symlink"),
+    )
+  }
+  // Never allow absolute or empty symlink targets.
+  if target.is_empty() || target.has_prefix("/") || target.contains("\u{0}") {
+    raise ScratchScanFailure(
+      UnsupportedEntry(path=relative_path, kind="symlink"),
+    )
+  }
+  // Resolve the link target and require it to stay strictly inside the
+  // canonical workspace root (dangling or host-escaping links fail closed).
+  let resolved = @fs.realpath(source_path) catch {
+    _ =>
+      raise ScratchScanFailure(
+        UnsupportedEntry(path=relative_path, kind="symlink"),
+      )
+  }
+  if resolved != workspace_root && !resolved.has_prefix(workspace_root + "/") {
+    raise ScratchScanFailure(
+      UnsupportedEntry(path=relative_path, kind="symlink"),
+    )
+  }
+  // Recreate the verified relative symlink inside scratch. `inventory_scratch`
+  // records it as SymbolicLink without traversing it, and promotion refuses to
+  // promote symlinks, preserving zero host-escape and zero write-through.
+  @fs.symlink(destination_path, target~)
+}
+
+///|
 async fn directory_is_empty(path : String) -> Bool {
   @fs.readdir(path).is_empty()
 }
@@ -35,11 +117,21 @@ async fn copy_snapshot_file(
       ),
     )
   }
+  let mode = 0o600 | execute_bits
+  // Fast path: APFS CoW clonefile(2) on macOS when source & scratch share a volume.
+  if try_clone_snapshot_file(source_path, destination_path, mode) {
+    if source.size() != declared_size ||
+      !(@fs.kind(source_path, follow_symlink=false) is Regular) {
+      raise ScratchScanFailure(EntryChangedDuringInventory(relative_path))
+    }
+    used_bytes.val += declared_size
+    return
+  }
   let destination = @fs.open(
     destination_path,
     mode=WriteOnly,
     create_mode=CreateNew,
-    permission=0o600 | execute_bits,
+    permission=mode,
   )
   defer destination.close()
   let observed : Ref[Int64] = { val: 0L, }
@@ -66,12 +158,23 @@ async fn copy_snapshot_file(
 }
 
 ///|
+fn snapshot_path_excluded(
+  relative_path : String,
+  excludes : Array[String],
+) -> Bool {
+  excludes.any(prefix => {
+    relative_path == prefix || relative_path.has_prefix(prefix + "/")
+  })
+}
+
+///|
 async fn copy_snapshot_directory(
   workspace_root : String,
   scratch_root : String,
   relative_directory : String,
   used_bytes : Ref[Int64],
   disk_limit_bytes : Int64,
+  excludes : Array[String],
 ) -> Unit {
   let source_directory = join_scratch_path(workspace_root, relative_directory)
   if !(@fs.kind(source_directory, follow_symlink=false) is Directory) {
@@ -86,6 +189,9 @@ async fn copy_snapshot_directory(
     } else {
       "\{relative_directory}/\{name}"
     }
+    if snapshot_path_excluded(relative_path, excludes) {
+      continue
+    }
     let source_path = join_scratch_path(workspace_root, relative_path)
     let destination_path = join_scratch_path(scratch_root, relative_path)
     match @fs.kind(source_path, follow_symlink=false) {
@@ -97,11 +203,12 @@ async fn copy_snapshot_directory(
         @fs.mkdir(destination_path, permission=0o700)
         copy_snapshot_directory(
           workspace_root, scratch_root, relative_path, used_bytes, disk_limit_bytes,
+          excludes,
         )
       }
       SymLink =>
-        raise ScratchScanFailure(
-          UnsupportedEntry(path=relative_path, kind="symlink"),
+        copy_snapshot_symlink(
+          workspace_root, source_path, destination_path, relative_path,
         )
       other =>
         raise ScratchScanFailure(
@@ -116,12 +223,14 @@ async fn copy_snapshot_directory(
 
 ///|
 /// Materialize a private writable workspace copy. The destination must be an
-/// existing empty canonical directory. Source symlinks and special files are
-/// refused rather than followed. The returned inventory is the reset baseline.
+/// existing empty canonical directory. Verified intra-workspace relative
+/// symlinks are recreated inside scratch (non-promotable); host-escaping,
+/// absolute, or dangling symlinks and special files are refused.
 pub async fn materialize_workspace_snapshot(
   workspace_root : String,
   scratch_root : String,
   disk_limit_bytes~ : Int64 = 2_147_483_648L,
+  excludes~ : Array[String] = [],
 ) -> Result[ScratchInventory, SandboxStorageRefusal] {
   if !path_is_canonical_absolute(workspace_root) ||
     !path_is_canonical_absolute(scratch_root) ||
@@ -152,7 +261,7 @@ pub async fn materialize_workspace_snapshot(
     }
     let used_bytes : Ref[Int64] = { val: 0L, }
     copy_snapshot_directory(
-      workspace_root, scratch_root, "", used_bytes, disk_limit_bytes,
+      workspace_root, scratch_root, "", used_bytes, disk_limit_bytes, excludes,
     )
     match inventory_scratch(scratch_root, disk_limit_bytes) {
       Ok(inventory) => Ok(inventory)

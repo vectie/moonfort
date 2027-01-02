@@ -18,8 +18,10 @@
 extern int renameatx_np(
   int, const char *, int, const char *, unsigned int
 );
+extern int clonefile(const char *, const char *, uint32_t);
 #define MOONFORT_RENAME_SWAP 0x00000002U
 #define MOONFORT_RENAME_EXCL 0x00000004U
+#define MOONFORT_CLONE_NOFOLLOW 0x0001U
 #elif defined(__linux__)
 #include <sys/syscall.h>
 extern long syscall(long, ...);
@@ -31,6 +33,64 @@ MOONBIT_FFI_EXPORT
 int32_t moonfort_snapshot_execute_bits(int32_t fd) {
   struct stat st;
   return fstat(fd, &st) == 0 ? (int32_t)(st.st_mode & 0111) : -1;
+}
+
+MOONBIT_FFI_EXPORT
+int32_t moonfort_readlink(
+  const uint8_t *path,
+  int32_t path_len,
+  uint8_t *out,
+  int32_t out_cap
+) {
+  if (path == NULL || out == NULL || path_len <= 0 || out_cap <= 0 ||
+      path_len >= PATH_MAX) {
+    return -1;
+  }
+  char cpath[PATH_MAX];
+  memcpy(cpath, path, (size_t)path_len);
+  cpath[path_len] = '\0';
+  ssize_t n = readlink(cpath, (char *)out, (size_t)out_cap);
+  if (n < 0 || n >= out_cap) {
+    return -1;
+  }
+  return (int32_t)n;
+}
+
+MOONBIT_FFI_EXPORT
+int32_t moonfort_try_clone_file(
+  const uint8_t *src,
+  int32_t src_len,
+  const uint8_t *dst,
+  int32_t dst_len,
+  int32_t mode
+) {
+#if defined(__APPLE__)
+  if (src == NULL || dst == NULL || src_len <= 0 || dst_len <= 0 ||
+      src_len >= PATH_MAX || dst_len >= PATH_MAX) {
+    return -1;
+  }
+  char csrc[PATH_MAX];
+  char cdst[PATH_MAX];
+  memcpy(csrc, src, (size_t)src_len);
+  csrc[src_len] = '\0';
+  memcpy(cdst, dst, (size_t)dst_len);
+  cdst[dst_len] = '\0';
+  if (clonefile(csrc, cdst, MOONFORT_CLONE_NOFOLLOW) != 0) {
+    return -1;
+  }
+  if (chmod(cdst, (mode_t)(mode & 0777)) != 0) {
+    (void)unlink(cdst);
+    return -1;
+  }
+  return 0;
+#else
+  (void)src;
+  (void)src_len;
+  (void)dst;
+  (void)dst_len;
+  (void)mode;
+  return -1;
+#endif
 }
 
 #ifndef O_CLOEXEC
