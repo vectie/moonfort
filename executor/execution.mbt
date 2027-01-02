@@ -254,6 +254,7 @@ pub async fn execute_invocation(
         grant.command,
         bindings.1,
         working_directory=grant.working_directory,
+        snapshot_excludes=workspace.snapshot_excludes.unwrap_or([]),
       )
     }
     MicroVm => {

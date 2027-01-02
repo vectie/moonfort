@@ -59,7 +59,7 @@ pub fn refused_receipt(String, SandboxBackendKind, String, String) -> SandboxRec
 
 pub async fn reset_workspace_snapshot(String, String, Int64) -> Result[ScratchInventory, SandboxStorageRefusal]
 
-pub async fn run_local_sandbox(SandboxProfile, SandboxCommand, Array[LocalSandboxTool], working_directory? : String) -> SandboxReceipt
+pub async fn run_local_sandbox(SandboxProfile, SandboxCommand, Array[LocalSandboxTool], working_directory? : String, snapshot_excludes? : Array[String]) -> SandboxReceipt
 
 pub fn scratch_relative_path_is_safe(String) -> Bool
 

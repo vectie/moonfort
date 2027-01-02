@@ -157,6 +157,7 @@ pub async fn run_local_sandbox(
   command : SandboxCommand,
   tools : Array[LocalSandboxTool],
   working_directory~ : String = "",
+  snapshot_excludes~ : Array[String] = [],
 ) -> SandboxReceipt {
   // The native supervisor is intentionally single-flight. Serialize the
   // behavioral probe, snapshot, launch, and inventory as one operation so a
@@ -252,6 +253,7 @@ pub async fn run_local_sandbox(
       canonical.workspace_root,
       canonical.scratch_root,
       disk_limit_bytes~,
+      excludes=snapshot_excludes,
     ) {
     Ok(value) => value
     Err(reason) => {

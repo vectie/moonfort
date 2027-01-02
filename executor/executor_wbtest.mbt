@@ -30,6 +30,7 @@ async fn test_executor_config() -> (ExecutorConfig, Array[String]) {
     allowed_egress: [],
     allowed_commands: ["true"],
     allow_degraded: true,
+    snapshot_excludes: None,
   }
   (
     {

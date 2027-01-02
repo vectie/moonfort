@@ -81,6 +81,7 @@ fn test_executor(
           SymlinkProofCapability,
         ],
         allow_degraded: false,
+        snapshot_excludes: None,
       },
     },
     local_tools: Map([]),

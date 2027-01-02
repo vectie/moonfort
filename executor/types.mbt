@@ -139,6 +139,7 @@ pub(all) struct WorkspacePolicy {
   allowed_egress : Array[String]
   allowed_commands : Array[String]
   allow_degraded : Bool
+  snapshot_excludes : Array[String]?
 }
 
 ///|
